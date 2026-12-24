@@ -16,7 +16,9 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" Version="13.6.5" />
-    <PackageReference Include="MessagePack" Version="3.1.12" />
+    <PackageReference Include="MessagePack" Version="3.1.13" />
+    <!-- Aspire 13.6.5 brings YamlDotNet 18.1.0 (GHSA-r5w3-c3gf-w53h); remove once Aspire ships 18.1.2+. -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
 </Project>
