@@ -1,0 +1,723 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+           xmlns:loc="clr-namespace:UdoWcl.MobileApp.Helpers"
+             xmlns:vm="clr-namespace:UdoWcl.MobileApp.ViewModels"
+             xmlns:res="clr-namespace:UdoWcl.MobileApp.Resources.Strings"
+             xmlns:sys="clr-namespace:System;assembly=netstandard"
+             x:Class="UdoWcl.MobileApp.Pages.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False">
+
+    <ScrollView x:Name="MainScroll">
+        <VerticalStackLayout Spacing="0">
+
+            <!-- ==========================================
+                 HERO � loyalty card
+            ============================================ -->
+            <Grid Padding="20,28,20,52">
+
+                <Border StrokeShape="RoundRectangle 16"
+                        StrokeThickness="0"
+                        Padding="0"
+                        HeightRequest="200">
+                    <Grid IsClippedToBounds="True">
+                        <Image Source="member_card_asis.png"
+                               Aspect="AspectFill"
+                               HorizontalOptions="Fill"
+                               VerticalOptions="Fill"/>
+                        <BoxView VerticalOptions="Fill" HorizontalOptions="Fill">
+                            <BoxView.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="{StaticResource HeroOverlayTop}" Offset="0.0"/>
+                                    <GradientStop Color="Transparent" Offset="0.55"/>
+                                    <GradientStop Color="{StaticResource HeroOverlayBottom}" Offset="1.0"/>
+                                </LinearGradientBrush>
+                            </BoxView.Background>
+                        </BoxView>
+                    </Grid>
+                </Border>
+
+            </Grid>
+
+            <!-- =======================================
+                 FORM CARD � rounded top, floating sheet
+            ======================================== -->
+            <Border Margin="0,-24,0,0"
+                    Padding="28,32,28,48"
+                    StrokeShape="RoundRectangle 24,24,0,0"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource SurfaceDark}}">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource BlackBrush}"
+                            Opacity="0.07"
+                            Radius="20"
+                            Offset="0,-6"/>
+                </Border.Shadow>
+
+                <VerticalStackLayout Spacing="0">
+
+                    <!-- Step 1 - Mobile number -->
+                    <VerticalStackLayout Spacing="0" IsVisible="{Binding IsMobileStep}">
+
+                        <Label Text="{loc:Translate Login_Title}"
+                               FontSize="28"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                               CharacterSpacing="-0.5"
+                               Margin="0,0,0,2"/>
+                        <Label Text="{loc:Translate Login_MobileLabel}"
+                               FontSize="15"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                               Margin="0,0,0,24"/>
+
+                        <!-- Phone input � +30 country prefix + number entry -->
+                        <Border StrokeShape="RoundRectangle 12"
+                                StrokeThickness="1.5"
+                                Stroke="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                                HeightRequest="56"
+                                Padding="0"
+                                Margin="0,0,0,10">
+                            <Grid ColumnDefinitions="Auto,1,*">
+                                <Label Grid.Column="0"
+                                       Text="+30"
+                                       FontSize="15"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                                       VerticalOptions="Center"
+                                       Margin="16,0,14,0"/>
+                                <BoxView Grid.Column="1"
+                                         Color="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                                         WidthRequest="1"
+                                         Margin="0,14,0,14"/>
+                                <Entry Grid.Column="2"
+                                       x:Name="MobileEntry"
+                                       Style="{StaticResource ModernEntry}"
+                                       Text="{Binding MobileNumber}"
+                                       Keyboard="Telephone"
+                                       Placeholder="69XXXXXXXX"
+                                       Margin="14,0,0,0"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Error -->
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{StaticResource Error}"
+                               IsVisible="{Binding ErrorMessage, Converter={StaticResource StringLengthConverter}}"
+                               FontSize="13"
+                               Margin="4,0,0,10"/>
+
+                        <!-- Privacy notice � taps open Terms & Conditions -->
+                        <Border StrokeShape="RoundRectangle 10"
+                                StrokeThickness="1"
+                                Stroke="{AppThemeBinding Light={StaticResource InfoNoticeStrokeLight}, Dark={StaticResource DividerDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource InfoNoticeBackgroundLight}, Dark={StaticResource InfoNoticeBackgroundDark}}"
+                                Padding="14,12"
+                                Margin="0,0,0,24">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnPrivacyNoticeTapped"/>
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Label Grid.Column="0"
+                                       Text="{loc:Translate Login_PrivacyNotice}"
+                                       Style="{StaticResource MutedText}"
+                                       FontSize="12"
+                                       LineHeight="1.45"/>
+                                <Label Grid.Column="1"
+                                       Text="&#x2197;"
+                                       FontSize="13"
+                                       TextColor="{StaticResource Primary}"
+                                       VerticalOptions="End"
+                                       Margin="0,0,0,1"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Send OTP � wrapped Border gives a clean coloured shadow -->
+                        <Border StrokeShape="RoundRectangle 12"
+                                StrokeThickness="0"
+                                Padding="0">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource PrimaryBrush}"
+                                        Opacity="0.28"
+                                        Radius="12"
+                                        Offset="0,5"/>
+                            </Border.Shadow>
+                            <Button Text="{loc:Translate Login_SendOtp}"
+                                    Style="{StaticResource PrimaryButton}"
+                                    CornerRadius="12"
+                                    HeightRequest="52"
+                                    Command="{Binding SendOtpCommand}"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNegConverter}}"/>
+                        </Border>
+
+                        <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                           Color="{StaticResource Accent}"
+                                           HorizontalOptions="Center"
+                                           IsVisible="{Binding IsBusy}"
+                                           Margin="0,20,0,0"/>
+                    </VerticalStackLayout>
+
+                    <!-- Step 2 - OTP verification -->
+                    <VerticalStackLayout Spacing="0" IsVisible="{Binding IsOtpStep}">
+
+                        <Label Text="{loc:Translate Login_VerifyTitle}"
+                               FontSize="28"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                               CharacterSpacing="-0.5"
+                               Margin="0,0,0,4"/>
+                        <Label Margin="0,0,0,24">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{loc:Translate Login_CodeSentTo}"
+                                          TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                                          FontSize="15"/>
+                                    <Span Text="{Binding MobileNumber}"
+                                          FontAttributes="Bold"
+                                          TextColor="{StaticResource Accent}"
+                                          FontSize="15"/>
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+
+                        <!-- OTP 6-digit boxes.
+                             HorizontalStackLayout (boxes) is declared first = bottom Z-order = visible.
+                             Entry is declared last = top Z-order = captures all taps + keyboard input.
+                             Opacity 0.01 + transparent colours make the Entry invisible while staying interactive. -->
+                        <Grid Margin="0,0,0,10">
+
+                            <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+
+                                <Border Style="{StaticResource OtpDigitBox}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border"
+                                                     Binding="{Binding OtpChar0, Converter={StaticResource StringIsNullOrEmptyConverter}}"
+                                                     Value="False">
+                                            <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="{Binding OtpChar0}" Style="{StaticResource OtpDigitLabel}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding OtpChar0}" Value="�">
+                                                <Setter Property="TextColor" Value="{StaticResource Primary}"/>
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
+
+                                <Border Style="{StaticResource OtpDigitBox}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border"
+                                                     Binding="{Binding OtpChar1, Converter={StaticResource StringIsNullOrEmptyConverter}}"
+                                                     Value="False">
+                                            <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="{Binding OtpChar1}" Style="{StaticResource OtpDigitLabel}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding OtpChar1}" Value="�">
+                                                <Setter Property="TextColor" Value="{StaticResource Primary}"/>
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
+
+                                <Border Style="{StaticResource OtpDigitBox}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border"
+                                                     Binding="{Binding OtpChar2, Converter={StaticResource StringIsNullOrEmptyConverter}}"
+                                                     Value="False">
+                                            <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="{Binding OtpChar2}" Style="{StaticResource OtpDigitLabel}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding OtpChar2}" Value="�">
+                                                <Setter Property="TextColor" Value="{StaticResource Primary}"/>
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
+
+                                <Border Style="{StaticResource OtpDigitBox}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border"
+                                                     Binding="{Binding OtpChar3, Converter={StaticResource StringIsNullOrEmptyConverter}}"
+                                                     Value="False">
+                                            <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="{Binding OtpChar3}" Style="{StaticResource OtpDigitLabel}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding OtpChar3}" Value="�">
+                                                <Setter Property="TextColor" Value="{StaticResource Primary}"/>
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
+
+                                <Border Style="{StaticResource OtpDigitBox}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border"
+                                                     Binding="{Binding OtpChar4, Converter={StaticResource StringIsNullOrEmptyConverter}}"
+                                                     Value="False">
+                                            <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="{Binding OtpChar4}" Style="{StaticResource OtpDigitLabel}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding OtpChar4}" Value="�">
+                                                <Setter Property="TextColor" Value="{StaticResource Primary}"/>
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
+
+                                <Border Style="{StaticResource OtpDigitBox}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border"
+                                                     Binding="{Binding OtpChar5, Converter={StaticResource StringIsNullOrEmptyConverter}}"
+                                                     Value="False">
+                                            <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="{Binding OtpChar5}" Style="{StaticResource OtpDigitLabel}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding OtpChar5}" Value="�">
+                                                <Setter Property="TextColor" Value="{StaticResource Primary}"/>
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
+
+                            </HorizontalStackLayout>
+
+                            <!-- Transparent capture Entry � last child = top Z-order, receives all taps -->
+                            <Entry x:Name="OtpEntry"
+                                   Text="{Binding OtpCode}"
+                                   MaxLength="6"
+                                   Keyboard="Numeric"
+                                   Opacity="0.01"
+                                   BackgroundColor="Transparent"
+                                   TextColor="Transparent"
+                                   HeightRequest="60"
+                                   HorizontalOptions="Fill"
+                                   VerticalOptions="Fill"
+                                   SemanticProperties.Description="{loc:Translate A11y_OtpEntry}"/>
+                        </Grid>
+
+                        <!-- Error -->
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{StaticResource Error}"
+                               IsVisible="{Binding ErrorMessage, Converter={StaticResource StringLengthConverter}}"
+                               FontSize="13"
+                               Margin="4,0,0,16"/>
+
+                        <!-- Verify button -->
+                        <Border StrokeShape="RoundRectangle 12"
+                                StrokeThickness="0"
+                                Padding="0"
+                                Margin="0,4,0,0">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource PrimaryBrush}"
+                                        Opacity="0.28"
+                                        Radius="12"
+                                        Offset="0,5"/>
+                            </Border.Shadow>
+                            <Button Text="{loc:Translate Login_Verify}"
+                                    Style="{StaticResource PrimaryButton}"
+                                    CornerRadius="12"
+                                    HeightRequest="52"
+                                    Command="{Binding VerifyOtpCommand}"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNegConverter}}"/>
+                        </Border>
+
+                        <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                           Color="{StaticResource Accent}"
+                                           HorizontalOptions="Center"
+                                           IsVisible="{Binding IsBusy}"
+                                           Margin="0,20,0,0"/>
+
+                        <!-- Resend / Change number -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,16,0,0">
+                            <Button Grid.Column="0"
+                                    Text="{Binding CountdownText}"
+                                    Style="{StaticResource GhostButton}"
+                                    CornerRadius="12"
+                                    HeightRequest="44"
+                                    Command="{Binding ResendOtpCommand}"/>
+                            <Button Grid.Column="1"
+                                    Text="{loc:Translate Login_ChangeNumber}"
+                                    Style="{StaticResource GhostButton}"
+                                    CornerRadius="12"
+                                    HeightRequest="44"
+                                    Command="{Binding GoBackToMobileCommand}"/>
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <!-- Step 3 � Register -->
+                    <VerticalStackLayout Spacing="0" IsVisible="{Binding IsRegisterStep}">
+
+                        <Label Text="{loc:Translate Login_RegisterTitle}"
+                               FontSize="28" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                               CharacterSpacing="-0.5" Margin="0,0,0,4"/>
+                        <Label Text="{loc:Translate Login_RegisterSubtitle}"
+                               FontSize="15"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                               Margin="0,0,0,24"/>
+
+                        <!-- First name (required) -->
+                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="1.5"
+                                Stroke="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                                Padding="16,0" HeightRequest="52" Margin="0,0,0,2">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding HasFirstNameError}" Value="True">
+                                    <Setter Property="Stroke" Value="{StaticResource Error}"/>
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Entry Style="{StaticResource ModernEntry}"
+                                   Text="{Binding FirstName}"
+                                   Placeholder="{loc:Translate Login_FirstName}"/>
+                        </Border>
+                        <Label Text="{Binding FirstNameError}"
+                               IsVisible="{Binding HasFirstNameError}"
+                               TextColor="{StaticResource Error}" FontSize="12"
+                               Margin="4,0,0,10"/>
+
+                        <!-- Last name (required) -->
+                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="1.5"
+                                Stroke="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                                Padding="16,0" HeightRequest="52" Margin="0,0,0,2">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding HasLastNameError}" Value="True">
+                                    <Setter Property="Stroke" Value="{StaticResource Error}"/>
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Entry Style="{StaticResource ModernEntry}"
+                                   Text="{Binding LastName}"
+                                   Placeholder="{loc:Translate Login_LastName}"/>
+                        </Border>
+                        <Label Text="{Binding LastNameError}"
+                               IsVisible="{Binding HasLastNameError}"
+                               TextColor="{StaticResource Error}" FontSize="12"
+                               Margin="4,0,0,10"/>
+
+                        <!-- Email (required) -->
+                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="1.5"
+                                Stroke="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                                Padding="16,0" HeightRequest="52" Margin="0,0,0,2">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding HasEmailError}" Value="True">
+                                    <Setter Property="Stroke" Value="{StaticResource Error}"/>
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Entry Style="{StaticResource ModernEntry}"
+                                   Text="{Binding Email}"
+                                   Placeholder="{loc:Translate Login_Email}"
+                                   Keyboard="Email"/>
+                        </Border>
+                        <Label Text="{Binding EmailError}"
+                               IsVisible="{Binding HasEmailError}"
+                               TextColor="{StaticResource Error}" FontSize="12"
+                               Margin="4,0,0,16"/>
+
+                        <!-- Date of birth (required, min 16 y/o) -->
+                        <Label Text="{loc:Translate Login_DateOfBirth}"
+                               FontSize="12" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                               Margin="2,0,0,4"/>
+                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="1.5"
+                                Stroke="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                                Padding="16,0" HeightRequest="52" Margin="0,0,0,2">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding HasDateOfBirthError}" Value="True">
+                                    <Setter Property="Stroke" Value="{StaticResource Error}"/>
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <DatePicker Date="{Binding DateOfBirthDisplay}"
+                                        Format="dd/MM/yyyy"
+                                        MaximumDate="{x:Static sys:DateTime.Today}"
+                                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                                        VerticalOptions="Center"/>
+                        </Border>
+                        <Label Text="{Binding DateOfBirthError}"
+                               IsVisible="{Binding HasDateOfBirthError}"
+                               TextColor="{StaticResource Error}" FontSize="12"
+                               Margin="4,0,0,10"/>
+
+                        <!-- Divider before address section -->
+                        <BoxView HeightRequest="1"
+                                 BackgroundColor="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                                 Margin="0,0,0,14"/>
+
+                        <!-- Postal code with live lookup spinner -->
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,2">
+                            <Border Grid.Column="0"
+                                    StrokeShape="RoundRectangle 12" StrokeThickness="1.5"
+                                    Stroke="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                                    Padding="16,0" HeightRequest="52">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding HasPostCodeError}" Value="True">
+                                        <Setter Property="Stroke" Value="{StaticResource Error}"/>
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Entry x:Name="PostCodeEntry"
+                                       Style="{StaticResource ModernEntry}"
+                                       Text="{Binding PostCode}"
+                                       Placeholder="{loc:Translate Login_PostCode}"
+                                       Keyboard="Numeric" MaxLength="5"
+                                       Focused="OnRegisterEntryFocused"/>
+                            </Border>
+                            <ActivityIndicator Grid.Column="1"
+                                               IsRunning="{Binding IsLookingUpPostCode}"
+                                               IsVisible="{Binding IsLookingUpPostCode}"
+                                               Color="{StaticResource Primary}"
+                                               WidthRequest="28" VerticalOptions="Center"/>
+                        </Grid>
+                        <Label Text="{Binding PostCodeError}"
+                               IsVisible="{Binding HasPostCodeError}"
+                               TextColor="{StaticResource Error}" FontSize="12"
+                               Margin="4,0,0,4"/>
+
+                        <!-- Postal-code autofill hint: Municipality � RegionalUnit � Region -->
+                        <Border IsVisible="{Binding HasPostCodeHint}"
+                                StrokeShape="RoundRectangle 8" StrokeThickness="1"
+                                Stroke="{AppThemeBinding Light={StaticResource InfoNoticeStrokeLight}, Dark={StaticResource DividerDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource InfoNoticeBackgroundLight}, Dark={StaticResource InfoNoticeBackgroundDark}}"
+                                Padding="12,8" Margin="0,0,0,10">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Label Grid.Column="0" Text="&#x1F4CD;" FontSize="13" VerticalOptions="Center"/>
+                                <Label Grid.Column="1" Text="{Binding PostCodeHint}"
+                                       Style="{StaticResource MutedText}" FontSize="12"
+                                       VerticalOptions="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- City (auto-filled from postal code; user can override) -->
+                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="1.5"
+                                Stroke="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                                Padding="16,0" HeightRequest="52" Margin="0,0,0,12">
+                            <Entry x:Name="CityEntry"
+                                   Style="{StaticResource ModernEntry}"
+                                   Text="{Binding City}"
+                                   Placeholder="{loc:Translate Login_City}"
+                                   Focused="OnRegisterEntryFocused"/>
+                        </Border>
+
+                        <!-- Street address (required) -->
+                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="1.5"
+                                Stroke="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                                Padding="16,0" HeightRequest="52" Margin="0,0,0,2">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding HasAddressError}" Value="True">
+                                    <Setter Property="Stroke" Value="{StaticResource Error}"/>
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Entry x:Name="AddressEntry"
+                                   Style="{StaticResource ModernEntry}"
+                                   Text="{Binding Address}"
+                                   Placeholder="{loc:Translate Login_Address}"
+                                   Focused="OnRegisterEntryFocused"/>
+                        </Border>
+                        <Label Text="{Binding AddressError}"
+                               IsVisible="{Binding HasAddressError}"
+                               TextColor="{StaticResource Error}" FontSize="12"
+                               Margin="4,0,0,16"/>
+
+                        <!-- Marketing consent -->
+                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="1"
+                                Stroke="{AppThemeBinding Light={StaticResource InfoNoticeStrokeLight}, Dark={StaticResource DividerDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource InfoNoticeBackgroundLight}, Dark={StaticResource InfoNoticeBackgroundDark}}"
+                                Padding="14,14" Margin="0,0,0,16">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ToggleConsentMarketingCommand}"/>
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                <CheckBox Grid.Column="0"
+                                          IsChecked="{Binding ConsentMarketing}"
+                                          InputTransparent="True"
+                                          Color="{StaticResource Accent}"
+                                          VerticalOptions="Start" Margin="0,2,0,0"/>
+                                <Label Grid.Column="1"
+                                       Text="{loc:Translate Login_ConsentMarketing}"
+                                       InputTransparent="True"
+                                       Style="{StaticResource BodyText}" VerticalOptions="Start"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Error -->
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{StaticResource Error}"
+                               IsVisible="{Binding ErrorMessage, Converter={StaticResource StringLengthConverter}}"
+                               FontSize="13" Margin="4,0,0,12"/>
+
+                        <!-- OTP expired at submission: resend without losing the form -->
+                        <Border IsVisible="{Binding IsOtpExpiredDuringRegistration}"
+                                StrokeShape="RoundRectangle 12" StrokeThickness="1"
+                                Stroke="{StaticResource Error}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource InfoNoticeBackgroundLight}, Dark={StaticResource InfoNoticeBackgroundDark}}"
+                                Padding="14,12" Margin="0,0,0,12">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{loc:Translate Login_OtpExpiredDuringRegister}"
+                                       Style="{StaticResource BodyText}" FontSize="12"/>
+                                <Button Text="{loc:Translate Login_ResendCodeToContinue}"
+                                        Style="{StaticResource GhostButton}"
+                                        CornerRadius="10" HeightRequest="40"
+                                        Command="{Binding ReverifyOtpForRegistrationCommand}"
+                                        IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNegConverter}}"/>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Register button -->
+                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="0"
+                                Padding="0" Margin="0,4,0,0">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource PrimaryBrush}" Opacity="0.28"
+                                        Radius="12" Offset="0,5"/>
+                            </Border.Shadow>
+                            <Button Text="{loc:Translate Login_Register}"
+                                    Style="{StaticResource PrimaryButton}"
+                                    CornerRadius="12" HeightRequest="52"
+                                    Command="{Binding RegisterCommand}"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNegConverter}}"/>
+                        </Border>
+
+                        <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                           Color="{StaticResource Accent}"
+                                           HorizontalOptions="Center"
+                                           IsVisible="{Binding IsBusy}"
+                                           Margin="0,20,0,0"/>
+                    </VerticalStackLayout>
+
+                    <!-- Step 4 - Marketing consent -->
+                    <VerticalStackLayout Spacing="0" IsVisible="{Binding IsMarketingConsentStep}">
+
+                        <Label Text="{loc:Translate Login_MarketingNudgeTitle}"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                               CharacterSpacing="-0.3"
+                               LineHeight="1"
+                               Margin="0,0,0,8"/>
+                        <Label Text="{loc:Translate Login_MarketingNudgeIntro}"
+                               FontSize="12"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                               LineHeight="1"
+                               Margin="0,0,0,10"/>
+
+                        <!-- Benefits list -->
+                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="1"
+                                Stroke="{AppThemeBinding Light={StaticResource InfoNoticeStrokeLight}, Dark={StaticResource DividerDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource InfoNoticeBackgroundLight}, Dark={StaticResource InfoNoticeBackgroundDark}}"
+                                Padding="14,12" Margin="0,0,0,10">
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="{loc:Translate Login_MarketingBenefit1}" Style="{StaticResource BodyText}"/>
+                                <Label Text="{loc:Translate Login_MarketingBenefit2}" Style="{StaticResource BodyText}"/>
+                                <Label Text="{loc:Translate Login_MarketingBenefit3}" Style="{StaticResource BodyText}"/>
+                                <Label Text="{loc:Translate Login_MarketingBenefit4}" Style="{StaticResource BodyText}"/>
+                                <!--<Label Text="{loc:Translate Login_MarketingBenefit5}" Style="{StaticResource BodyText}"/>-->
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Consent checkbox -->
+                        <Border StrokeShape="RoundRectangle 12" StrokeThickness="1"
+                                Stroke="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                                Padding="14,14" Margin="0,0,0,8">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ToggleConsentMarketingCommand}"/>
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                <CheckBox Grid.Column="0"
+                                          IsChecked="{Binding ConsentMarketing}"
+                                          InputTransparent="True"
+                                          Color="{StaticResource Accent}"
+                                          VerticalOptions="Start"
+                                          Margin="0,2,0,0"/>
+                                <Label Grid.Column="1"
+                                       Text="{loc:Translate Login_ConsentMarketing}"
+                                       InputTransparent="True"
+                                       Style="{StaticResource BodyText}"
+                                       VerticalOptions="Start"/>
+                            </Grid>
+                        </Border>
+
+                        <Label Text="{loc:Translate Login_MarketingConsentNote}"
+                               Style="{StaticResource MutedText}"
+                               FontSize="11"
+                               Margin="4,0,0,16"/>
+
+                        <!-- Error -->
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{StaticResource Error}"
+                               IsVisible="{Binding ErrorMessage, Converter={StaticResource StringLengthConverter}}"
+                               FontSize="13"
+                               Margin="4,0,0,12"/>
+
+                        <!-- OTP expired at submission: resend without losing the form -->
+                        <Border IsVisible="{Binding IsOtpExpiredDuringRegistration}"
+                                StrokeShape="RoundRectangle 12" StrokeThickness="1"
+                                Stroke="{StaticResource Error}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource InfoNoticeBackgroundLight}, Dark={StaticResource InfoNoticeBackgroundDark}}"
+                                Padding="14,12" Margin="0,0,0,12">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{loc:Translate Login_OtpExpiredDuringRegister}"
+                                       Style="{StaticResource BodyText}" FontSize="12"/>
+                                <Button Text="{loc:Translate Login_ResendCodeToContinue}"
+                                        Style="{StaticResource GhostButton}"
+                                        CornerRadius="10" HeightRequest="40"
+                                        Command="{Binding ReverifyOtpForRegistrationCommand}"
+                                        IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNegConverter}}"/>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Complete button -->
+                        <Border StrokeShape="RoundRectangle 12"
+                                StrokeThickness="0"
+                                Padding="0"
+                                Margin="0,4,0,0">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource PrimaryBrush}"
+                                        Opacity="0.28"
+                                        Radius="12"
+                                        Offset="0,5"/>
+                            </Border.Shadow>
+                            <Button Text="{loc:Translate Login_MarketingComplete}"
+                                    Style="{StaticResource PrimaryButton}"
+                                    CornerRadius="12"
+                                    HeightRequest="52"
+                                    Command="{Binding CompleteRegistrationCommand}"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNegConverter}}"/>
+                        </Border>
+
+                        <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                           Color="{StaticResource Accent}"
+                                           HorizontalOptions="Center"
+                                           IsVisible="{Binding IsBusy}"
+                                           Margin="0,20,0,0"/>
+
+                        <Button Text="{loc:Translate Login_GoBackToRegister}"
+                                Style="{StaticResource GhostButton}"
+                                CornerRadius="12"
+                                HeightRequest="44"
+                                Margin="0,12,0,0"
+                                Command="{Binding GoBackToRegisterCommand}"/>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

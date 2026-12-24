@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+           xmlns:loc="clr-namespace:UdoWcl.MobileApp.Helpers"
+             xmlns:vm="clr-namespace:UdoWcl.MobileApp.ViewModels"
+             xmlns:res="clr-namespace:UdoWcl.MobileApp.Resources.Strings"
+             x:Class="UdoWcl.MobileApp.Pages.ScanPage"
+             x:DataType="vm:ScanViewModel"
+             Title="{loc:Translate Tab_Scan}">
+
+    <Grid>
+        <!-- Camera view -->
+        <Grid IsVisible="{Binding ShowCamera}">
+            <ContentView x:Name="CameraHost"
+                         VerticalOptions="Fill"
+                         HorizontalOptions="Fill"/>
+
+            <!-- Overlay frame -->
+            <Border StrokeShape="RoundRectangle 12"
+                    StrokeThickness="2"
+                    Stroke="{StaticResource AccentBrush}"
+                    BackgroundColor="Transparent"
+                    WidthRequest="240"
+                    HeightRequest="240"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"/>
+
+            <!-- Flash toggle -->
+            <Image Source="flash_off.svg"
+                   WidthRequest="36" HeightRequest="36"
+                   HorizontalOptions="End" VerticalOptions="Start"
+                   Margin="0,20,20,0"
+                   IsVisible="{Binding TorchOn, Converter={StaticResource BoolNegConverter}}"
+                   SemanticProperties.Description="{loc:Translate A11y_ScanTorchToggle}">
+                <Image.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ToggleTorchCommand}"/>
+                </Image.GestureRecognizers>
+            </Image>
+            <Image Source="flash_on.svg"
+                   WidthRequest="36" HeightRequest="36"
+                   HorizontalOptions="End" VerticalOptions="Start"
+                   Margin="0,20,20,0"
+                   IsVisible="{Binding TorchOn}"
+                   SemanticProperties.Description="{loc:Translate A11y_ScanTorchToggle}">
+                <Image.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ToggleTorchCommand}"/>
+                </Image.GestureRecognizers>
+            </Image>
+
+            <!-- Bottom controls -->
+            <VerticalStackLayout VerticalOptions="End" Margin="24,0,24,32" Spacing="10">
+
+                <!-- Zoom slider -->
+                <Border StrokeShape="RoundRectangle 8"
+                        BackgroundColor="#EE111827"
+                        Stroke="{StaticResource Divider}"
+                        StrokeThickness="1"
+                        Padding="12,8">
+                    <Grid ColumnDefinitions="Auto,*,40" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="🔍" TextColor="White" FontSize="14" VerticalOptions="Center"/>
+                        <Slider Grid.Column="1"
+                                Minimum="0.0" Maximum="1.0"
+                                Value="{Binding ZoomFactor}"
+                                MinimumTrackColor="{StaticResource Accent}"
+                                MaximumTrackColor="#80FFFFFF"
+                                ThumbColor="White"
+                                VerticalOptions="Center"
+                                SemanticProperties.Description="{loc:Translate A11y_ScanZoomSlider}"/>
+                        <Label Grid.Column="2"
+                               Text="{Binding ZoomFactor, StringFormat='{}{0:0%}'}"
+                               TextColor="White" FontSize="12"
+                               HorizontalOptions="End" VerticalOptions="Center"/>
+                    </Grid>
+                </Border>
+
+                <!-- Instructions -->
+                <Border StrokeShape="RoundRectangle 8"
+                        BackgroundColor="#EE111827"
+                        Stroke="{StaticResource Divider}"
+                        StrokeThickness="1"
+                        Padding="16,12">
+                    <Label Text="{loc:Translate Scan_Instructions}"
+                           TextColor="{StaticResource TextSecondary}"
+                           FontSize="13"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center"/>
+                </Border>
+
+            </VerticalStackLayout>
+
+            <!-- Busy overlay -->
+            <Grid IsVisible="{Binding IsBusy}" BackgroundColor="#D00B0F19">
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="16">
+                    <ActivityIndicator IsRunning="True" Color="{StaticResource Accent}" WidthRequest="44" HeightRequest="44"/>
+                    <Label Text="{loc:Translate Scan_Processing}" TextColor="{StaticResource TextPrimary}" FontSize="15" FontAttributes="Bold"/>
+                </VerticalStackLayout>
+            </Grid>
+        </Grid>
+
+        <!-- Result panel -->
+        <VerticalStackLayout IsVisible="{Binding ShowResult}"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Center"
+                             Padding="24"
+                             Spacing="16">
+            <Border Style="{StaticResource Card}" Padding="24" StrokeShape="RoundRectangle 12" BackgroundColor="{StaticResource Surface}">
+                <VerticalStackLayout Spacing="14" HorizontalOptions="Center">
+                    <Label Text="{Binding ResultTitle}" Style="{StaticResource H1}" FontSize="20" HorizontalOptions="Center"/>
+                    <Label Text="{Binding ResultMessage}"
+                           Style="{StaticResource BodyText}"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center"
+                           Margin="0,0,0,8"/>
+
+                    <!-- Points badge (only on success) -->
+                    <Border IsVisible="{Binding ScanSuccess}"
+                            StrokeShape="RoundRectangle 24"
+                            StrokeThickness="0"
+                            BackgroundColor="{StaticResource Accent}"
+                            Padding="20,12"
+                            HorizontalOptions="Center"
+                            Margin="0,0,0,12">
+                        <HorizontalStackLayout Spacing="4">
+                            <Label Text="+" TextColor="White" FontSize="18" FontAttributes="Bold" VerticalOptions="Center"/>
+                            <Label Text="{Binding PointsAwarded}" TextColor="White" FontSize="30" FontAttributes="Bold" VerticalOptions="Center"/>
+                            <Label Text="{loc:Translate Scan_PointsUnit}" TextColor="White" FontSize="14" VerticalOptions="End" Margin="2,0,0,4"/>
+                        </HorizontalStackLayout>
+                    </Border>
+
+                    <!-- Unlocked special offer (auto-hidden when none) -->
+                    <Border IsVisible="{Binding HasSpecialOffer}"
+                            StrokeShape="RoundRectangle 12" StrokeThickness="0"
+                            BackgroundColor="{StaticResource Primary}"
+                            Padding="14,12" Margin="0,0,0,4">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenSpecialOfferCommand}"/>
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="{loc:Translate SpecialOffer_Unlocked}" FontSize="10"
+                                   FontAttributes="Bold" CharacterSpacing="1.2"
+                                   TextColor="{StaticResource OverlayText}"
+                                   HorizontalOptions="Center"/>
+                            <Label Text="{Binding SpecialOfferHeadline}" FontSize="15"
+                                   FontAttributes="Bold" TextColor="White"
+                                   HorizontalOptions="Center" HorizontalTextAlignment="Center"/>
+                            <Label Text="{loc:Translate SpecialOffer_ViewDetails}" FontSize="11"
+                                   TextColor="{StaticResource OverlayText}"
+                                   HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Near-miss teaser (auto-hidden unless the member just missed a threshold) -->
+                    <Border IsVisible="{Binding HasNearMiss}"
+                            StrokeShape="RoundRectangle 12" StrokeThickness="1"
+                            Stroke="{StaticResource Accent}"
+                            BackgroundColor="Transparent"
+                            Padding="14,12" Margin="0,0,0,4">
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="{loc:Translate SpecialOffer_AlmostThere}" FontSize="10"
+                                   FontAttributes="Bold" CharacterSpacing="1.2"
+                                   TextColor="{StaticResource Accent}"
+                                   HorizontalOptions="Center"/>
+                            <Label Text="{Binding NearMissProgressText}" FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   HorizontalOptions="Center" HorizontalTextAlignment="Center"/>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Pending AADE badge: not a failure, points arrive automatically -->
+                    <Border IsVisible="{Binding IsPending}"
+                            StrokeShape="RoundRectangle 24"
+                            StrokeThickness="0"
+                            BackgroundColor="{StaticResource Warning}"
+                            Padding="20,10"
+                            HorizontalOptions="Center"
+                            Margin="0,0,0,4">
+                        <Label Text="⏳" FontSize="28" TextColor="White" HorizontalOptions="Center"/>
+                    </Border>
+
+                    <Button Text="{loc:Translate Scan_ViewPending}"
+                            Style="{StaticResource GhostButton}"
+                            IsVisible="{Binding IsPending}"
+                            Command="{Binding ViewPendingCommand}"/>
+
+                    <Button Text="{loc:Translate Scan_ScanAnother}"
+                            Style="{StaticResource PrimaryButton}"
+                            Command="{Binding ScanAgainCommand}"/>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- Camera permission denied panel -->
+        <VerticalStackLayout IsVisible="{Binding IsCameraPermissionDenied}"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Center"
+                             Padding="32"
+                             Spacing="16">
+            <Border Style="{StaticResource Card}" Padding="28" StrokeShape="RoundRectangle 12" BackgroundColor="{StaticResource Surface}">
+                <VerticalStackLayout Spacing="16" HorizontalOptions="Center">
+                    <Label Text="📷" FontSize="48" HorizontalOptions="Center"/>
+                    <Label Text="{loc:Translate Scan_CameraPermissionDeniedTitle}"
+                           Style="{StaticResource H1}" FontSize="18"
+                           HorizontalOptions="Center" HorizontalTextAlignment="Center"/>
+                    <Label Text="{loc:Translate Scan_CameraPermissionDeniedMessage}"
+                           Style="{StaticResource BodyText}"
+                           HorizontalOptions="Center" HorizontalTextAlignment="Center"/>
+                    <Button Text="{loc:Translate Scan_OpenSettings}"
+                            Style="{StaticResource PrimaryButton}"
+                            Clicked="OnOpenSettingsTapped"/>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

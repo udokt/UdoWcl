@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Intro" xml:space="preserve"><value>A package groups offers so that one qualifying purchase unlocks all of them and the member picks one. The package owns the shared rule below and copies it onto every option.</value></data>
+  <data name="SectionPackage" xml:space="preserve"><value>Package</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="DescriptionHint" xml:space="preserve"><value>Internal note for operators.</value></data>
+  <data name="SectionOptions" xml:space="preserve"><value>Options</value></data>
+  <data name="NoOptions" xml:space="preserve"><value>No options yet.</value></data>
+  <data name="RemoveOption" xml:space="preserve"><value>Remove from package</value></data>
+  <data name="PickOffers" xml:space="preserve"><value>Pick offers</value></data>
+  <data name="AddExistingOffers" xml:space="preserve"><value>Add existing offers</value></data>
+  <data name="NoGroupableOffers" xml:space="preserve"><value>No other offers can be added (they are in another package or have a pending campaign).</value></data>
+  <data name="OptionsHint" xml:space="preserve"><value>Each option keeps its own product, price, unit cost and priority. A package needs at least 2 options.</value></data>
+  <data name="CostValue" xml:space="preserve"><value>cost {0} €</value></data>
+  <data name="CostUnknown" xml:space="preserve"><value>no unit cost</value></data>
+  <data name="SectionRule" xml:space="preserve"><value>Shared rule</value></data>
+  <data name="Trigger" xml:space="preserve"><value>Unlocked by</value></data>
+  <data name="TriggerMinLitres" xml:space="preserve"><value>Minimum litres</value></data>
+  <data name="TriggerMinSpend" xml:space="preserve"><value>Minimum spend</value></data>
+  <data name="ThresholdEuro" xml:space="preserve"><value>Threshold (€)</value></data>
+  <data name="ThresholdLitres" xml:space="preserve"><value>Threshold (litres)</value></data>
+  <data name="FuelCodes" xml:space="preserve"><value>Fuel codes</value></data>
+  <data name="FuelCodesAllHint" xml:space="preserve"><value>No codes = any fuel counts.</value></data>
+  <data name="FuelCodePlaceholder" xml:space="preserve"><value>Fuel code</value></data>
+  <data name="AddCode" xml:space="preserve"><value>Add</value></data>
+  <data name="AllFuels" xml:space="preserve"><value>all fuels</value></data>
+  <data name="SectionLimits" xml:space="preserve"><value>Limits</value></data>
+  <data name="MaxUsesEver" xml:space="preserve"><value>Max redemptions per member</value></data>
+  <data name="MaxIssuesEver" xml:space="preserve"><value>Max qualifying purchases per member</value></data>
+  <data name="UsesPerWindow" xml:space="preserve"><value>Redemptions per period</value></data>
+  <data name="WindowDays" xml:space="preserve"><value>Period (days)</value></data>
+  <data name="LimitsHint" xml:space="preserve"><value>Limits count the whole package: redeeming any option uses up the member&apos;s allowance.</value></data>
+  <data name="TierRestriction" xml:space="preserve"><value>Tier</value></data>
+  <data name="AllTiers" xml:space="preserve"><value>All tiers</value></data>
+  <data name="SectionValidity" xml:space="preserve"><value>Validity</value></data>
+  <data name="ValidFrom" xml:space="preserve"><value>Valid from</value></data>
+  <data name="ValidTo" xml:space="preserve"><value>Valid to</value></data>
+  <data name="ValidityHint" xml:space="preserve"><value>A package needs start and end dates before a campaign can promote it.</value></data>
+  <data name="CouponValidHours" xml:space="preserve"><value>Coupon valid for (hours)</value></data>
+  <data name="CouponValidHoursHint" xml:space="preserve"><value>Empty = coupons last until the end date. E.g. 24: an unused coupon expires 24 hours after it is issued (never after the end date), its stock is freed, and the member&apos;s next qualifying purchase can unlock a new one. Coupons already issued keep their expiry.</value></data>
+  <data name="CouponValidHoursRange" xml:space="preserve"><value>Coupon validity must be between 1 and 720 hours, or empty.</value></data>
+  <data name="DiffCouponHours" xml:space="preserve"><value>coupon validity {0} → {1}</value></data>
+  <data name="HoursValue" xml:space="preserve"><value>{0} h</value></data>
+  <data name="UntilEndDate" xml:space="preserve"><value>until end date</value></data>
+  <data name="SectionChanges" xml:space="preserve"><value>What changes when you save</value></data>
+  <data name="ChangesHint" xml:space="preserve"><value>These changes apply to live offers immediately.</value></data>
+  <data name="ChangeRuleAllOptions" xml:space="preserve"><value>The shared rule is copied onto all {0} options.</value></data>
+  <data name="ChangeStationsAdded" xml:space="preserve"><value>{0}: {1} station(s) added, switched off (set stock to offer it there).</value></data>
+  <data name="DiffTrigger" xml:space="preserve"><value>trigger {0} → {1}</value></data>
+  <data name="DiffFuelCodes" xml:space="preserve"><value>fuels {0} → {1}</value></data>
+  <data name="DiffLimits" xml:space="preserve"><value>limits change</value></data>
+  <data name="DiffTier" xml:space="preserve"><value>tier changes</value></data>
+  <data name="DiffDates" xml:space="preserve"><value>dates {0} → {1}</value></data>
+  <data name="DiffActivated" xml:space="preserve"><value>switched on</value></data>
+  <data name="DiffDeactivated" xml:space="preserve"><value>switched off</value></data>
+  <data name="NameRequired" xml:space="preserve"><value>Enter a name.</value></data>
+  <data name="ThresholdRequired" xml:space="preserve"><value>The threshold must be greater than 0.</value></data>
+  <data name="WindowPairRequired" xml:space="preserve"><value>Set both redemptions per period and period days, or neither.</value></data>
+  <data name="LimitsPositive" xml:space="preserve"><value>Limits must be greater than 0.</value></data>
+  <data name="ValidToBeforeFrom" xml:space="preserve"><value>The end date is before the start date.</value></data>
+  <data name="ConfirmChangesBody" xml:space="preserve"><value>These changes affect live offers immediately. Continue?</value></data>
+  <data name="ConfirmChangesTitle" xml:space="preserve"><value>Apply changes</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Saved" xml:space="preserve"><value>Package saved</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Could not save the package</value></data>
+  <data name="AddOptionsFailed" xml:space="preserve"><value>The package was saved but some offers could not be added</value></data>
+  <data name="RemoveOptionBody" xml:space="preserve"><value>Remove «{0}» from the package? It becomes an independent offer and keeps its current settings and stations.</value></data>
+  <data name="RemoveOptionTitle" xml:space="preserve"><value>Remove option</value></data>
+  <data name="RemoveOptionFailed" xml:space="preserve"><value>Could not remove the option</value></data>
+  <data name="OptionRemoved" xml:space="preserve"><value>«{0}» removed from the package</value></data>
+</root>

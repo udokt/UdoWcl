@@ -1,0 +1,24 @@
+@page "/counter"
+@rendermode InteractiveServer
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.Counter> L
+
+<PageTitle>@string.Format("{0} - udo", L["Counter"])</PageTitle>
+
+<h1>@L["Counter"]</h1>
+
+<div role="status" style="padding-bottom: 1em;">
+    @L["CurrentCount"]: <FluentBadge Appearance="Appearance.Neutral">@currentCount</FluentBadge>
+</div>
+
+<FluentButton Appearance="Appearance.Accent" @onclick="IncrementCount">@L["ClickMe"]</FluentButton>
+
+@code {
+    private int currentCount = 0;
+
+    private void IncrementCount()
+    {
+        currentCount++;
+    }
+}
+

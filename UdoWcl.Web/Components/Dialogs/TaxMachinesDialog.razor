@@ -1,0 +1,61 @@
+@implements IDialogContentComponent<TaxMachinesDialogModel>
+
+<FluentDialogHeader ShowDismiss="true">
+    <FluentLabel Typo="Typography.Body"><strong>Tax Machines — @Content.StoreName</strong></FluentLabel>
+</FluentDialogHeader>
+
+<FluentDialogBody>
+    <div style="max-height:40vh;overflow:auto">
+        <FluentDataGrid Items="@Content.TaxMachines.AsQueryable()" GridTemplateColumns="1fr auto" Style="width:100%">
+            <PropertyColumn Property="@(t => t.SerialNumber)" Title="Serial Number" />
+            <TemplateColumn Title="" Align="Align.End">
+                <FluentButton IconEnd="@(new Icons.Regular.Size16.Delete())"
+                              Appearance="Appearance.Stealth"
+                              title="Remove"
+                              OnClick="@(() => Remove(context))" />
+            </TemplateColumn>
+        </FluentDataGrid>
+    </div>
+
+    <FluentDivider Style="margin: 1rem 0" />
+
+    <div style="display:flex;gap:.5rem;align-items:flex-end">
+        <div style="flex:1">
+            <FluentTextField @bind-Value="_newSerial" Label="Add Serial Number" Placeholder="e.g. 12345678" style="width:100%" />
+        </div>
+        <FluentButton Appearance="Appearance.Accent" OnClick="Add" style="flex-shrink:0">Add</FluentButton>
+    </div>
+
+    @if (!string.IsNullOrEmpty(_error))
+    {
+        <FluentMessageBar Intent="MessageIntent.Error" Style="margin-top:0.5rem">@_error</FluentMessageBar>
+    }
+</FluentDialogBody>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" OnClick="Save">Save</FluentButton>
+    <FluentButton Appearance="Appearance.Outline" OnClick="Cancel">Cancel</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [Parameter] public TaxMachinesDialogModel Content { get; set; } = new();
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private string _newSerial = string.Empty;
+    private string? _error;
+
+    private void Add()
+    {
+        _error = null;
+        var serial = _newSerial.Trim();
+        if (string.IsNullOrWhiteSpace(serial)) { _error = "Serial number is required."; return; }
+        if (Content.TaxMachines.Any(t => t.SerialNumber == serial)) { _error = "Already in list."; return; }
+        Content.TaxMachines.Add(new TaxMachineDto { SerialNumber = serial, StoreId = Content.StoreId });
+        _newSerial = string.Empty;
+    }
+
+    private void Remove(TaxMachineDto tm) => Content.TaxMachines.Remove(tm);
+
+    private async Task Save() => await Dialog.CloseAsync(Content);
+    private async Task Cancel() => await Dialog.CancelAsync();
+}

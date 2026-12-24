@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "style": "marketing",
+  "integrations": [
+    { "id": "INT-RECEIPTS", "name": "Official Receipt Data", "purpose": "Validate scanned receipts so only genuine purchases earn points", "direction": "outbound-check", "benefit": "Trustworthy rewards based on real transactions", "confidence": "Confirmed" },
+    { "id": "INT-SMS", "name": "SMS", "purpose": "Send one-time sign-in codes and marketing campaigns", "direction": "outbound", "benefit": "Direct reach to customers phones", "confidence": "Confirmed" },
+    { "id": "INT-EMAIL", "name": "Email", "purpose": "Send marketing campaigns and notifications", "direction": "outbound", "benefit": "Cost-effective richer messages", "confidence": "Confirmed" },
+    { "id": "INT-MIGRATION", "name": "Legacy Programme Migration", "purpose": "Import members and history from a previous loyalty system", "direction": "inbound", "benefit": "Smooth switch-over with no loss of customer value", "confidence": "Confirmed" }
+  ],
+  "automation": [
+    { "id": "JOB-BIRTHDAY", "name": "Birthday Bonuses", "schedule": "Daily", "purpose": "Credit birthday points automatically", "confidence": "Confirmed" },
+    { "id": "JOB-EXPIRY", "name": "Points Expiry", "schedule": "Daily", "purpose": "Expire points per retailer policy", "confidence": "Confirmed" },
+    { "id": "JOB-DELETION", "name": "Account Deletion Clean-Up", "schedule": "Scheduled", "purpose": "Complete deletion requests with proper data handling", "confidence": "Confirmed" },
+    { "id": "JOB-RECEIPT-RETRY", "name": "Receipt Retry", "schedule": "Daily", "purpose": "Retry receipts not confirmed first time, up to a configurable limit", "confidence": "Confirmed" },
+    { "id": "JOB-CAMPAIGN", "name": "Campaign Sending and Results", "schedule": "Scheduled", "purpose": "Send campaigns and measure added sales after a window", "confidence": "Confirmed" },
+    { "id": "JOB-DELIVERY", "name": "Delivery Reports", "schedule": "Scheduled", "purpose": "Collect message delivery outcomes", "confidence": "Confirmed" },
+    { "id": "JOB-OFFER-EXPIRY", "name": "Special Offer Coupon Expiry", "schedule": "Scheduled", "purpose": "Expire unused offer coupons automatically", "confidence": "Confirmed" }
+  ]
+}

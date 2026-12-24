@@ -1,0 +1,484 @@
+@page "/admin/faqs"
+@layout DashboardLayout
+@using System.Net.Http.Json
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IDialogService DialogService
+@inject IToastService ToastService
+
+<PageTitle>FAQs — udo</PageTitle>
+
+<style>
+    /* ── Page header ───────────────────────────────────────────────── */
+    .faq-page-header {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.25rem;
+    }
+    .faq-page-header h2 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        flex: 1 0 auto;
+    }
+    .faq-header-controls {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        flex-wrap: wrap;
+    }
+
+    /* ── Company selector ──────────────────────────────────────────── */
+    .faq-company-select { min-width: 220px; }
+
+    /* ── Search ────────────────────────────────────────────────────── */
+    .faq-search { min-width: 200px; }
+
+    /* ── Skeleton loading ──────────────────────────────────────────── */
+    .faq-skeleton-list { display: flex; flex-direction: column; gap: .75rem; margin-top: .5rem; }
+    .faq-skeleton-item {
+        height: 64px;
+        border-radius: 8px;
+        background: linear-gradient(90deg,
+            var(--neutral-fill-rest) 25%,
+            var(--neutral-fill-hover) 50%,
+            var(--neutral-fill-rest) 75%);
+        background-size: 400% 100%;
+        animation: faq-shimmer 1.5s infinite;
+    }
+    @@keyframes faq-shimmer {
+        0%   { background-position: 100% 0; }
+        100% { background-position: -100% 0; }
+    }
+
+    /* ── Empty state ───────────────────────────────────────────────── */
+    .faq-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: .75rem;
+        padding: 4rem 2rem;
+        text-align: center;
+        color: var(--neutral-foreground-hint);
+    }
+    .faq-empty-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--neutral-foreground-rest);
+        margin: 0;
+    }
+    .faq-empty-sub {
+        font-size: .88rem;
+        margin: 0;
+        max-width: 320px;
+    }
+
+    /* ── FAQ accordion list ────────────────────────────────────────── */
+    .faq-list { display: flex; flex-direction: column; gap: .6rem; }
+
+    .faq-card {
+        background: var(--neutral-layer-1);
+        border: 1px solid var(--neutral-stroke-layer-rest);
+        border-radius: 10px;
+        overflow: hidden;
+        transition: box-shadow .15s ease, border-color .15s ease;
+    }
+    .faq-card:hover {
+        box-shadow: 0 4px 16px rgba(0,0,0,.09);
+        border-color: var(--neutral-stroke-hover);
+    }
+    .faq-card.faq-card--inactive {
+        opacity: .65;
+    }
+
+    /* ── Card header (clickable accordion trigger) ─────────────────── */
+    .faq-card-header {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        padding: .85rem 1rem;
+        cursor: pointer;
+        user-select: none;
+    }
+    .faq-card-header:hover { background: var(--neutral-fill-stealth-hover); }
+
+    .faq-sort-badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--accent-fill-rest);
+        color: var(--foreground-on-accent-rest);
+        font-size: .78rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+    .faq-card--inactive .faq-sort-badge {
+        background: var(--neutral-fill-secondary-rest);
+        color: var(--neutral-foreground-hint);
+    }
+
+    .faq-question-text {
+        flex: 1;
+        font-weight: 600;
+        font-size: .95rem;
+        line-height: 1.35;
+        color: var(--neutral-foreground-rest);
+    }
+
+    .faq-chevron {
+        flex-shrink: 0;
+        transition: transform .2s ease;
+    }
+    .faq-chevron--open { transform: rotate(180deg); }
+
+    /* ── Card body (answer) ────────────────────────────────────────── */
+    .faq-card-body {
+        border-top: 1px solid var(--neutral-stroke-layer-rest);
+        padding: .85rem 1rem .85rem 3.5rem;
+        font-size: .9rem;
+        color: var(--neutral-foreground-rest);
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+
+    /* ── Card footer (actions) ─────────────────────────────────────── */
+    .faq-card-footer {
+        display: flex;
+        align-items: center;
+        gap: .25rem;
+        padding: .45rem .75rem;
+        border-top: 1px solid var(--neutral-stroke-layer-rest);
+        background: var(--neutral-fill-stealth-rest);
+    }
+    .faq-card-footer .spacer { flex: 1; }
+
+    /* ── Stats bar ─────────────────────────────────────────────────── */
+    .faq-stats {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-size: .82rem;
+        color: var(--neutral-foreground-hint);
+        margin-bottom: .75rem;
+    }
+
+    /* ── Responsive ────────────────────────────────────────────────── */
+    @@media (max-width: 600px) {
+        .faq-page-header { flex-direction: column; align-items: flex-start; }
+        .faq-header-controls { width: 100%; }
+        .faq-company-select, .faq-search { min-width: 0; width: 100%; }
+        .faq-card-body { padding-left: 1rem; }
+    }
+</style>
+
+<AuthorizeView Roles="PlatformAdmin,Operator">
+    <Authorized>
+
+        <!-- ── Page header ── -->
+        <div class="faq-page-header">
+            <h2>
+                <FluentIcon Value="@(new Icons.Regular.Size24.ChatHelp())"
+                            Style="vertical-align:middle" />
+                FAQs
+            </h2>
+
+            <div class="faq-header-controls">
+
+                <FluentSearch Class="faq-search"
+                              Value="@_search"
+                              Placeholder="Search FAQs…"
+                              @oninput="@(e => { _search = e.Value?.ToString() ?? string.Empty; ApplyFilter(); StateHasChanged(); })"
+                              Disabled="@_loading" />
+
+                <AuthorizeView Roles="PlatformAdmin,Operator" Context="hdrAuth">
+                    <FluentButton Appearance="Appearance.Accent"
+                                  IconStart="@(new Icons.Regular.Size16.Add())"
+                                  OnClick="OpenCreateAsync">
+                        New FAQ
+                    </FluentButton>
+                </AuthorizeView>
+            </div>
+        </div>
+
+        <!-- ── Loading skeletons ── -->
+        @if (_loading)
+        {
+            <div class="faq-skeleton-list">
+                @for (int i = 0; i < 5; i++)
+                {
+                    <div class="faq-skeleton-item"></div>
+                }
+            </div>
+        }
+        else if (_filtered.Count == 0)
+        {
+            <div class="faq-empty">
+                <FluentIcon Value="@(new Icons.Regular.Size24.ChatHelp())" Color="Color.Neutral" Width="48px" />
+                <p class="faq-empty-title">
+                    @(string.IsNullOrWhiteSpace(_search) ? "No FAQs yet" : "No matching FAQs")
+                </p>
+                <p class="faq-empty-sub">
+                    @(string.IsNullOrWhiteSpace(_search)
+                        ? "Add your first FAQ entry to help members find answers quickly."
+                        : $"No FAQs match \"{_search}\". Try a different search term.")
+                </p>
+                @if (string.IsNullOrWhiteSpace(_search))
+                {
+                    <AuthorizeView Roles="PlatformAdmin,Operator" Context="emptyAuth">
+                        <FluentButton Appearance="Appearance.Accent"
+                                      IconStart="@(new Icons.Regular.Size16.Add())"
+                                      OnClick="OpenCreateAsync">
+                            Add First FAQ
+                        </FluentButton>
+                    </AuthorizeView>
+                }
+            </div>
+        }
+        else if (_filtered.Count > 0)
+        {
+            <!-- Stats bar -->
+            <div class="faq-stats">
+                <span>
+                    @_filtered.Count @(_filtered.Count == 1 ? "entry" : "entries")
+                </span>
+                @if (_faqs.Count != _filtered.Count)
+                {
+                    <span>(filtered from @_faqs.Count total)</span>
+                }
+                <span>
+                    @_faqs.Count(f => f.IsActive) active
+                </span>
+            </div>
+
+            <div class="faq-list">
+                @foreach (var faq in _filtered)
+                {
+                    var isOpen = _expanded.Contains(faq.Id);
+
+                    <div class="@($"faq-card{(faq.IsActive ? "" : " faq-card--inactive")}")">
+
+                        <!-- Accordion trigger -->
+                        <div class="faq-card-header" @onclick="@(() => ToggleExpand(faq.Id))">
+                            <div class="faq-sort-badge">@faq.SortOrder</div>
+                            <span class="faq-question-text">@faq.Question</span>
+                            <FluentBadge Appearance="@(faq.IsActive ? Appearance.Accent : Appearance.Neutral)"
+                                         Style="flex-shrink:0">
+                                @(faq.IsActive ? "Active" : "Inactive")
+                            </FluentBadge>
+                            <FluentIcon Value="@(new Icons.Regular.Size16.ChevronDown())"
+                                        Class="@($"faq-chevron{(isOpen ? " faq-chevron--open" : "")}")" />
+                        </div>
+
+                        <!-- Answer (shown when expanded) -->
+                        @if (isOpen)
+                        {
+                            <div class="faq-card-body">@faq.Answer</div>
+                        }
+
+                        <!-- Actions footer -->
+                        <div class="faq-card-footer">
+                            <AuthorizeView Roles="PlatformAdmin,Operator" Context="cardAuth">
+                                <FluentButton Appearance="Appearance.Stealth"
+                                              IconStart="@(new Icons.Regular.Size16.Edit())"
+                                              title="Edit FAQ"
+                                              OnClick="@(() => OpenEditAsync(faq))">
+                                    Edit
+                                </FluentButton>
+                                <div class="spacer"></div>
+                                <FluentButton Appearance="Appearance.Stealth"
+                                              IconStart="@(new Icons.Regular.Size16.Delete())"
+                                              title="Delete FAQ"
+                                              OnClick="@(() => DeleteAsync(faq.Id))">
+                                    Delete
+                                </FluentButton>
+                            </AuthorizeView>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+    </Authorized>
+    <NotAuthorized>
+        <FluentMessageBar Intent="MessageIntent.Warning" Style="max-width:480px;margin-top:2rem">
+            You are not authorised to view this page.
+        </FluentMessageBar>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    // -- State --
+    private List<FaqItemDto> _faqs     = [];
+    private List<FaqItemDto> _filtered  = [];
+    private HashSet<int>      _expanded = [];
+
+    private bool      _loading  = true;
+    private const int CompanyId = 1;
+    private string    _search   = string.Empty;
+    // ── Lifecycle ─────────────────────────────────────────────────────
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var token = await AuthProvider.GetTokenAsync();
+        if (string.IsNullOrEmpty(token))
+            return;
+
+        ApiClient.SetToken(token);
+        await LoadFaqsAsync();
+        StateHasChanged();
+    }
+
+    // ── Data loading ──────────────────────────────────────────────────
+    private async Task LoadFaqsAsync()
+    {
+        _loading = true;
+        _expanded.Clear();
+        StateHasChanged();
+
+        var resp = await ApiClient.GetFaqsAsync(CompanyId);
+        if (resp.IsSuccessStatusCode)
+        {
+            var wrapper = await resp.Content.ReadFromJsonAsync<ApiWrapper<List<FaqItemDto>>>();
+            _faqs = (wrapper?.Data ?? []).OrderBy(f => f.SortOrder).ThenBy(f => f.Question).ToList();
+        }
+        else
+        {
+            ToastService.ShowError("Failed to load FAQs.");
+            _faqs = [];
+        }
+
+        ApplyFilter();
+        _loading = false;
+    }
+
+    // ── Filtering ─────────────────────────────────────────────────────
+    private void ApplyFilter()
+    {
+        _filtered = string.IsNullOrWhiteSpace(_search)
+            ? _faqs
+            : _faqs.Where(f =>
+                f.Question.Contains(_search, StringComparison.OrdinalIgnoreCase) ||
+                f.Answer.Contains(_search, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    // ── Accordion ─────────────────────────────────────────────────────
+    private void ToggleExpand(int id)
+    {
+        if (!_expanded.Add(id))
+            _expanded.Remove(id);
+    }
+
+    // ── Create
+    private async Task OpenCreateAsync()
+    {
+        var model  = new FaqFormModel { SortOrder = (_faqs?.Count ?? 0) * 10 };
+        var dialog = await DialogService.ShowDialogAsync<EditFaqDialog>(
+            model,
+            new DialogParameters
+            {
+                Title                      = "New FAQ Entry",
+                Width                      = "580px",
+                PreventDismissOnOverlayClick = true,
+            });
+
+        var result = await dialog.Result;
+        if (result.Cancelled || result.Data is not FaqFormModel saved) return;
+
+        var resp = await ApiClient.CreateFaqAsync(CompanyId, new
+        {
+            saved.Question,
+            saved.Answer,
+            saved.SortOrder,
+            saved.IsActive,
+        });
+
+        if (resp.IsSuccessStatusCode)
+        {
+            ToastService.ShowSuccess("FAQ entry created.");
+            await LoadFaqsAsync();
+        }
+        else
+        {
+            ToastService.ShowError("Failed to create FAQ entry.");
+        }
+
+        StateHasChanged();
+    }
+
+    // ── Edit ──────────────────────────────────────────────────────────
+    private async Task OpenEditAsync(FaqItemDto faq)
+    {
+        var model  = FaqFormModel.FromDto(faq);
+        var dialog = await DialogService.ShowDialogAsync<EditFaqDialog>(
+            model,
+            new DialogParameters
+            {
+                Title                      = "Edit FAQ Entry",
+                Width                      = "580px",
+                PreventDismissOnOverlayClick = true,
+            });
+
+        var result = await dialog.Result;
+        if (result.Cancelled || result.Data is not FaqFormModel saved) return;
+
+        var resp = await ApiClient.UpdateFaqAsync(CompanyId, saved.Id, new
+        {
+            saved.Question,
+            saved.Answer,
+            saved.SortOrder,
+            saved.IsActive,
+        });
+
+        if (resp.IsSuccessStatusCode)
+        {
+            ToastService.ShowSuccess("FAQ entry updated.");
+            await LoadFaqsAsync();
+        }
+        else
+        {
+            ToastService.ShowError("Failed to update FAQ entry.");
+        }
+
+        StateHasChanged();
+    }
+
+    // ── Delete ────────────────────────────────────────────────────────
+    private async Task DeleteAsync(int id)
+    {
+        var confirmation = await DialogService.ShowConfirmationAsync(
+            "Delete this FAQ entry? This action cannot be undone.",
+            "Delete",
+            "Cancel",
+            "Confirm Delete");
+
+        var confirmed = await confirmation.Result;
+        if (confirmed.Cancelled) return;
+
+        var resp = await ApiClient.DeleteFaqAsync(CompanyId, id);
+        if (resp.IsSuccessStatusCode)
+        {
+            _expanded.Remove(id);
+            ToastService.ShowSuccess("FAQ entry deleted.");
+            await LoadFaqsAsync();
+        }
+        else
+        {
+            ToastService.ShowError("Failed to delete FAQ entry.");
+        }
+
+        StateHasChanged();
+    }
+
+    // ── Local types ───────────────────────────────────────────────────
+    private record ApiWrapper<T>(T? Data);
+}

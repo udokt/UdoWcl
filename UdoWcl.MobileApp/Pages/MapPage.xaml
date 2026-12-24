@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+           xmlns:loc="clr-namespace:UdoWcl.MobileApp.Helpers"
+             xmlns:mapsui="clr-namespace:Mapsui.UI.Maui;assembly=Mapsui.UI.Maui"
+             xmlns:vm="clr-namespace:UdoWcl.MobileApp.ViewModels"
+             xmlns:res="clr-namespace:UdoWcl.MobileApp.Resources.Strings"
+             xmlns:controls="clr-namespace:UdoWcl.MobileApp.Controls"
+             x:Class="UdoWcl.MobileApp.Pages.MapPage"
+             x:DataType="vm:MapViewModel"
+             Title="{loc:Translate Tab_Map}">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Loading / error overlay -->
+        <Grid Grid.Row="0">
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="{StaticResource Primary}"
+                               HorizontalOptions="Center"
+                               Margin="0,8"/>
+            <Label Text="{Binding ErrorMessage}"
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringLengthConverter}}"
+                   TextColor="{StaticResource Error}"
+                   HorizontalOptions="Center"
+                   Margin="8"/>
+        </Grid>
+
+        <!-- Mapsui MapControl with custom pins -->
+        <mapsui:MapControl x:Name="StoresMap"
+                           Grid.Row="1"
+                           VerticalOptions="Fill"
+                           HorizontalOptions="Fill"/>
+
+        <!-- Empty state: no mapped stores once loading finished with no error -->
+        <controls:EmptyStateView Grid.Row="1"
+                                  IsVisible="{Binding ShowEmptyState}"
+                                  Icon="&#x1F4CD;"
+                                  Message="{loc:Translate Map_NoStores}"
+                                  Hint="{loc:Translate Map_NoStoresHint}"
+                                  BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}"/>
+
+    </Grid>
+</ContentPage>
+

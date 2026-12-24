@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AllocationTerm" xml:space="preserve"><value>Απόθεμα</value></data>
+  <data name="AllocationExplain" xml:space="preserve"><value>τα τεμάχια που μπορεί πράγματι να δώσει το κατάστημα. Τα κουπόνια δεν μπορούν ποτέ να χρησιμοποιηθούν πέρα από αυτό.</value></data>
+  <data name="BufferTerm" xml:space="preserve"><value>Περιθώριο</value></data>
+  <data name="BufferExplain" xml:space="preserve"><value>επιπλέον κουπόνια που μπορούν να είναι ανοιχτά ταυτόχρονα, επειδή δεν χρησιμοποιούνται όλα. Η έκδοση σταματά όταν τα χρησιμοποιημένα και τα ανοιχτά κουπόνια φτάσουν το απόθεμα + περιθώριο.</value></data>
+  <data name="AddStoreTitle" xml:space="preserve"><value>Προσθήκη καταστήματος</value></data>
+  <data name="AllStoresAdded" xml:space="preserve"><value>Όλα τα καταστήματα συμμετέχουν ήδη.</value></data>
+  <data name="Store" xml:space="preserve"><value>Κατάστημα</value></data>
+  <data name="SelectStore" xml:space="preserve"><value>— επιλέξτε κατάστημα —</value></data>
+  <data name="Allocation" xml:space="preserve"><value>Απόθεμα</value></data>
+  <data name="Buffer" xml:space="preserve"><value>Περιθώριο</value></data>
+  <data name="Add" xml:space="preserve"><value>Προσθήκη</value></data>
+  <data name="ParticipatingStores" xml:space="preserve"><value>Συμμετέχοντα καταστήματα</value></data>
+  <data name="TotalsStores" xml:space="preserve"><value>{0} από {1} ενεργά</value></data>
+  <data name="Redeemed" xml:space="preserve"><value>Χρησιμ.</value></data>
+  <data name="Remaining" xml:space="preserve"><value>Υπόλοιπο</value></data>
+  <data name="NoStores" xml:space="preserve"><value>Κανένα κατάστημα δεν συμμετέχει ακόμη, οπότε η προσφορά δεν εκδίδεται πουθενά. Προσθέστε τουλάχιστον ένα κατάστημα παραπάνω.</value></data>
+  <data name="UnsavedChanges" xml:space="preserve"><value>Η γραμμή έχει μη αποθηκευμένες αλλαγές</value></data>
+  <data name="Unsaved" xml:space="preserve"><value>Μη αποθ.</value></data>
+  <data name="OpenCoupons" xml:space="preserve"><value>Ανοιχτά</value></data>
+  <data name="OpenCouponsHint" xml:space="preserve"><value>Κουπόνια που εκδόθηκαν και δεν έχουν χρησιμοποιηθεί ή λήξει</value></data>
+  <data name="Active" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="ActiveHint" xml:space="preserve"><value>Τα ανενεργά καταστήματα δεν εκδίδουν κουπόνια και δεν δέχονται τα ανοιχτά.</value></data>
+  <data name="Remove" xml:space="preserve"><value>Αφαίρεση</value></data>
+  <data name="GridHint" xml:space="preserve"><value>Επεξεργαστείτε απόθεμα, περιθώριο ή κατάσταση και πατήστε «Αποθήκευση αλλαγών». Το «Υπόλοιπο» γίνεται πορτοκαλί στα 5 ή λιγότερα.</value></data>
+  <data name="SaveChangesCount" xml:space="preserve"><value>Αποθήκευση αλλαγών ({0})</value></data>
+  <data name="SaveChanges" xml:space="preserve"><value>Αποθήκευση αλλαγών</value></data>
+  <data name="Close" xml:space="preserve"><value>Κλείσιμο</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>Αποτυχία φόρτωσης αποθεμάτων.</value></data>
+  <data name="StoreFallback" xml:space="preserve"><value>Κατάστημα #{0}</value></data>
+  <data name="NegativeValues" xml:space="preserve"><value>{0}: το απόθεμα και το περιθώριο δεν μπορούν να είναι αρνητικά.</value></data>
+  <data name="AllocationBelowRedeemed" xml:space="preserve"><value>{0}: το απόθεμα δεν μπορεί να είναι μικρότερο από τα {1} που έχουν ήδη χρησιμοποιηθεί.</value></data>
+  <data name="SelectStoreWarning" xml:space="preserve"><value>Επιλέξτε κατάστημα για προσθήκη.</value></data>
+  <data name="AddFailed" xml:space="preserve"><value>Αποτυχία προσθήκης καταστήματος.</value></data>
+  <data name="StoreAdded" xml:space="preserve"><value>Το κατάστημα {0} προστέθηκε στην προσφορά.</value></data>
+  <data name="ChangesSaved" xml:space="preserve"><value>Οι αλλαγές αποθηκεύτηκαν.</value></data>
+  <data name="SaveFailedFor" xml:space="preserve"><value>Αποτυχία αποθήκευσης: {0}</value></data>
+  <data name="RemoveConfirmTitle" xml:space="preserve"><value>Αφαίρεση καταστήματος</value></data>
+  <data name="RemoveConfirmBody" xml:space="preserve"><value>Αφαίρεση του καταστήματος {0} από την προσφορά; Σταματά η έκδοση κουπονιών, τα ανοιχτά κουπόνια των μελών για αυτό το κατάστημα δεν μπορούν πλέον να χρησιμοποιηθούν και ο μετρητής χρήσεων διαγράφεται. Για προσωρινή παύση, κάντε το ανενεργό.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="RemoveFailed" xml:space="preserve"><value>Αποτυχία αφαίρεσης καταστήματος.</value></data>
+  <data name="StoreRemoved" xml:space="preserve"><value>Το κατάστημα {0} αφαιρέθηκε από την προσφορά.</value></data>
+  <data name="DiscardConfirmTitle" xml:space="preserve"><value>Μη αποθηκευμένες αλλαγές</value></data>
+  <data name="DiscardConfirmBody" xml:space="preserve"><value>{0} καταστήματα έχουν μη αποθηκευμένες αλλαγές. Κλείσιμο χωρίς αποθήκευση;</value></data>
+  <data name="Discard" xml:space="preserve"><value>Απόρριψη</value></data>
+  <data name="KeepEditing" xml:space="preserve"><value>Συνέχεια επεξεργασίας</value></data>
+  <data name="ManagedByPackage" xml:space="preserve"><value>Οι σταθμοί προστίθενται και αφαιρούνται στο πακέτο. Εδώ αλλάζετε το απόθεμα της επιλογής και την ενεργοποιείτε ή απενεργοποιείτε ανά σταθμό.</value></data>
+</root>

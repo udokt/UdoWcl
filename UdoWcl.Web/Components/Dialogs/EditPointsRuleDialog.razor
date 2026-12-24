@@ -1,0 +1,315 @@
+﻿@using Microsoft.FluentUI.AspNetCore.Components
+@using System.Globalization
+@using System.Net.Http.Json
+@using Microsoft.Extensions.Localization
+@using UdoWcl.Web.Models
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@inject IStringLocalizer<UdoWcl.Web.Components.Dialogs.EditPointsRuleDialog> L
+@implements IDialogContentComponent<PointsRuleDialogRow>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="14">
+
+    <FluentTextField @bind-Value="_name" Label="@L["RuleName"]" Style="width:100%" />
+    <FluentTextField @bind-Value="_description" Label="@L["Description"]" Style="width:100%" />
+
+    <FluentSelect TOption="string" @bind-Value="_triggerType" Label="@L["TriggerType"]" Style="width:100%">
+        <FluentOption TOption="string" Value="PerEuro">@L["PerEuro"]</FluentOption>
+        <FluentOption TOption="string" Value="PerLitre">@L["PerLitre"]</FluentOption>
+        <FluentOption TOption="string" Value="Birthday">@L["BirthdayBonus"]</FluentOption>
+        <FluentOption TOption="string" Value="Registration">@L["RegistrationBonus"]</FluentOption>
+        <FluentOption TOption="string" Value="Referral">@L["ReferralBonus"]</FluentOption>
+    </FluentSelect>
+
+    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12">
+
+        <FluentStack Orientation="Orientation.Vertical" HorizontalGap="12">
+        <FluentNumberField @bind-Value="_basePoints" Label="@L["BasePointsPerUnit"]" Min="0" Step="0.1" Style="flex:1;min-width:0" />
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Vertical" HorizontalGap="12">
+            <FluentNumberField @bind-Value="_multiplier" Label="@L["Multiplier"]" Min="0" Step="0.1" Style="flex:1;min-width:0" />
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Vertical" HorizontalGap="12">
+            <FluentNumberField @bind-Value="_bonus" Label="@L["BonusPoints"]" Min="0" Style="flex:1;min-width:0" />
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Vertical" HorizontalGap="12">
+            <FluentNumberField @bind-Value="_priority" Label="@L["Priority"]" Min="0" Style="flex:1;min-width:0" />
+        </FluentStack>       
+        
+    </FluentStack>
+
+    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12">
+                <FluentStack Orientation="Orientation.Vertical" HorizontalGap="12">
+            <FluentDatePicker @bind-Value="_validFrom" Culture="_dateCulture" Label="@L["ValidFrom"]" Style="flex:1;min-width:0" />
+        </FluentStack>
+        <FluentStack Orientation="Orientation.Vertical" HorizontalGap="12">
+            <FluentDatePicker @bind-Value="_validTo" Culture="_dateCulture" Label="@L["ValidTo"]" Style="flex:1;min-width:0" />
+        </FluentStack>
+        
+        
+    </FluentStack>
+
+    <FluentCheckbox @bind-Value="_isActive" Label="@L["Active"]" />
+
+    @* Fuel Codes *@
+    <div>
+        <label style="font-size:var(--type-ramp-base-font-size);font-weight:600;display:block;margin-bottom:4px">
+            @L["FuelCodes"]
+            <span style="font-weight:400;color:var(--neutral-foreground-hint)">(@L["LeaveEmptyAppliesToAll"])</span>
+        </label>
+
+        @* ── Registered + custom fuel codes (checkbox list) ── *@
+        @if (_companyFuelCodes.Count > 0)
+        {
+            <div style="margin-bottom:8px">
+                <span style="font-size:11px;font-weight:600;color:var(--neutral-foreground-hint);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:4px">
+                    @L["RegisteredFuelCodesHint"]
+                </span>
+                <FluentStack Orientation="Orientation.Vertical" VerticalGap="2">
+                    @foreach (var reg in _companyFuelCodes)
+                    {
+                        var fc = reg.FuelCode;
+                        var selected = _fuelCodes.Contains(fc, StringComparer.Ordinal);
+                        <FluentCheckbox Value="selected"
+                                        ValueChanged="@(v => SetFuelCode(fc, v))"
+                                        title="@reg.Description">
+                            @fc
+                            @if (!string.IsNullOrWhiteSpace(reg.Description))
+                            {
+                                <span style="color:var(--neutral-foreground-hint);font-weight:400"> — @reg.Description</span>
+                            }
+                        </FluentCheckbox>
+                    }
+                </FluentStack>
+            </div>
+        }
+
+        @* ── Custom codes not in the registered list ── *@
+        @if (_customFuelCodes.Any())
+        {
+            <div style="margin-bottom:8px">
+                <span style="font-size:11px;font-weight:600;color:var(--neutral-foreground-hint);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:4px">
+                    @L["CustomFuelCodesHint"]
+                </span>
+                <FluentStack Orientation="Orientation.Vertical" VerticalGap="2">
+                    @foreach (var fc in _customFuelCodes)
+                    {
+                        var captured = fc;
+                        <FluentCheckbox Value="true"
+                                        ValueChanged="@(v => SetFuelCode(captured, v))">
+                            @captured
+                        </FluentCheckbox>
+                    }
+                </FluentStack>
+            </div>
+        }
+
+        @* ── Custom entry ── *@
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
+            <FluentTextField @bind-Value="_newFuelCode"
+                              Placeholder="@L["FuelCodePlaceholder"]"
+                             Style="width:300px" />
+            <FluentButton Appearance="Appearance.Outline"
+                          IconStart="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size16.Add())"
+                          OnClick="AddFuelCode">@L["AddCustom"]</FluentButton>
+        </FluentStack>
+        <span style="font-size:11px;color:var(--neutral-foreground-hint)">
+            @L["FuelCodeExactMatchHint"]
+        </span>
+    </div>
+
+    <div>
+        <label style="font-size:var(--type-ramp-base-font-size);font-weight:600;display:block;margin-bottom:4px">
+            @L["ExcludedStores"]
+            <span style="font-weight:400;color:var(--neutral-foreground-hint)">(@L["ExcludedStoresHint"])</span>
+        </label>
+        @if (_stores.Count == 0)
+        {
+            <span style="color:var(--neutral-foreground-hint)">@L["ExcludedStoresHint"]</span>
+        }
+        else
+        {
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="2">
+                @foreach (var store in _stores)
+                {
+                    var storeId = store.Id;
+                    var selected = _excludedStoreIds.Contains(storeId);
+                    <FluentCheckbox Value="selected"
+                                    ValueChanged="@(v => SetExcludedStore(storeId, v))">
+                        @store.BusinessName
+                    </FluentCheckbox>
+                }
+            </FluentStack>
+        }
+    </div>
+
+</FluentStack>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" OnClick="SaveAsync">@L["Save"]</FluentButton>
+    <FluentButton Appearance="Appearance.Neutral" OnClick="@(() => Dialog.CancelAsync())">@L["Cancel"]</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public PointsRuleDialogRow Content { get; set; } = default!;
+
+    private string    _name        = string.Empty;
+    private string?   _description;
+    private string    _triggerType = "PerEuro";
+    private decimal   _basePoints  = 1m;
+    private decimal   _multiplier  = 1m;
+    private int       _bonus       = 0;
+    private int       _priority    = 0;
+    private DateTime? _validFrom;
+    private DateTime? _validTo;
+    private bool      _isActive    = true;
+    private List<string> _fuelCodes   = [];
+    private string    _newFuelCode = string.Empty;
+    private List<RegisteredFuelCode> _companyFuelCodes = [];
+    private List<int> _excludedStoreIds = [];
+    private List<StoreRow> _stores = [];
+
+    private record RegisteredFuelCode(string FuelCode, string? Description);
+    private record StoreRow(int Id, string BusinessName);
+    private record ApiEnv<T>(T? Data);
+
+    // Displays ValidFrom/ValidTo as dd/MM/yyyy, same as EditRewardTypeDialog.
+    private static readonly CultureInfo _dateCulture = CreateDateCulture();
+
+    private static CultureInfo CreateDateCulture()
+    {
+        var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+        culture.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
+        return culture;
+    }
+
+    // Date-only values are stamped as UTC midnight so the calendar day is not shifted.
+    private static DateTime? ToUtc(DateTime? value) =>
+        value.HasValue ? DateTime.SpecifyKind(value.Value.Date, DateTimeKind.Utc) : null;
+
+    protected override void OnParametersSet()
+    {
+        if (Content is { } r)
+        {
+            _name        = r.Name;
+            _description = r.Description;
+            _triggerType = r.TriggerType;
+            _basePoints  = r.BasePointsPerUnit;
+            _multiplier  = r.Multiplier;
+            _bonus       = r.BonusPoints;
+            _priority    = r.Priority;
+            _validFrom   = r.ValidFrom;
+            _validTo     = r.ValidTo;
+            _isActive    = r.IsActive;
+            _fuelCodes   = r.FuelCodes is { Count: > 0 } ? [..r.FuelCodes] : [];
+            _excludedStoreIds = r.ExcludedStoreIds is { Count: > 0 } ? [..r.ExcludedStoreIds] : [];
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        var resp = await ApiClient.GetFuelCodesAsync(Content.CompanyId);
+        if (resp.IsSuccessStatusCode)
+        {
+            var env = await resp.Content.ReadFromJsonAsync<ApiEnv<List<RegisteredFuelCode>>>();
+            _companyFuelCodes = env?.Data ?? [];
+        }
+
+        var storesRes = await ApiClient.GetStoresAsync(Content.CompanyId);
+        if (storesRes.IsSuccessStatusCode)
+        {
+            var env = await storesRes.Content.ReadFromJsonAsync<ApiEnv<List<StoreRow>>>();
+            _stores = env?.Data ?? [];
+        }
+    }
+
+    private void AddFuelCode()
+    {
+        var trimmed = _newFuelCode.Trim();
+        if (!string.IsNullOrEmpty(trimmed) && !IsSelected(trimmed))
+            _fuelCodes.Add(trimmed);
+        _newFuelCode = string.Empty;
+    }
+
+    private bool IsSelected(string code) =>
+        _fuelCodes.Contains(code, StringComparer.Ordinal);
+
+    private void SetExcludedStore(int storeId, bool selected)
+    {
+        if (selected)
+        {
+            if (!_excludedStoreIds.Contains(storeId))
+                _excludedStoreIds.Add(storeId);
+        }
+        else
+        {
+            _excludedStoreIds.Remove(storeId);
+        }
+    }
+
+    private void SetFuelCode(string code, bool selected)
+    {
+        if (selected)
+        {
+            if (!IsSelected(code))
+                _fuelCodes.Add(code);
+        }
+        else
+        {
+            _fuelCodes.RemoveAll(c => string.Equals(c, code, StringComparison.Ordinal));
+        }
+    }
+
+    // Selected codes that aren't part of the company's registered list (manually added).
+    private IEnumerable<string> _customFuelCodes =>
+        _fuelCodes.Where(fc => !_companyFuelCodes.Any(r =>
+            string.Equals(r.FuelCode, fc, StringComparison.Ordinal)));
+
+    private async Task SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            ToastService.ShowWarning(L["RuleNameRequired"]);
+            return;
+        }
+
+        var body = new
+        {
+            Name              = _name,
+            Description       = _description,
+            TriggerType       = _triggerType,
+            BasePointsPerUnit = _basePoints,
+            Multiplier        = _multiplier,
+            BonusPoints       = _bonus,
+            Priority          = _priority,
+            ValidFrom         = ToUtc(_validFrom),
+            ValidTo           = ToUtc(_validTo),
+            IsActive          = _isActive,
+            FuelCodes         = _fuelCodes,
+            ExcludedStoreIds  = _excludedStoreIds
+        };
+
+        HttpResponseMessage res;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        if (Content.Id == 0)
+            res = await ApiClient.CreatePointsRuleAsync(Content.CompanyId, body);
+        else
+            res = await ApiClient.UpdatePointsRuleAsync(Content.CompanyId, Content.Id, body);
+
+        if (res.IsSuccessStatusCode)
+        {
+            ToastService.ShowSuccess(L["RuleSaved"]);
+            await Dialog.CloseAsync();
+        }
+        else
+            ToastService.ShowError(L["FailedToSaveRule"]);
+    }
+}

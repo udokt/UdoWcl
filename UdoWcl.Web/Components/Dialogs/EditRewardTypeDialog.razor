@@ -1,0 +1,242 @@
+@using Microsoft.FluentUI.AspNetCore.Components
+@using System.Globalization
+@using System.Net.Http.Json
+@using UdoWcl.Web.Models
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@inject IStringLocalizer<UdoWcl.Web.Components.Dialogs.EditRewardTypeDialog> L
+@implements IDialogContentComponent<RewardTypeDialogRow>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="14">
+
+    <FluentTextField @bind-Value="_name" Label="@L["RewardName"]" Style="width:100%" />
+    <FluentTextField @bind-Value="_description" Label="@L["Description"]" Style="width:100%" />
+
+    <FluentSelect TOption="string" @bind-Value="_rewardKind" Label="@L["RewardKind"]" Style="width:100%">
+        <FluentOption TOption="string" Value="Discount">@L["RewardKindDiscount"]</FluentOption>
+        <FluentOption TOption="string" Value="Coupon">@L["RewardKindCoupon"]</FluentOption>
+@*         <FluentOption TOption="string" Value="Gift">Gift</FluentOption>
+        <FluentOption TOption="string" Value="FreeProduct">Free Product</FluentOption>
+        <FluentOption TOption="string" Value="Cashback">Cashback</FluentOption> *@
+    </FluentSelect>
+
+    @if (_categoriesLoaded)
+    {
+        <FluentSelect TOption="string" @bind-Value="_memberCategoryStr"
+                      Label="@L["TierRestriction"]"
+                      Style="width:100%">
+            <FluentOption TOption="string" Value="">@L["AllTiers"]</FluentOption>
+            @foreach (var cat in _memberCategories)
+            {
+                <FluentOption TOption="string" Value="@cat.Id.ToString()">@cat.Name</FluentOption>
+            }
+        </FluentSelect>
+    }
+
+    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Center">
+        <FluentStack Orientation="Orientation.Vertical" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Center">
+            <FluentNumberField @bind-Value="_pointsCost" Label="@L["PointsCost"]" Min="1" Style="flex:1;min-width:0" />
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Vertical" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Center">
+            <FluentNumberField @bind-Value="_value" Label="@L["EuroValue"]" Min="0" Step="0.01" Style="flex:1;min-width:0" />
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Vertical" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Center">
+            <FluentNumberField @bind-Value="_maxRedemptions" Label="@L["MaxRedemptions"]"
+                               Placeholder="@L["Unlimited"]" Style="flex:1;min-width:0" />
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Vertical" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Center">
+            <FluentNumberField @bind-Value="_maxIssued" Label="@L["MaxIssuedPerMemberDay"]"
+                               Placeholder="@L["Unlimited"]" Style="flex:1;min-width:0" />
+        </FluentStack>
+        
+        @if (_memberCategoryStr is null or "")
+        {
+            <FluentStack Orientation="Orientation.Vertical" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Center">
+                <FluentNumberField @bind-Value="_fundedCost" Label="@L["FundedCost"]" Min="0" Step="0.01" Style="flex:1;min-width:0" />
+
+            </FluentStack>
+        }
+        else
+        {
+            <FluentStack Orientation="Orientation.Vertical" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Center">
+                <FluentNumberField @bind-Value="_estimatedCost" Label="@L["EstimatedCost"]" Min="0" Step="0.01" Style="flex:1;min-width:0" />
+
+            </FluentStack>
+        }
+        
+        
+    </FluentStack>
+
+
+
+    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Center">
+
+        <FluentStack Orientation="Orientation.Vertical" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Center">
+            <FluentDatePicker @bind-Value="_validFrom" Culture="_dateCulture" Label="@L["ValidFrom"]" Style="flex:1;min-width:0" />
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Vertical" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Center">
+            <FluentDatePicker @bind-Value="_validTo" Culture="_dateCulture" Label="@L["ValidTo"]" Style="flex:1;min-width:0" />
+        </FluentStack>
+
+        
+        
+    </FluentStack>
+
+    <FluentTextArea @bind-Value="_terms" Label="@L["TermsAndConditions"]" Rows="3" Style="width:100%" />
+    <FluentCheckbox @bind-Value="_isActive" Label="@L["Active"]" />
+
+   @*  @if (!string.IsNullOrEmpty(_memberCategoryStr))
+    { *@
+        <FluentTextField @bind-Value="_imageUrl" Label="@L["ImageUrl"]" Style="width:100%" />
+        <FluentTextField @bind-Value="_thumbnailUrl" Label="@L["ThumbnailUrl"]" Style="width:100%" />
+        <FluentTextField @bind-Value="_badgeLabel" Label="@L["BadgeLabel"]" Style="width:100%" />
+        <FluentCheckbox @bind-Value="_sendSmsOnRedemption" Label="@L["SendSmsOnRedemption"]" />
+   @*  } *@
+    <FluentTextField @bind-Value="_shortDescription" Label="@L["ShortDescription"]" Style="width:100%" />
+    <FluentTextArea @bind-Value="_svgIcon" Label="@L["SvgIcon"]" Rows="5" Style="width:100%; font-family:monospace" />
+
+</FluentStack>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" OnClick="SaveAsync">@L["Save"]</FluentButton>
+    <FluentButton Appearance="Appearance.Neutral" OnClick="@(() => Dialog.CancelAsync())">@L["Cancel"]</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public RewardTypeDialogRow Content { get; set; } = default!;
+
+    private string  _name               = string.Empty;
+    private string? _description;
+    private string  _rewardKind         = "Discount";
+    private string? _memberCategoryStr;
+    private int     _pointsCost         = 100;
+    private decimal _value              = 0m;
+    private decimal? _fundedCost;
+    private decimal? _estimatedCost;
+    private int?    _maxRedemptions;
+    private int?    _maxIssued;
+    private DateTime? _validFrom;
+    private DateTime? _validTo;
+    private string? _terms;
+    private bool    _isActive           = true;
+    private string? _imageUrl;
+    private string? _thumbnailUrl;
+    private string? _shortDescription;
+    private string? _badgeLabel;
+    private string? _svgIcon;
+    private bool    _sendSmsOnRedemption;
+
+    private List<CatItem> _memberCategories = [];
+    private bool _categoriesLoaded;
+    private record CatItem(int Id, string Name);
+    private record ApiEnv<T>(T? Data);
+
+    // Displays the ValidFrom/ValidTo pickers as dd/MM/yyyy.
+    private static readonly CultureInfo _dateCulture = CreateDateCulture();
+
+    private static CultureInfo CreateDateCulture()
+    {
+        var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+        culture.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
+        return culture;
+    }
+
+    // Date-only values are stamped as UTC midnight so PostgreSQL timestamptz stays consistent.
+    private static DateTime? ToUtc(DateTime? value) =>
+        value.HasValue ? DateTime.SpecifyKind(value.Value.Date, DateTimeKind.Utc) : null;
+
+    protected override void OnParametersSet()
+    {
+        if (Content is { } r)
+        {
+            _name               = r.Name;
+            _description        = r.Description;
+            _rewardKind         = r.RewardKind;
+            _memberCategoryStr  = r.MemberCategoryId?.ToString();
+            _pointsCost         = r.PointsCost;
+            _value              = r.Value;
+            _fundedCost         = r.FundedCost;
+            _estimatedCost      = r.EstimatedCost;
+            _maxRedemptions     = r.MaxRedemptionsPerMember;
+            _maxIssued          = r.MaxIssuedPerMember;
+            _validFrom          = r.ValidFrom;
+            _validTo            = r.ValidTo;
+            _terms              = r.TermsAndConditions;
+            _isActive           = r.IsActive;
+            _imageUrl           = r.ImageUrl;
+            _thumbnailUrl       = r.ThumbnailUrl;
+            _shortDescription   = r.ShortDescription;
+            _badgeLabel         = r.BadgeLabel;
+            _svgIcon            = r.SvgIcon;
+            _sendSmsOnRedemption = r.SendSmsOnRedemption;
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        var res = await ApiClient.GetMemberCategoriesAsync(Content.CompanyId);
+        if (res.IsSuccessStatusCode)
+        {
+            var env = await res.Content.ReadFromJsonAsync<ApiEnv<List<CatItem>>>();
+            _memberCategories = env?.Data ?? [];
+        }
+        _categoriesLoaded = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            ToastService.ShowWarning(L["RewardNameRequired"]);
+            return;
+        }
+
+        var body = new
+        {
+            Name                    = _name,
+            Description             = _description,
+            RewardKind              = _rewardKind,
+            MemberCategoryId        = int.TryParse(_memberCategoryStr, out var mcid) ? mcid : (int?)null,
+            PointsCost              = _pointsCost,
+            Value                   = _value,
+            FundedCost              = _memberCategoryStr is null or "" ? _fundedCost : null,
+            EstimatedCost           = _memberCategoryStr is null or "" ? null : _estimatedCost,
+            MaxRedemptionsPerMember = _maxRedemptions,
+            MaxIssuedPerMember      = _maxIssued,
+            ValidFrom               = ToUtc(_validFrom),
+            ValidTo                 = ToUtc(_validTo),
+            TermsAndConditions      = _terms,
+            IsActive                = _isActive,
+            ImageUrl                = _imageUrl,
+            ThumbnailUrl            = _thumbnailUrl,
+            ShortDescription        = _shortDescription,
+            BadgeLabel              = _badgeLabel,
+            SvgIcon                 = _svgIcon,
+            SendSmsOnRedemption     = _sendSmsOnRedemption
+        };
+
+        HttpResponseMessage res;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        if (Content.Id == 0)
+            res = await ApiClient.CreateRewardTypeAsync(Content.CompanyId, body);
+        else
+            res = await ApiClient.UpdateRewardTypeAsync(Content.CompanyId, Content.Id, body);
+
+        if (res.IsSuccessStatusCode)
+        {
+            ToastService.ShowSuccess(L["RewardTypeSaved"]);
+            await Dialog.CloseAsync();
+        }
+        else
+            ToastService.ShowError(L["FailedToSave"]);
+    }
+}

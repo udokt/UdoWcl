@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PageTitle" xml:space="preserve"><value>Πακέτο προσφορών</value></data>
+  <data name="BackToOffers" xml:space="preserve"><value>Ειδικές προσφορές</value></data>
+  <data name="NotFound" xml:space="preserve"><value>Το πακέτο δεν βρέθηκε.</value></data>
+  <data name="Stations" xml:space="preserve"><value>Σταθμοί &amp; απόθεμα</value></data>
+  <data name="StationsDialogTitle" xml:space="preserve"><value>Σταθμοί &amp; απόθεμα — {0}</value></data>
+  <data name="Subtitle" xml:space="preserve"><value>{0} επιλογές, το μέλος επιλέγει μία</value></data>
+  <data name="Last7" xml:space="preserve"><value>Τελευταίες 7 ημέρες</value></data>
+  <data name="Last30" xml:space="preserve"><value>Τελευταίες 30 ημέρες</value></data>
+  <data name="Last90" xml:space="preserve"><value>Τελευταίες 90 ημέρες</value></data>
+  <data name="From" xml:space="preserve"><value>Από</value></data>
+  <data name="To" xml:space="preserve"><value>Έως</value></data>
+  <data name="Apply" xml:space="preserve"><value>Εφαρμογή</value></data>
+  <data name="RangeInvalid" xml:space="preserve"><value>Επιλέξτε διάστημα έως 366 ημερών με την αρχή πριν από το τέλος.</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της αναφοράς πακέτου.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Επανάληψη</value></data>
+  <data name="Status_Live" xml:space="preserve"><value>Σε ισχύ</value></data>
+  <data name="Status_Scheduled" xml:space="preserve"><value>Προγραμματισμένο</value></data>
+  <data name="Status_Ended" xml:space="preserve"><value>Έληξε</value></data>
+  <data name="Status_Inactive" xml:space="preserve"><value>Ανενεργό</value></data>
+  <data name="Status_OutOfStock" xml:space="preserve"><value>Χωρίς απόθεμα</value></data>
+  <data name="KpiPurchases" xml:space="preserve"><value>Αγορές που ξεκλείδωσαν</value></data>
+  <data name="KpiPurchasesHint" xml:space="preserve"><value>Αγορές στο διάστημα που ξεκλείδωσαν το πακέτο. Κάθε αγορά μετρά μία φορά, όσες επιλογές κι αν πρόσφερε.</value></data>
+  <data name="KpiUsed" xml:space="preserve"><value>Εξαργυρώθηκαν</value></data>
+  <data name="KpiUsedHint" xml:space="preserve"><value>Αγορές όπου το μέλος εξαργύρωσε μία από τις επιλογές.</value></data>
+  <data name="KpiTakeUp" xml:space="preserve"><value>Ποσοστό αξιοποίησης</value></data>
+  <data name="KpiTakeUpHint" xml:space="preserve"><value>Εξαργυρώσεις ÷ (εξαργυρώσεις + λήξεις). Δεν μετρούν ανοιχτές, ακυρωμένες ή χαμένες σε άλλη προσφορά.</value></data>
+  <data name="NotEnoughData" xml:space="preserve"><value>Εμφανίζεται από 10 εκβάσεις</value></data>
+  <data name="KpiFullChoice" xml:space="preserve"><value>Πλήρης επιλογή</value></data>
+  <data name="KpiFullChoiceHint" xml:space="preserve"><value>Αγορές όπου προσφέρθηκαν όλες οι τρέχουσες επιλογές (καμία απενεργοποιημένη ή χωρίς απόθεμα στον σταθμό).</value></data>
+  <data name="OfPurchases" xml:space="preserve"><value>{0} από {1} αγορές</value></data>
+  <data name="KpiMembers" xml:space="preserve"><value>Μέλη</value></data>
+  <data name="KpiCash" xml:space="preserve"><value>Είσπραξη</value></data>
+  <data name="KpiCashHint" xml:space="preserve"><value>Όσα πλήρωσαν τα μέλη για τις επιλογές που εξαργύρωσαν, στην τιμή κατά την έκδοση του κουπονιού.</value></data>
+  <data name="KpiNetCost" xml:space="preserve"><value>Καθαρό κόστος</value></data>
+  <data name="KpiNetCostHint" xml:space="preserve"><value>Κόστος προϊόντων − είσπραξη. Δεν εμφανίζεται αν κάποια εξαργυρωμένη επιλογή δεν έχει κόστος μονάδας.</value></data>
+  <data name="ProductCostSub" xml:space="preserve"><value>Κόστος προϊόντων {0}</value></data>
+  <data name="CostUnknownCount" xml:space="preserve"><value>{0} εξαργυρώσεις χωρίς γνωστό κόστος</value></data>
+  <data name="CostUnknownHint" xml:space="preserve"><value>Εξαργυρώθηκαν χωρίς καταγεγραμμένο κόστος μονάδας. Ορίστε το κόστος στην προσφορά για τα επόμενα κουπόνια.</value></data>
+  <data name="KpiStock" xml:space="preserve"><value>Υπόλοιπο αποθέματος</value></data>
+  <data name="OutcomeTitle" xml:space="preserve"><value>Τι έγινε με κάθε αγορά που ξεκλείδωσε</value></data>
+  <data name="NoPurchases" xml:space="preserve"><value>Καμία αγορά δεν ξεκλείδωσε το πακέτο σε αυτό το διάστημα.</value></data>
+  <data name="Outcome_Used" xml:space="preserve"><value>Εξαργυρώθηκε</value></data>
+  <data name="Outcome_Expired" xml:space="preserve"><value>Έληξε</value></data>
+  <data name="Outcome_Lost" xml:space="preserve"><value>Επιλέχθηκε άλλη προσφορά</value></data>
+  <data name="Outcome_Voided" xml:space="preserve"><value>Ακυρώθηκε</value></data>
+  <data name="Outcome_Open" xml:space="preserve"><value>Ακόμη ανοιχτό</value></data>
+  <data name="ChoiceTitle" xml:space="preserve"><value>Ποια επιλογή προτίμησαν τα μέλη</value></data>
+  <data name="ColOption" xml:space="preserve"><value>Επιλογή</value></data>
+  <data name="ColOffered" xml:space="preserve"><value>Προσφέρθηκε</value></data>
+  <data name="ColOfferedHint" xml:space="preserve"><value>Αγορές όπου η επιλογή ήταν διαθέσιμη.</value></data>
+  <data name="ColChosen" xml:space="preserve"><value>Επιλέχθηκε</value></data>
+  <data name="ColShare" xml:space="preserve"><value>Μερίδιο επιλογής</value></data>
+  <data name="ColShareHint" xml:space="preserve"><value>Μερίδιο επί όλων των εξαργυρώσεων του πακέτου.</value></data>
+  <data name="ColCash" xml:space="preserve"><value>Είσπραξη</value></data>
+  <data name="ColCost" xml:space="preserve"><value>Κόστος προϊόντων</value></data>
+  <data name="ColStock" xml:space="preserve"><value>Απόθεμα</value></data>
+  <data name="ColUnavailable" xml:space="preserve"><value>Μη διαθέσιμη σε</value></data>
+  <data name="ColUnavailableHint" xml:space="preserve"><value>Σταθμοί όπου η επιλογή είναι απενεργοποιημένη ή χωρίς απόθεμα αυτή τη στιγμή.</value></data>
+  <data name="UnitCostShort" xml:space="preserve"><value>κόστος</value></data>
+  <data name="FormerOption" xml:space="preserve"><value>Δεν ανήκει πλέον στο πακέτο</value></data>
+  <data name="StationsTitle" xml:space="preserve"><value>Ανά σταθμό</value></data>
+  <data name="NoStations" xml:space="preserve"><value>Δεν υπάρχουν ακόμη σταθμοί.</value></data>
+  <data name="ColStation" xml:space="preserve"><value>Σταθμός</value></data>
+  <data name="ColOptionsOff" xml:space="preserve"><value>Μη διαθέσιμες επιλογές</value></data>
+  <data name="ColOptionsOffHint" xml:space="preserve"><value>Επιλογές απενεργοποιημένες ή χωρίς απόθεμα στον σταθμό αυτή τη στιγμή.</value></data>
+  <data name="FootPurchase" xml:space="preserve"><value>Αγορά που ξεκλείδωσε = μία απόδειξη που ενεργοποίησε το πακέτο· μετρά μία φορά, όσες επιλογές κι αν πρόσφερε. Οι ημερομηνίες είναι ώρας Ελλάδας.</value></data>
+  <data name="FootTakeUp" xml:space="preserve"><value>Ποσοστό αξιοποίησης = εξαργυρώσεις ÷ (εξαργυρώσεις + λήξεις), εμφανίζεται από 10 εκβάσεις.</value></data>
+  <data name="FootLost" xml:space="preserve"><value>Επιλέχθηκε άλλη προσφορά = το μέλος εξαργύρωσε, από την ίδια αγορά, ανταγωνιστική προσφορά εκτός πακέτου.</value></data>
+  <data name="FootCost" xml:space="preserve"><value>Τα κόστη βασίζονται στο κόστος μονάδας κατά την έκδοση κάθε κουπονιού, ώστε μεταγενέστερες αλλαγές να μην αλλάζουν το ιστορικό.</value></data>
+</root>

@@ -1,0 +1,194 @@
+@* Create / edit dialog for operators and cashiers. Saving is delegated to Content.SubmitAsync so API
+   errors (e.g. email already taken) are shown inline without losing what was typed. *@
+@implements IDialogContentComponent<UserEditorModel>
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.Users> L
+
+<FluentDialogHeader ShowDismiss="true">
+    <FluentLabel Typo="Typography.PaneHeader">@Heading</FluentLabel>
+</FluentDialogHeader>
+
+<FluentDialogBody>
+    <div class="ue-form">
+        @if (!string.IsNullOrEmpty(_error))
+        {
+            <FluentMessageBar Intent="MessageIntent.Error" AllowDismiss="false">@_error</FluentMessageBar>
+        }
+
+        <div class="ue-row">
+            <div class="ue-field">
+                <FluentTextField @bind-Value="Content.FirstName" Label="@L["FirstName"]" Required="true"
+                                 autocomplete="off" style="width:100%" />
+                @FieldError(nameof(Content.FirstName))
+            </div>
+            <div class="ue-field">
+                <FluentTextField @bind-Value="Content.LastName" Label="@L["LastName"]" Required="true"
+                                 autocomplete="off" style="width:100%" />
+                @FieldError(nameof(Content.LastName))
+            </div>
+        </div>
+
+        <div class="ue-field">
+            <FluentTextField @bind-Value="Content.Email" Label="@L["Email"]" Required="true"
+                             TextFieldType="TextFieldType.Email" autocomplete="off" style="width:100%" />
+            <span class="ue-hint">@L["EmailHint"]</span>
+            @FieldError(nameof(Content.Email))
+        </div>
+
+        @if (Content.Kind == StaffKind.Cashier)
+        {
+            <div class="ue-field">
+                @if (Content.StoreLocked)
+                {
+                    <span class="ue-label">@L["Store"]</span>
+                    <span class="ue-static">@(Content.StoreName ?? "—")</span>
+                }
+                else
+                {
+                    <FluentSelect TOption="string" @bind-Value="_storeIdText" Label="@L["Store"]" Required="true"
+                                  Placeholder="@L["ChooseStore"]" Height="250px" style="width:100%">
+                        @foreach (var store in Content.Stores)
+                        {
+                            <FluentOption Value="@store.Id.ToString()">@store.Name</FluentOption>
+                        }
+                    </FluentSelect>
+                    @FieldError(nameof(Content.StoreId))
+                }
+            </div>
+        }
+
+        @if (Content.IsNew)
+        {
+            <section class="ue-section">
+                <h3 class="ue-section-title">@L["SignInPassword"]</h3>
+                <PasswordFields @bind-Password="Content.Password" @bind-Confirm="Content.ConfirmPassword"
+                                ShowErrors="_attempted" />
+            </section>
+        }
+        else
+        {
+            <section class="ue-section">
+                <button type="button" class="ue-disclosure" aria-expanded="@(Content.ChangePassword ? "true" : "false")"
+                        @onclick="TogglePasswordSection">
+                    <FluentIcon Value="@(Content.ChangePassword ? (Icon)new Icons.Regular.Size16.ChevronDown() : new Icons.Regular.Size16.ChevronRight())"
+                                Color="Color.Neutral" />
+                    <span>@L["ChangePassword"]</span>
+                </button>
+                @if (Content.ChangePassword)
+                {
+                    <p class="ue-note">@L["ChangePasswordNote"]</p>
+                    <PasswordFields @bind-Password="Content.Password" @bind-Confirm="Content.ConfirmPassword"
+                                    ShowErrors="_attempted" />
+                }
+            </section>
+
+            @if (Content.CanDelete)
+            {
+                <section class="ue-danger">
+                    <div>
+                        <h3 class="ue-section-title">@L["DeleteUser"]</h3>
+                        <p class="ue-note">@L["DeleteUserNote"]</p>
+                    </div>
+                    <FluentButton Appearance="Appearance.Outline" Class="ue-danger-btn"
+                                  IconStart="@(new Icons.Regular.Size16.Delete().WithColor("#b91c1c"))"
+                                  Disabled="_saving" OnClick="RequestDeleteAsync">@L["DeleteEllipsis"]</FluentButton>
+                </section>
+            }
+        }
+    </div>
+</FluentDialogBody>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" OnClick="SaveAsync" Loading="_saving">
+        @(Content.IsNew ? L["Create"] : L["Save"])
+    </FluentButton>
+    <FluentButton Appearance="Appearance.Outline" OnClick="CancelAsync" Disabled="_saving">@L["Cancel"]</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [Parameter] public UserEditorModel Content { get; set; } = new();
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private readonly Dictionary<string, string> _errors = [];
+    private string? _error;
+    private bool _saving;
+    private bool _attempted;
+
+    private string? _storeIdText
+    {
+        get => Content.StoreId?.ToString();
+        set => Content.StoreId = int.TryParse(value, out var id) ? id : null;
+    }
+
+    private string Heading => Content.IsNew
+        ? (Content.Kind == StaffKind.Operator ? L["NewOperator"] : L["NewCashier"])
+        : string.Format(L["EditUserTitle"], $"{Content.FirstName} {Content.LastName}".Trim());
+
+    private RenderFragment? FieldError(string field) =>
+        _errors.TryGetValue(field, out var message)
+            ? @<span class="ue-field-error" role="alert">@message</span>
+            : null;
+
+    private void TogglePasswordSection()
+    {
+        Content.ChangePassword = !Content.ChangePassword;
+        Content.Password = string.Empty;
+        Content.ConfirmPassword = string.Empty;
+    }
+
+    private bool Validate()
+    {
+        _errors.Clear();
+        Content.FirstName = Content.FirstName.Trim();
+        Content.LastName  = Content.LastName.Trim();
+        Content.Email     = Content.Email.Trim();
+
+        if (Content.FirstName.Length == 0) _errors[nameof(Content.FirstName)] = L["Required"];
+        if (Content.LastName.Length == 0)  _errors[nameof(Content.LastName)]  = L["Required"];
+
+        if (Content.Email.Length == 0)
+            _errors[nameof(Content.Email)] = L["Required"];
+        else if (!System.Net.Mail.MailAddress.TryCreate(Content.Email, out var parsed) || parsed.Address != Content.Email)
+            _errors[nameof(Content.Email)] = L["InvalidEmail"];
+
+        if (Content.Kind == StaffKind.Cashier && Content.StoreId is null)
+            _errors[nameof(Content.StoreId)] = L["ChooseStore"];
+
+        var passwordOk = !Content.SetsPassword || PasswordFields.Validate(Content.Password, Content.ConfirmPassword);
+        return _errors.Count == 0 && passwordOk;
+    }
+
+    private async Task SaveAsync()
+    {
+        _attempted = true;
+        _error = null;
+        if (!Validate()) return;
+
+        if (Content.SubmitAsync is not null)
+        {
+            _saving = true;
+            try
+            {
+                _error = await Content.SubmitAsync(Content);
+            }
+            catch (HttpRequestException)
+            {
+                _error = L["NetworkError"];
+            }
+            finally
+            {
+                _saving = false;
+            }
+            if (_error is not null) return;
+        }
+
+        await Dialog.CloseAsync(Content);
+    }
+
+    private async Task RequestDeleteAsync()
+    {
+        Content.DeleteRequested = true;
+        await Dialog.CloseAsync(Content);
+    }
+
+    private Task CancelAsync() => Dialog.CancelAsync();
+}

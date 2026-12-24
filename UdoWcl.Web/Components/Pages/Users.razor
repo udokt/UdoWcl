@@ -1,0 +1,695 @@
+@page "/users"
+@layout DashboardLayout
+@implements IDisposable
+@using System.Net
+@using System.Security.Claims
+@using System.Text.Json
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject CompanyContext CompanyCtx
+@inject NavigationManager Navigation
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.Users> L
+
+<PageTitle>@string.Format("{0} — udo", L["UserManagement"])</PageTitle>
+
+<header class="dash-head">
+    <div>
+        <h2>@L["UserManagement"]</h2>
+        @if (!string.IsNullOrEmpty(_companyName))
+        {
+            <div class="dash-meta">@_companyName</div>
+        }
+    </div>
+
+    @if (_companyId > 0 && !_loading && !_loadFailed && (_tab == StaffKind.Operator || ActiveStores.Count > 0))
+    {
+        <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.PersonAdd())"
+                      Disabled="_busy" OnClick="@(() => CreateAsync(_tab))">
+            @(_tab == StaffKind.Operator ? L["NewOperator"] : L["AddCashier"])
+        </FluentButton>
+    }
+</header>
+
+@if (_companyId <= 0)
+{
+    @if (_ready)
+    {
+        <div class="dash-empty">
+            <p>@L["SelectCompanyFirst"]</p>
+        </div>
+    }
+}
+else if (_loading)
+{
+    <div class="users-table-wrap" aria-busy="true" aria-label="@L["Loading"]">
+        @for (var i = 0; i < 5; i++)
+        {
+            <div class="users-skel"></div>
+        }
+    </div>
+}
+else if (_loadFailed)
+{
+    <div class="dash-empty" role="alert">
+        <p>@L["LoadFailed"]</p>
+        <FluentButton Appearance="Appearance.Accent" OnClick="LoadAsync">@L["Retry"]</FluentButton>
+    </div>
+}
+else
+{
+    <div class="users-tabs" role="tablist" aria-label="@L["UserManagement"]">
+        @if (_isPlatformAdmin)
+        {
+            @Tab(StaffKind.Operator, L["Operators"], _operators)
+        }
+        @Tab(StaffKind.Cashier, L["Cashiers"], _cashiers)
+    </div>
+
+    <div class="users-toolbar">
+        <FluentSearch @bind-Value="_search" Immediate="true" Placeholder="@L["SearchPlaceholder"]"
+                      aria-label="@L["SearchPlaceholder"]" Class="users-search" />
+
+        @if (_tab == StaffKind.Cashier && _stores.Count > 1)
+        {
+            <FluentSelect TOption="string" @bind-Value="_storeFilter" aria-label="@L["Store"]" Class="users-store-filter"
+                          Position="SelectPosition.Below" Height="300px">
+                <FluentOption Value="">@L["AllStores"]</FluentOption>
+                @foreach (var store in _stores)
+                {
+                    <FluentOption Value="@store.Id.ToString()">@store.Name</FluentOption>
+                }
+            </FluentSelect>
+        }
+
+        <div class="dash-periods" role="group" aria-label="@L["Status"]">
+            @foreach (var (value, label) in StatusOptions)
+            {
+                <button type="button" class="dash-period @(_status == value ? "is-on" : null)"
+                        aria-pressed="@(_status == value ? "true" : "false")"
+                        @onclick="() => _status = value">
+                    @label
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (_tab == StaffKind.Cashier && StoresWithoutCashier.Count > 0)
+    {
+        <div class="users-gaps">
+            <div class="users-gaps-head">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Info())" Color="Color.Neutral" />
+                <span>@string.Format(L["StoresWithoutCashier"], StoresWithoutCashier.Count)</span>
+                <button type="button" class="users-link" aria-expanded="@(_showGaps ? "true" : "false")"
+                        @onclick="() => _showGaps = !_showGaps">
+                    @(_showGaps ? L["Hide"] : L["Show"])
+                </button>
+            </div>
+            @if (_showGaps)
+            {
+                <ul class="users-gaps-list">
+                    @foreach (var store in StoresWithoutCashier)
+                    {
+                        <li>
+                            <span>@store.Name</span>
+                            <FluentButton Appearance="Appearance.Lightweight" IconStart="@(new Icons.Regular.Size16.PersonAdd())"
+                                          Disabled="_busy" OnClick="@(() => CreateAsync(StaffKind.Cashier, store.Id))">
+                                @L["AddCashier"]
+                            </FluentButton>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    }
+
+    var all = CurrentList;
+    var visible = Visible.ToList();
+
+    @if (all.Count == 0)
+    {
+        <div class="dash-empty">
+            @if (_tab == StaffKind.Cashier && ActiveStores.Count == 0)
+            {
+                <p>@L["NoStoresYet"]</p>
+                <FluentAnchor Href="@($"/companies/{_companyId}/stores")" Appearance="Appearance.Accent">@L["GoToStores"]</FluentAnchor>
+            }
+            else
+            {
+                <p>@(_tab == StaffKind.Operator ? L["NoOperatorsForCompany"] : L["NoCashiersYet"])</p>
+                <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.PersonAdd())"
+                              OnClick="@(() => CreateAsync(_tab))">
+                    @(_tab == StaffKind.Operator ? L["NewOperator"] : L["AddCashier"])
+                </FluentButton>
+            }
+        </div>
+    }
+    else if (visible.Count == 0)
+    {
+        <div class="dash-empty">
+            <p>@L["NoMatches"]</p>
+            <FluentButton Appearance="Appearance.Lightweight" OnClick="ClearFilters">@L["ClearFilters"]</FluentButton>
+        </div>
+    }
+    else
+    {
+        <div class="users-table-wrap">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@L["Name"]</th>
+                        @if (_tab == StaffKind.Cashier)
+                        {
+                            <th scope="col">@L["Store"]</th>
+                        }
+                        <th scope="col">@L["Status"]</th>
+                        <th scope="col" class="users-actions"><span class="users-sr">@L["Actions"]</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in visible)
+                    {
+                        <tr class="@(user.IsActive ? null : "is-inactive")" @key="user.Id">
+                            <td>
+                                <div class="users-person">
+                                    <span class="users-avatar" aria-hidden="true">@user.Initials</span>
+                                    <div class="users-person-text">
+                                        <span class="users-name">@user.DisplayName</span>
+                                        <span class="users-email">@user.Email</span>
+                                    </div>
+                                </div>
+                            </td>
+                            @if (_tab == StaffKind.Cashier)
+                            {
+                                <td>@(user.StoreName ?? "—")</td>
+                            }
+                            <td>
+                                <span class="users-status @(user.IsActive ? "on" : "off")">
+                                    @(user.IsActive ? L["Active"] : L["Inactive"])
+                                </span>
+                            </td>
+                            <td class="users-actions">
+                                <FluentButton Appearance="Appearance.Stealth" IconStart="@(new Icons.Regular.Size16.Edit())"
+                                              Disabled="_busy" OnClick="@(() => EditAsync(user))">@L["Edit"]</FluentButton>
+                                @if (user.IsActive)
+                                {
+                                    <FluentButton Appearance="Appearance.Stealth" IconStart="@(new Icons.Regular.Size16.PersonProhibited())"
+                                                  Disabled="@(_busy || user.Id == _currentUserId)"
+                                                  OnClick="@(() => DeactivateAsync(user))">@L["Deactivate"]</FluentButton>
+                                }
+                                else
+                                {
+                                    <FluentButton Appearance="Appearance.Stealth" IconStart="@(new Icons.Regular.Size16.PersonAvailable())"
+                                                  Disabled="_busy" OnClick="@(() => ReactivateAsync(user))">@L["Reactivate"]</FluentButton>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (visible.Count != all.Count)
+        {
+            <p class="users-footnote">@string.Format(L["ShowingOf"], visible.Count, all.Count)</p>
+        }
+    }
+}
+
+@code {
+    private static readonly DialogParameters EditorDialog = new()
+    {
+        Width = "520px",
+        PreventDismissOnOverlayClick = true,
+        PreventScroll = true
+    };
+
+    private bool _ready;
+    private bool _isPlatformAdmin;
+    private string? _currentUserId;
+    private int _companyId;
+    private string? _companyName;
+
+    private bool _loading = true;
+    private bool _loadFailed;
+    private bool _busy;
+
+    private StaffKind _tab = StaffKind.Cashier;
+    private List<StaffUserDto> _operators = [];
+    private List<StaffUserDto> _cashiers = [];
+    private List<StaffStoreOption> _stores = [];
+    private List<StaffStoreOption> _activeStores = [];
+
+    private string? _search;
+    private string? _storeFilter;
+    private string _status = "all";
+    private bool _showGaps;
+
+    private (string Value, string Label)[] StatusOptions =>
+        [("all", L["All"]), ("active", L["Active"]), ("inactive", L["Inactive"])];
+
+    private List<StaffUserDto> CurrentList => _tab == StaffKind.Operator ? _operators : _cashiers;
+
+    private IReadOnlyList<StaffStoreOption> ActiveStores => _activeStores;
+
+    private List<StaffStoreOption> StoresWithoutCashier => _activeStores
+        .Where(s => !_cashiers.Any(c => c.IsActive && c.StoreId == s.Id))
+        .ToList();
+
+    private IEnumerable<StaffUserDto> Visible
+    {
+        get
+        {
+            var term = _search?.Trim();
+            return CurrentList
+                .Where(u => _status == "all" || (_status == "active") == u.IsActive)
+                .Where(u => _tab == StaffKind.Operator || string.IsNullOrEmpty(_storeFilter) || u.StoreId?.ToString() == _storeFilter)
+                .Where(u => string.IsNullOrEmpty(term)
+                    || u.DisplayName.Contains(term, StringComparison.CurrentCultureIgnoreCase)
+                    || u.Email.Contains(term, StringComparison.OrdinalIgnoreCase)
+                    || (u.StoreName?.Contains(term, StringComparison.CurrentCultureIgnoreCase) ?? false))
+                .OrderBy(u => !u.IsActive)
+                .ThenBy(u => u.DisplayName, StringComparer.CurrentCultureIgnoreCase);
+        }
+    }
+
+    private RenderFragment Tab(StaffKind kind, string label, List<StaffUserDto> users) => __builder =>
+    {
+        var active = users.Count(u => u.IsActive);
+        <button type="button" role="tab" class="users-tab @(_tab == kind ? "is-on" : null)"
+                aria-selected="@(_tab == kind ? "true" : "false")"
+                title="@string.Format(L["ActiveOfTotal"], active, users.Count)"
+                @onclick="() => SelectTab(kind)">
+            <span>@label</span>
+            <span class="users-count">@active</span>
+        </button>
+    };
+
+    // -- Lifecycle -------------------------------------------------------------
+
+    protected override void OnInitialized() => CompanyCtx.OnChanged += OnCompanyChanged;
+
+    public void Dispose() => CompanyCtx.OnChanged -= OnCompanyChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var token = await AuthProvider.GetTokenAsync();
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            Navigation.NavigateTo("/login", true);
+            return;
+        }
+        ApiClient.SetToken(token);
+
+        var user = (await AuthProvider.GetAuthenticationStateAsync()).User;
+        _isPlatformAdmin = user.IsInRole("PlatformAdmin");
+        if (!_isPlatformAdmin && !user.IsInRole("Operator"))
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        _currentUserId = user.FindFirst("sub")?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (_isPlatformAdmin)
+        {
+            _tab = StaffKind.Operator;
+            _companyId = CompanyCtx.IsSet ? CompanyCtx.CompanyId : 0;
+            _companyName = CompanyCtx.CompanyName;
+        }
+        else
+        {
+            int.TryParse(user.FindFirst("companyId")?.Value, out _companyId);
+            _companyName = user.FindFirst("companyName")?.Value
+                ?? (CompanyCtx.CompanyId == _companyId ? CompanyCtx.CompanyName : null);
+        }
+
+        _ready = true;
+        await LoadAsync();
+    }
+
+    private void OnCompanyChanged()
+    {
+        if (!_ready) return;
+        _ = InvokeAsync(async () =>
+        {
+            if (!_isPlatformAdmin)
+            {
+                // Operators are pinned to their JWT company; the layout only fills in its name.
+                if (CompanyCtx.CompanyId == _companyId && CompanyCtx.CompanyName is not null)
+                    _companyName = CompanyCtx.CompanyName;
+                StateHasChanged();
+                return;
+            }
+
+            if (CompanyCtx.CompanyId == _companyId && CompanyCtx.IsSet)
+            {
+                _companyName = CompanyCtx.CompanyName ?? _companyName;
+                StateHasChanged();
+                return;
+            }
+
+            _companyId = CompanyCtx.IsSet ? CompanyCtx.CompanyId : 0;
+            _companyName = CompanyCtx.CompanyName;
+            ClearFilters();
+            _showGaps = false;
+            await LoadAsync();
+        });
+    }
+
+    // -- Data loading ----------------------------------------------------------
+
+    private async Task LoadAsync()
+    {
+        if (_companyId <= 0)
+        {
+            _loading = false;
+            StateHasChanged();
+            return;
+        }
+
+        _loading = true;
+        _loadFailed = false;
+        StateHasChanged();
+
+        var companyId = _companyId;
+        try
+        {
+            var storesTask    = FetchListAsync<StoreDto>(ApiClient.GetStoresAsync(companyId));
+            var cashiersTask  = FetchListAsync<StaffUserDto>(ApiClient.GetCompanyCashiersAsync(companyId));
+            var operatorsTask = _isPlatformAdmin
+                ? FetchListAsync<StaffUserDto>(ApiClient.GetOperatorsAsync(companyId))
+                : Task.FromResult<List<StaffUserDto>?>([]);
+            var nameTask = string.IsNullOrEmpty(_companyName) ? FetchCompanyNameAsync(companyId) : Task.FromResult<string?>(_companyName);
+
+            await Task.WhenAll(storesTask, cashiersTask, operatorsTask, nameTask);
+            if (companyId != _companyId) return;   // company switched while loading
+
+            if (storesTask.Result is null || cashiersTask.Result is null || operatorsTask.Result is null)
+            {
+                _loadFailed = true;
+            }
+            else
+            {
+                var stores = storesTask.Result.OrderBy(s => s.BusinessName, StringComparer.CurrentCultureIgnoreCase).ToList();
+                _stores = stores.Select(s => new StaffStoreOption(s.Id, s.BusinessName)).ToList();
+                _activeStores = stores.Where(s => s.IsActive).Select(s => new StaffStoreOption(s.Id, s.BusinessName)).ToList();
+                _cashiers = cashiersTask.Result;
+                _operators = operatorsTask.Result;
+                _companyName = nameTask.Result ?? _companyName;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            if (companyId != _companyId) return;
+            _loadFailed = true;
+        }
+
+        _loading = false;
+        StateHasChanged();
+    }
+
+    /// <summary>Refreshes one list in place after a change, without the loading skeleton.</summary>
+    private async Task RefreshAsync(StaffKind kind)
+    {
+        var companyId = _companyId;
+        try
+        {
+            var list = kind == StaffKind.Operator
+                ? await FetchListAsync<StaffUserDto>(ApiClient.GetOperatorsAsync(companyId))
+                : await FetchListAsync<StaffUserDto>(ApiClient.GetCompanyCashiersAsync(companyId));
+            if (list is null || companyId != _companyId) return;   // failed, or company switched meanwhile
+
+            if (kind == StaffKind.Operator) _operators = list;
+            else _cashiers = list;
+        }
+        catch (HttpRequestException)
+        {
+            if (companyId == _companyId) ToastService.ShowWarning(L["RefreshFailed"]);
+        }
+    }
+
+    private static async Task<List<T>?> FetchListAsync<T>(Task<HttpResponseMessage> request)
+    {
+        var response = await request;
+        if (!response.IsSuccessStatusCode) return null;
+        var wrapper = await response.Content.ReadFromJsonAsync<ApiResponse<List<T>>>();
+        return wrapper?.Data ?? [];
+    }
+
+    private async Task<string?> FetchCompanyNameAsync(int companyId)
+    {
+        var response = await ApiClient.GetCompanyByIdAsync(companyId);
+        if (!response.IsSuccessStatusCode) return null;
+        var wrapper = await response.Content.ReadFromJsonAsync<ApiResponse<CompanyName>>();
+        return wrapper?.Data?.Name;
+    }
+
+    private void SelectTab(StaffKind kind)
+    {
+        if (_tab == kind) return;
+        _tab = kind;
+        ClearFilters();
+    }
+
+    private void ClearFilters()
+    {
+        _search = null;
+        _storeFilter = null;
+        _status = "all";
+    }
+
+    // -- Create / edit ---------------------------------------------------------
+
+    private async Task CreateAsync(StaffKind kind, int? storeId = null)
+    {
+        int? preselected = storeId;
+        if (preselected is null && kind == StaffKind.Cashier)
+        {
+            if (int.TryParse(_storeFilter, out var filtered) && _activeStores.Any(s => s.Id == filtered))
+                preselected = filtered;
+            else if (_activeStores.Count == 1)
+                preselected = _activeStores[0].Id;
+        }
+
+        var model = new UserEditorModel
+        {
+            Kind = kind,
+            StoreId = preselected,
+            StoreLocked = storeId is not null,
+            Stores = _activeStores
+        };
+        model.SubmitAsync = async m =>
+        {
+            var response = kind == StaffKind.Operator
+                ? await ApiClient.CreateOperatorAsync(_companyId, new
+                {
+                    m.Email, m.FirstName, m.LastName, m.Password, CompanyId = _companyId
+                })
+                : await ApiClient.CreateCashierAsync(_companyId, m.StoreId!.Value, new
+                {
+                    m.Email, m.FirstName, m.LastName, m.Password, CompanyId = _companyId, m.StoreId
+                });
+            return response.IsSuccessStatusCode ? null : Describe(await ReadErrorAsync(response));
+        };
+
+        var dialog = await DialogService.ShowDialogAsync<UserEditorDialog>(model, EditorDialog);
+        if ((await dialog.Result).Cancelled) return;
+
+        _tab = kind;
+        await RefreshAsync(kind);
+        StateHasChanged();
+        await ShowCredentialsAsync(kind == StaffKind.Operator ? L["OperatorCreated"] : L["CashierCreated"], model);
+    }
+
+    private async Task EditAsync(StaffUserDto user)
+    {
+        var kind = user.UserType == "Operator" ? StaffKind.Operator : StaffKind.Cashier;
+        if (kind == StaffKind.Cashier && user.StoreId is null)
+        {
+            ToastService.ShowError(L["ErrGeneric"]);
+            return;
+        }
+
+        var model = new UserEditorModel
+        {
+            Kind = kind,
+            Id = user.Id,
+            FirstName = user.FirstName ?? string.Empty,
+            LastName = user.LastName ?? string.Empty,
+            Email = user.Email,
+            StoreId = user.StoreId,
+            StoreLocked = true,
+            Stores = _stores,
+            CanDelete = user.Id != _currentUserId
+        };
+        model.SubmitAsync = async m =>
+        {
+            var body = new
+            {
+                m.FirstName, m.LastName, m.Email,
+                NewPassword = m.ChangePassword ? m.Password : null
+            };
+            var response = kind == StaffKind.Operator
+                ? await ApiClient.UpdateOperatorAsync(_companyId, user.Id, body)
+                : await ApiClient.UpdateCashierAsync(_companyId, user.StoreId!.Value, user.Id, body);
+            return response.IsSuccessStatusCode ? null : Describe(await ReadErrorAsync(response));
+        };
+
+        var dialog = await DialogService.ShowDialogAsync<UserEditorDialog>(model, EditorDialog);
+        if ((await dialog.Result).Cancelled) return;
+
+        if (model.DeleteRequested)
+        {
+            await DeleteAsync(user);
+            return;
+        }
+
+        await RefreshAsync(kind);
+        StateHasChanged();
+
+        if (model.ChangePassword)
+            await ShowCredentialsAsync(L["PasswordChanged"], model);
+        else
+            ToastService.ShowSuccess(string.Format(L["UserUpdated"], $"{model.FirstName} {model.LastName}".Trim()));
+    }
+
+    private async Task ShowCredentialsAsync(string heading, UserEditorModel model)
+    {
+        var credentials = new CredentialsModel(
+            heading,
+            $"{model.FirstName} {model.LastName}".Trim(),
+            model.Email,
+            model.Password,
+            model.Kind == StaffKind.Cashier ? model.StoreName : null);
+
+        var dialog = await DialogService.ShowDialogAsync<CredentialsDialog>(credentials, new DialogParameters
+        {
+            Width = "480px",
+            PreventDismissOnOverlayClick = true,
+            PreventScroll = true
+        });
+        await dialog.Result;
+    }
+
+    // -- Status / delete -------------------------------------------------------
+
+    private async Task DeactivateAsync(StaffUserDto user)
+    {
+        var confirm = await DialogService.ShowConfirmationAsync(
+            string.Format(L["DeactivateConfirmBody"], user.DisplayName),
+            L["Deactivate"], L["Cancel"], string.Format(L["DeactivateConfirmTitle"], user.DisplayName));
+        if ((await confirm.Result).Cancelled) return;
+
+        await RunAsync(user,
+            kind => kind == StaffKind.Operator
+                ? ApiClient.DeactivateOperatorAsync(_companyId, user.Id)
+                : ApiClient.DeactivateCashierAsync(_companyId, user.StoreId!.Value, user.Id),
+            string.Format(L["UserDeactivated"], user.DisplayName));
+    }
+
+    private Task ReactivateAsync(StaffUserDto user) =>
+        RunAsync(user,
+            kind => kind == StaffKind.Operator
+                ? ApiClient.ReactivateOperatorAsync(_companyId, user.Id)
+                : ApiClient.ReactivateCashierAsync(_companyId, user.StoreId!.Value, user.Id),
+            string.Format(L["UserReactivated"], user.DisplayName));
+
+    private async Task DeleteAsync(StaffUserDto user)
+    {
+        var confirm = await DialogService.ShowConfirmationAsync(
+            string.Format(L["DeleteConfirmBody"], user.DisplayName),
+            L["Delete"], L["Cancel"], string.Format(L["DeleteConfirmTitle"], user.DisplayName));
+        if ((await confirm.Result).Cancelled) return;
+
+        var kind = user.UserType == "Operator" ? StaffKind.Operator : StaffKind.Cashier;
+        _busy = true;
+        StateHasChanged();
+        try
+        {
+            var response = kind == StaffKind.Operator
+                ? await ApiClient.DeleteOperatorAsync(_companyId, user.Id)
+                : await ApiClient.DeleteCashierAsync(_companyId, user.StoreId!.Value, user.Id);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                ToastService.ShowError(Describe(await ReadErrorAsync(response)));
+                return;
+            }
+
+            var result = (await response.Content.ReadFromJsonAsync<ApiResponse<DeleteUserResult>>())?.Data;
+            ToastService.ShowSuccess(string.Format(
+                result?.KeptForHistory == true ? L["UserDeletedKept"] : L["UserDeleted"], user.DisplayName));
+            await RefreshAsync(kind);
+        }
+        catch (HttpRequestException)
+        {
+            ToastService.ShowError(L["NetworkError"]);
+        }
+        finally
+        {
+            _busy = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task RunAsync(StaffUserDto user, Func<StaffKind, Task<HttpResponseMessage>> call, string successMessage)
+    {
+        var kind = user.UserType == "Operator" ? StaffKind.Operator : StaffKind.Cashier;
+        if (kind == StaffKind.Cashier && user.StoreId is null) return;
+
+        _busy = true;
+        try
+        {
+            var response = await call(kind);
+            if (response.IsSuccessStatusCode)
+            {
+                ToastService.ShowSuccess(successMessage);
+                await RefreshAsync(kind);
+            }
+            else
+            {
+                ToastService.ShowError(Describe(await ReadErrorAsync(response)));
+            }
+        }
+        catch (HttpRequestException)
+        {
+            ToastService.ShowError(L["NetworkError"]);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    // -- Errors ----------------------------------------------------------------
+
+    private static async Task<string?> ReadErrorAsync(HttpResponseMessage response)
+    {
+        if (response.StatusCode == HttpStatusCode.Forbidden) return "Forbidden";
+        try
+        {
+            var wrapper = await response.Content.ReadFromJsonAsync<ApiResponse<object>>();
+            return wrapper?.ErrorMessage;
+        }
+        catch (Exception ex) when (ex is JsonException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    private string Describe(string? code) => code switch
+    {
+        "EmailAlreadyExists" => L["ErrEmailExists"],
+        "CannotDeleteSelf"   => L["ErrDeleteSelf"],
+        "UserNotFound"       => L["ErrUserNotFound"],
+        "StoreNotFound"      => L["ErrStoreNotFound"],
+        "Forbidden"          => L["ErrForbidden"],
+        null or ""           => L["ErrGeneric"],
+        _                    => code   // Identity validation messages from the API
+    };
+
+    private record CompanyName(int Id, string Name);
+}

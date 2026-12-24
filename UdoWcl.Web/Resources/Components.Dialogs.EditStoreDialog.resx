@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="EditStoreTitle" xml:space="preserve"><value>Edit Store</value></data>
+  <data name="NewStoreTitle" xml:space="preserve"><value>New Store</value></data>
+  <data name="Create" xml:space="preserve"><value>Create store</value></data>
+  <data name="BusinessName" xml:space="preserve"><value>Business Name</value></data>
+  <data name="VatNumber" xml:space="preserve"><value>VAT Number</value></data>
+  <data name="OwnerFirstName" xml:space="preserve"><value>Owner First Name</value></data>
+  <data name="OwnerLastName" xml:space="preserve"><value>Owner Last Name</value></data>
+  <data name="Address" xml:space="preserve"><value>Address</value></data>
+  <data name="City" xml:space="preserve"><value>City</value></data>
+  <data name="Region" xml:space="preserve"><value>Region</value></data>
+  <data name="ZipCode" xml:space="preserve"><value>ZIP Code</value></data>
+  <data name="Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Latitude" xml:space="preserve"><value>Latitude</value></data>
+  <data name="LatitudePlaceholder" xml:space="preserve"><value>e.g. 36.952076</value></data>
+  <data name="Longitude" xml:space="preserve"><value>Longitude</value></data>
+  <data name="LongitudePlaceholder" xml:space="preserve"><value>e.g. 26.980950</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+</root>

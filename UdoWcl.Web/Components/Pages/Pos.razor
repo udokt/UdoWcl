@@ -1,0 +1,1638 @@
+@page "/pos"
+@layout DashboardLayout
+@implements IAsyncDisposable
+
+@using System.Net.Http.Json
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+
+@inject IJSRuntime JS
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject NavigationManager Navigation
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.Pos> L
+
+<PageTitle>@L["PageTitle"] - udo</PageTitle>
+
+<style>
+    /* ??? Page shell ???????????????????????????????????????????? */
+    .pos-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding-bottom: 2rem;
+    }
+
+    /* ??? Sticky page header ?????????????????????????????? */
+    .pos-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: var(--neutral-layer-floating);
+        border-bottom: 1px solid var(--neutral-stroke-layer-rest);
+        border-radius: 0 0 12px 12px;
+        padding: .7rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 3px 10px rgba(0,0,0,.08);
+        flex-wrap: wrap;
+    }
+    .pos-header-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--accent-fill-rest);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .pos-header-title { font-size: 1.05rem; font-weight: 700; margin: 0; line-height: 1.2; }
+    .pos-header-sub   { font-size: .78rem; color: var(--neutral-foreground-hint-rest); margin: 0; }
+
+    /* ??? Elevated panel card ???????????????????????????? */
+    .pos-card {
+        background: var(--neutral-layer-1);
+        border: 1px solid var(--neutral-stroke-layer-rest);
+        border-radius: 10px;
+        padding: 1.1rem 1.25rem;
+        height: 100%;
+        box-sizing: border-box;
+        box-shadow: 0 1px 5px rgba(0,0,0,.06);
+    }
+    .pos-card-warn {
+        background: var(--neutral-layer-1);
+        border: 1.5px solid var(--warning-active-border);
+        border-radius: 10px;
+        padding: 1.1rem 1.25rem;
+        box-shadow: 0 1px 5px rgba(0,0,0,.06);
+    }
+
+    /* ??? Section label ????????????????????????????????????? */
+    .pos-section-label {
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .07em;
+        text-transform: uppercase;
+        color: var(--neutral-foreground-hint-rest);
+        margin: 0 0 .5rem;
+    }
+
+    /* ??? Camera wrap ?????????????????????????????????????? */
+    .pos-camera-wrap {
+        margin-top: .6rem;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid var(--neutral-stroke-layer-rest);
+    }
+
+    /* ??? Member hero card ?????????????????????????????? */
+    .pos-member-hero {
+        background: var(--neutral-layer-1);
+        border: 1px solid var(--neutral-stroke-layer-rest);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px rgba(0,0,0,.09);
+    }
+    .pos-member-hero-bar {
+        height: 5px;
+        background: linear-gradient(90deg, var(--accent-fill-rest), var(--accent-fill-hover));
+    }
+    .pos-member-hero-body { padding: 1rem 1.25rem; }
+    .pos-points-value {
+        font-size: 2.2rem;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--accent-fill-rest);
+        letter-spacing: -.03em;
+    }
+    .pos-points-label {
+        font-size: .73rem;
+        color: var(--neutral-foreground-hint-rest);
+        margin-top: 3px;
+        font-weight: 500;
+    }
+    .pos-points-block {
+        text-align: right;
+        padding: .35rem .5rem .35rem 1.25rem;
+        border-left: 1px solid var(--neutral-stroke-layer-rest);
+    }
+
+    /* ??? Coupon strip ?????????????????????????????????????? */
+    .pos-coupon-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        background: var(--neutral-layer-1);
+        border: 1px solid var(--neutral-stroke-layer-rest);
+        border-radius: 10px;
+        padding: 1rem 1.1rem;
+        box-shadow: 0 1px 5px rgba(0,0,0,.06);
+    }
+    .pos-coupon-strip-header {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: .5rem;
+        width: 100%;
+    }
+    .pos-coupon {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        width: 270px;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 6px rgba(0,0,0,.09);
+        background: var(--neutral-layer-2);
+        border: 1px solid var(--neutral-stroke-layer-rest);
+        position: relative;
+        transition: box-shadow .15s ease, transform .1s ease;
+    }
+    .pos-coupon:hover {
+        box-shadow: 0 5px 16px rgba(0,0,0,.16);
+        transform: translateY(-1px);
+    }
+    .pos-coupon-accent { width: 6px; flex-shrink: 0; background: var(--accent-fill-rest); }
+    .pos-coupon-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+    .pos-coupon-top {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        flex: 1;
+    }
+    .pos-coupon-icon {
+        width: 58px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 4px;
+        background: var(--neutral-layer-3);
+    }
+    .pos-coupon-icon svg { width: 36px !important; height: 36px !important; max-width: 36px; max-height: 36px; display: block; }
+    .pos-coupon-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 8px 10px;
+        gap: 3px;
+        min-width: 0;
+    }
+    .pos-coupon-name { font-size: .9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pos-coupon-cost { font-size: .75rem; color: var(--accent-fill-rest); font-weight: 600; }
+    .pos-coupon-action {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px;
+        border-top: 1px dashed var(--neutral-stroke-layer-rest);
+    }
+    .pos-qty-field {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 1 1 90px;
+        min-width: 90px;
+    }
+    .pos-qty-label { font-size: .72rem; color: var(--neutral-foreground-hint-rest); white-space: nowrap; }
+    .pos-coupon[data-disabled="true"] { opacity: .45; }
+
+    /* ??? Redeemed coupons table ?????????????????????????? */
+    .pos-redeemed-wrap {
+        background: var(--neutral-layer-1);
+        border: 1px solid var(--neutral-stroke-layer-rest);
+        border-radius: 10px;
+        padding: .9rem 1.1rem;
+        box-shadow: 0 1px 5px rgba(0,0,0,.06);
+    }
+    .pos-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    .pos-table thead tr th {
+        padding: 6px 10px;
+        font-weight: 700;
+        color: var(--neutral-foreground-hint-rest);
+        text-align: left;
+        border-bottom: 2px solid var(--neutral-stroke-layer-rest);
+        font-size: .73rem;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        white-space: nowrap;
+    }
+    .pos-table tbody tr { transition: background .1s; }
+    .pos-table tbody tr:hover { background: var(--neutral-layer-2); }
+    .pos-table tbody tr + tr td { border-top: 1px solid var(--neutral-stroke-layer-rest); }
+    .pos-table tbody td { padding: 7px 10px; }
+    .pos-code { font-family: 'Cascadia Code','Consolas',monospace; font-weight: 700; letter-spacing: .04em; font-size: .88rem; }
+
+    /* ??? Empty / idle state ????????????????????????????? */
+    .pos-empty {
+        text-align: center;
+        padding: 2.5rem 1.5rem;
+        color: var(--neutral-foreground-hint-rest);
+    }
+
+    /* ??? Skeleton shimmer ??????????????????????????????? */
+    .pos-skeleton {
+        height: 70px;
+        border-radius: 10px;
+        background: linear-gradient(
+            90deg,
+            var(--neutral-layer-2) 25%,
+            var(--neutral-layer-3) 50%,
+            var(--neutral-layer-2) 75%
+        );
+        background-size: 200% 100%;
+        animation: pos-shimmer 1.4s infinite;
+    }
+    @@keyframes pos-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* ??? Responsive ???????????????????????????????????????? */
+    @@media (max-width: 600px) {
+        .pos-header { border-radius: 0; }
+        .pos-coupon { width: 100%; }
+        .pos-points-block { border-left: none; border-top: 1px solid var(--neutral-stroke-layer-rest); text-align: left; padding: .5rem 0 0; }
+        .pos-table { font-size: .78rem; }
+        .pos-table thead tr th, .pos-table tbody td { padding: 5px 6px; }
+    }
+
+    /* Tablet portrait (e.g. iPad, 768-900px wide): the coupon action row (qty + redeem
+       button) was being squeezed by flex:1/min-width:0 on the number field, hiding the
+       quantity value. Stack it so both are fully visible and tappable. */
+    @@media (max-width: 900px) and (orientation: portrait) {
+        .pos-coupon-action { flex-direction: column; align-items: stretch; }
+        .pos-qty-field { width: 100%; min-width: 0; flex: none; }
+        .pos-coupon-action fluent-button { width: 100%; }
+    }
+</style>
+
+@* ???????????????????????????????????????????????????????????????????????
+   STICKY PAGE HEADER
+   ??????????????????????????????????????????????????????????????????????? *@
+<div class="pos-header">
+    <div class="pos-header-icon">
+        <FluentIcon Value="@(new Icons.Regular.Size20.ShoppingBag())" Color="Color.Custom" CustomColor="#ffffff" />
+    </div>
+    <div>
+        <p class="pos-header-title">@(_storeName ?? L["PageTitle"])</p>
+        <p class="pos-header-sub">@L["PageSubtitle"]</p>
+    </div>
+    <FluentSpacer />
+    @if (_member is not null || _showRegister)
+    {
+        <FluentButton Appearance="Appearance.Outline"
+                      IconStart="@(new Icons.Regular.Size16.ArrowClockwise())"
+                      OnClick="ClearSessionAsync"
+                      Title="@L["NewSessionTitle"]">
+            @L["NewSession"]
+        </FluentButton>
+    }
+</div>
+
+<div class="pos-shell">
+
+@* ???????????????????????????????????????????????????????????????????????
+   TOP ROW - Member Lookup  |  Receipt Scan
+   ??????????????????????????????????????????????????????????????????????? *@
+<FluentGrid Spacing="3" AdaptiveRendering="true" style="margin-bottom:0;">
+
+    @* ?? PANEL 1: Member Lookup ?? *@
+    <FluentGridItem xs="12" sm="6">
+        <div class="pos-card">
+            <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="6" style="margin-bottom:.5rem;">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Person())" Color="Color.Accent" />
+                <p class="pos-section-label" style="margin:0;">@L["MemberLookup"]</p>
+                <FluentSpacer />
+                <FluentButton Appearance="@(_cardScanMode ? Appearance.Accent : Appearance.Outline)"
+                              Title="@L["CardScanTitle"]"
+                              IconStart="@(new Icons.Regular.Size16.ContactCard())"
+                              OnClick="ToggleCardScanModeAsync">
+                    @L["CardLabel"]
+                </FluentButton>
+            </FluentStack>
+
+            @if (!_cardScanMode)
+            {
+                @* Mobile lookup *@
+                <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Bottom" HorizontalGap="6">
+                    <div style="flex:1; display:flex; flex-direction:column;">
+                        <FluentTextField Value="@_mobile"
+                                         ValueChanged="@OnMobileChanged"
+                                         Label="@L["MobileLabel"]"
+                                         Placeholder="69XXXXXXXX"
+                                         style="width:100%"
+                                         @onkeydown="OnMobileKeyDown" />
+                        @if (_mobileError is not null)
+                        {
+                            <span style="font-size:.74rem; color:var(--error-foreground-rest); display:flex; align-items:center; gap:3px; margin-top:2px; padding-left:2px;">
+                                <FluentIcon Value="@(new Icons.Regular.Size16.ErrorCircle())" Color="Color.Error" Style="width:13px;height:13px;" />
+                                @_mobileError
+                            </span>
+                        }
+                    </div>
+                    <FluentButton Appearance="Appearance.Accent"
+                                  Loading="@_lookingUp"
+                                  Disabled="@(_mobileError is not null || string.IsNullOrWhiteSpace(_mobile))"
+                                  Title="@L["SearchTitle"]"
+                                  IconStart="@(new Icons.Regular.Size16.Search())"
+                                  OnClick="@(() => LookupMemberAsync())" />
+                </FluentStack>
+            }
+            else
+            {
+                @* Card scan lookup *@
+                <FluentButton Appearance="@(_activeCamera == "card-lookup" ? Appearance.Outline : Appearance.Accent)"
+                              Loading="@_lookingUp"
+                              IconStart="@(new Icons.Regular.Size16.Camera())"
+                              OnClick="ToggleCardCameraAsync"
+                              style="margin-bottom:.5rem;"
+                              Title="@(_activeCamera == "card-lookup" ? L["CloseCameraTitle"].Value : L["ScanCardTitle"].Value)">
+                    @(_activeCamera == "card-lookup" ? L["CloseCameraTitle"].Value : L["ScanCardTitle"].Value)
+                </FluentButton>
+                @* Camera always in DOM - hidden when inactive *@
+                <div class="pos-camera-wrap" style="display:@(_activeCamera == "card-lookup" ? "block" : "none");">
+                    <div id="card-qr-reader" style="width:100%;"></div>
+                </div>
+            }
+        </div>
+    </FluentGridItem>
+
+    @* ?? PANEL 2: Receipt Scan ?? *@
+    <FluentGridItem xs="12" sm="6">
+        <div class="pos-card">
+            <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="6" style="margin-bottom:.5rem;">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Receipt())" Color="Color.Accent" />
+                <p class="pos-section-label" style="margin:0;">@L["ReceiptScan"]</p>
+            </FluentStack>
+
+            @if (_member is null)
+            {
+                <FluentMessageBar Intent="MessageIntent.Info"
+                                  style="margin-bottom:.5rem;">
+                    @L["LookupMemberFirst"]
+                </FluentMessageBar>
+            }
+
+            <FluentButton Appearance="@(_activeCamera == "receipt" ? Appearance.Outline : Appearance.Accent)"
+                          Disabled="@(_member is null)"
+                          Loading="@_scanning"
+                          IconStart="@(new Icons.Regular.Size16.Camera())"
+                          OnClick="ToggleCameraAsync"
+                          Title="@(_activeCamera == "receipt" ? L["CloseCameraTitle"].Value : L["StartCameraTitle"].Value)">
+                @(_activeCamera == "receipt" ? L["CloseCameraTitle"].Value : L["ScanReceiptQr"].Value)
+            </FluentButton>
+
+            @* Camera always in DOM - hidden when inactive *@
+            <div class="pos-camera-wrap" style="display:@(_activeCamera == "receipt" ? "block" : "none");">
+                <div id="qr-reader" style="width:100%;"></div>
+                @if (_cameras.Count > 1)
+                {
+                    <label style="display:block;margin-top:.5rem;font-size:.85rem;">
+                        @L["CameraPickerLabel"]
+                        <select style="width:100%;padding:.35rem;" value="@_selectedCameraId" @onchange="OnCameraPickedAsync">
+                            <option value="">@L["CameraAuto"]</option>
+                            @foreach (var cam in _cameras)
+                            {
+                                <option value="@cam.Id">@cam.Label</option>
+                            }
+                        </select>
+                    </label>
+                }
+            </div>
+        </div>
+    </FluentGridItem>
+
+</FluentGrid>
+
+@* ???????????????????????????????????????????????????????????????????????
+   IDLE EMPTY STATE
+   ??????????????????????????????????????????????????????????????????????? *@
+@if (_member is null && !_showRegister && !_lookingUp)
+{
+    <div class="pos-empty" style="border:1px dashed var(--neutral-stroke-layer-rest); border-radius:10px;">
+        <FluentIcon Value="@(new Icons.Regular.Size48.Person())" Color="Color.Neutral" />
+        <p style="margin:.5rem 0 0; font-weight:700; font-size:1rem; color:var(--neutral-foreground-rest);">@L["IdleTitle"]</p>
+        <p style="font-size:.84rem; margin:.3rem 0 0; max-width:380px; margin-inline:auto;">@L["IdleSubtitle"]</p>
+    </div>
+}
+
+@* ???????????????????????????????????????????????????????????????????????
+   REGISTER NEW MEMBER (shown only when mobile not found)
+   ??????????????????????????????????????????????????????????????????????? *@
+@if (_showRegister)
+{
+    <div class="pos-card-warn">
+        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="6" style="margin-bottom:.5rem;">
+            <FluentIcon Value="@(new Icons.Regular.Size16.PersonAdd())" Color="Color.Warning" />
+            <p class="pos-section-label" style="margin:0; color:var(--warning-active-border);">@L["NewMemberReg"]</p>
+        </FluentStack>
+
+            <FluentMessageBar Intent="MessageIntent.Warning" style="margin-bottom:.75rem;">
+            @((MarkupString)string.Format(L["MobileNotFound"].Value, _mobile.Trim()))
+        </FluentMessageBar>
+
+        @* Optional physical card *@
+		@L["CardNumberLabel"]
+        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Bottom" HorizontalGap="6" style="margin-bottom:.5rem;">
+            <FluentTextField @bind-Value="_regCardNumber"
+                             Placeholder="@L["ScanOrTypeCard"]"
+                             style="flex:1"
+                             Disabled="@(_activeCamera == "reg-card")" />
+            <FluentButton Appearance="@(_activeCamera == "reg-card" ? Appearance.Outline : Appearance.Stealth)"
+                          Title="@(_activeCamera == "reg-card" ? L["CloseCameraTitle"].Value : L["ScanCardCamera"].Value)"
+                          OnClick="ToggleRegCardCameraAsync">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Camera())" />
+            </FluentButton>
+        </FluentStack>
+
+        @* Reg-card camera always in DOM - hidden when inactive *@
+        <div class="pos-camera-wrap" style="display:@(_activeCamera == "reg-card" ? "block" : "none"); margin-bottom:.5rem;">
+            <div id="reg-card-qr-reader" style="width:100%;"></div>
+        </div>
+
+        @if (!_otpSent)
+        {
+            <FluentButton Appearance="Appearance.Accent"
+                          Loading="@_sendingOtp"
+                          Disabled="@OtpOnCooldown"
+                          IconStart="@(new Icons.Regular.Size16.Send())"
+                          OnClick="SendRegistrationOtpAsync">
+                @if (OtpOnCooldown)
+                {
+                    @($"{L["SendRegOtp"]} ({_otpCooldownSecs}s)")
+                }
+                else
+                {
+                    @L["SendRegOtp"]
+                }
+            </FluentButton>
+        }
+        else
+        {
+            <FluentStack Orientation="Orientation.Vertical" VerticalAlignment="VerticalAlignment.Bottom" HorizontalGap="12">
+                <FluentTextField @bind-Value="_regOtp"
+                                 Label="@L["OtpLabel"]"
+                                 Placeholder="123456"
+                                 style="width:160px"
+                                 @onkeydown="OnOtpKeyDown" />
+                <FluentButton Appearance="Appearance.Accent"
+                              Loading="@_registering"
+                              Disabled="@(string.IsNullOrWhiteSpace(_regOtp))"
+                              IconStart="@(new Icons.Regular.Size16.PersonAdd())"
+                              OnClick="VerifyAndRegisterAsync">
+                    @L["VerifyAndRegister"]
+                </FluentButton>
+                <FluentButton Appearance="Appearance.Outline"
+                              Disabled="@(_registering || OtpOnCooldown)"
+                              Title="@(OtpOnCooldown ? $"{L["ResendOtpTitle"]} ({_otpCooldownSecs}s)" : L["ResendOtpTitle"].Value)"
+                              OnClick="SendRegistrationOtpAsync">
+                    <FluentIcon Value="@(new Icons.Regular.Size16.ArrowClockwise())" />
+                    @if (OtpOnCooldown) { <span style="font-size:.75rem; margin-left:2px;">@_otpCooldownSecs s</span> }
+                </FluentButton>
+            </FluentStack>
+            <p style="margin:5px 0 0; font-size:.8rem; color:var(--neutral-foreground-hint-rest);">
+                @L["OtpHint"]
+            </p>
+        }
+    </div>
+}
+
+@* ???????????????????????????????????????????????????????????????????????
+   MEMBER HERO CARD (shown after successful lookup)
+   ??????????????????????????????????????????????????????????????????????? *@
+@if (_member is not null)
+{
+	<div class="pos-member-hero">
+		<div class="pos-member-hero-bar"></div>
+		<div class="pos-member-hero-body">
+			<FluentGrid Spacing="2" AdaptiveRendering="true">
+				<FluentGridItem xs="12" sm="8">
+					<FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12">
+						<FluentPersona Name="@($"{_member.FirstName} {_member.LastName}".Trim())"
+									   Size="PersonaSize.Size48" />
+						<div>
+							<div style="font-weight:700; font-size:1.05rem; line-height:1.25;">@_member.FirstName @_member.LastName</div>
+							<div style="font-size:.85rem; color:var(--accent-fill-rest); font-weight:500; margin-top:1px;">@_member.MobileNumber</div>
+							<div style="margin-top:4px;">
+								<FluentBadge Appearance="Appearance.Neutral">
+									<FluentIcon Value="@(new Icons.Regular.Size12.CheckmarkCircle())" Color="Color.Success" />&nbsp;@L["MemberActive"]
+								</FluentBadge>
+							</div>
+						</div>
+					</FluentStack>
+				</FluentGridItem>
+				<FluentGridItem xs="12" sm="4" style="display:flex; align-items:center; justify-content:flex-end;">
+					<div class="pos-points-block">
+						<div class="pos-points-value">@_member.TotalUsablePoints.ToString("N0")</div>
+						<div class="pos-points-label">@L["AvailablePoints"]</div>
+					</div>
+				</FluentGridItem>
+			</FluentGrid>
+		</div>
+	</div>
+
+	@* ?? Incomplete profile banner ?? *@
+	@if (!_member.ProfileCompleted)
+	{
+		<FluentMessageBar Intent="MessageIntent.Warning" style="margin-top:.5rem;">
+			<FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8" style="width:100%; flex-wrap:wrap;">
+				<FluentIcon Value="@(new Icons.Regular.Size16.PersonInfo())" Color="Color.Warning" />
+				<span style="flex:1">@L["ProfileIncomplete"]</span>
+				<FluentButton Appearance="Appearance.Outline"
+							  Loading="@_sendingProfileLink"
+							  Disabled="@ProfileLinkOnCooldown"
+							  IconStart="@(new Icons.Regular.Size16.Send())"
+							  Title="@(ProfileLinkOnCooldown ? $"{L["ResendProfileLink"]} ({_profileLinkCooldownSecs}s)" : L["ResendProfileLink"].Value)"
+							  OnClick="@(() => SendProfileLinkAsync(_member.Id))">
+					@if (ProfileLinkOnCooldown)
+					{
+						@($"{L["ResendProfileLink"]} ({_profileLinkCooldownSecs}s)")
+					}
+					else
+					{
+						@L["ResendProfileLink"]
+					}
+				</FluentButton>
+			</FluentStack>
+		</FluentMessageBar>
+	}
+	@if (_rewardTypes is null)
+	{
+		<div style="display:flex; flex-wrap:wrap; gap:10px; padding:.25rem 0;">
+			<div class="pos-skeleton" style="width:270px;"></div>
+			<div class="pos-skeleton" style="width:270px;"></div>
+			<div class="pos-skeleton" style="width:270px;"></div>
+		</div>
+	}
+	else if (_rewardTypes.Count == 0)
+	{
+		<div class="pos-empty" style="border:1px dashed var(--neutral-stroke-layer-rest); border-radius:10px;">
+			<FluentIcon Value="@(new Icons.Regular.Size24.Gift())" Color="Color.Neutral" style="width:48px;height:48px;" />
+			<p style="margin:.5rem 0 0; font-weight:700; font-size:.95rem; color:var(--neutral-foreground-rest);">@L["NoRewardsTitle"]</p>
+			<p style="font-size:.83rem; margin:.25rem 0 0;">@L["NoRewardsSubtitle"]</p>
+		</div>
+	}
+	else
+	{
+		<div class="pos-coupon-strip">
+			<div class="pos-coupon-strip-header">
+				<FluentIcon Value="@(new Icons.Regular.Size16.Gift())" Color="Color.Accent" />
+				<p class="pos-section-label" style="margin:0;">@L["RedeemRewards"]</p>
+				<FluentBadge Appearance="Appearance.Neutral" style="margin-left:auto;">@_rewardTypes.Count</FluentBadge>
+			</div>
+			@foreach (var rt in _rewardTypes)
+			{
+				var rtId = rt.Id;
+				var qty = _redeemQty.TryGetValue(rtId, out var qv) ? Math.Max(1, qv) : 1;
+				bool canRedeem = _member!.TotalUsablePoints >= rt.PointsCost * qty && !_redeeming;
+				<div class="pos-coupon" data-disabled="@(!canRedeem ? "true" : "false")">
+					<div class="pos-coupon-accent"></div>
+					<div class="pos-coupon-content">
+						<div class="pos-coupon-top">
+							<div class="pos-coupon-icon">
+								@if (!string.IsNullOrEmpty(rt.SvgIcon))
+								{
+									@((MarkupString)rt.SvgIcon)
+								}
+								else
+								{
+									<FluentIcon Value="@(new Icons.Regular.Size24.Gift())" Color="Color.Accent" />
+								}
+							</div>
+							<div class="pos-coupon-body">
+								<div class="pos-coupon-name" title="@rt.Name">@rt.Name</div>
+								<div class="pos-coupon-cost">@rt.PointsCost.ToString("N0") @L["Points"]</div>
+								@if (qty > 1)
+								{
+									<div style="font-size:.72rem; color:var(--neutral-foreground-hint-rest);">
+										@L["TotalCostLabel"]: @((rt.PointsCost * qty).ToString("N0")) @L["Points"]
+									</div>
+								}
+								@if (rt.MaxIssuedPerMember.HasValue || rt.MaxRedemptionsPerMember.HasValue)
+								{
+									<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:4px;">
+										@if (rt.MaxIssuedPerMember.HasValue)
+										{
+											<span style="display:inline-flex; align-items:center; gap:3px; font-size:.70rem; padding:1px 7px; border-radius:10px; background:var(--neutral-fill-stealth-hover); color:var(--neutral-foreground-hint-rest);">
+												<FluentIcon Value="@(new Icons.Regular.Size12.Clock())" Style="width:11px;height:11px;" />
+												@L["MaxPerDayLabel"]: @rt.MaxIssuedPerMember
+											</span>
+										}
+										@if (rt.MaxRedemptionsPerMember.HasValue)
+										{
+											<span style="display:inline-flex; align-items:center; gap:3px; font-size:.70rem; padding:1px 7px; border-radius:10px; background:var(--neutral-fill-stealth-hover); color:var(--neutral-foreground-hint-rest);">
+												<FluentIcon Value="@(new Icons.Regular.Size16.PersonDelete())" Style="width:11px;height:11px;" />
+												@L["MaxPerMemberLabel"]: @rt.MaxRedemptionsPerMember
+											</span>
+										}
+									</div>
+								}
+							</div>
+						</div>
+						<div class="pos-coupon-action">
+							<div class="pos-qty-field">
+								<span class="pos-qty-label">@L["QtyLabel"]</span>
+								<FluentNumberField TValue="int"
+												   Value="@qty"
+												   ValueChanged="@((int v) => { _redeemQty[rtId] = Math.Max(1, v); StateHasChanged(); })"
+												   Min="1"
+												   style="width:100%;" />
+							</div>
+							<FluentButton Appearance="Appearance.Accent"
+										  Disabled="@(!canRedeem)"
+										  IconStart="@(new Icons.Regular.Size16.ArrowCircleRight())"
+										  OnClick="@(() => RedeemAsync(rt, qty))">
+								@L["Redeem"]
+							</FluentButton>
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+	}
+
+	@* ?? Special offer cycle (fuel-triggered cash products) ?? *@
+	@if (_offerCycle is not null && _offerCycle.Options.Count > 0)
+	{
+		<div style="margin-top:.75rem; background:var(--neutral-layer-1); border:1px solid var(--accent-fill-rest); border-radius:8px; padding:.85rem 1rem;">
+			<div class="pos-coupon-strip-header" style="margin-bottom:.5rem;">
+				<FluentIcon Value="@(new Icons.Regular.Size16.TagMultiple())" Color="Color.Accent" />
+				<p class="pos-section-label" style="margin:0;">@L["SpecialOffer_Header"]</p>
+			</div>
+			<p style="margin:0 0 .5rem 0; font-size:.8rem; color:var(--neutral-foreground-hint-rest);">
+				@string.Format(L["SpecialOffer_UnlockedBy"].Value, _offerCycle.QualifyingReceiptId)
+				@if (_offerCycle.ExpiresAt is not null)
+				{
+					@string.Format(L["SpecialOffer_Expires"].Value, _offerCycle.ExpiresAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))
+				}
+				@L["SpecialOffer_ChoosingOneCancelsOthers"]
+			</p>
+			@foreach (var opt in _offerCycle.Options)
+			{
+				<div style="display:flex; align-items:center; gap:.75rem; padding:.5rem 0; border-top:1px solid var(--neutral-stroke-layer-rest);">
+					<div style="flex:1; min-width:0;">
+						<div style="font-weight:600;">@opt.ProductName</div>
+						<div style="font-size:.8rem; color:var(--neutral-foreground-hint-rest);">
+							@opt.OfferName · @string.Format(L["SpecialOffer_LeftInStore"].Value, opt.RemainingStock)
+						</div>
+					</div>
+					<div style="font-weight:600;">@opt.CashPrice.ToString("0.00") ?</div>
+					<FluentButton Appearance="Appearance.Accent"
+								  Disabled="@(_usingOffer || !opt.IsRedeemable)"
+								  OnClick="@(() => UseSpecialOfferAsync(opt))">
+						@L["SpecialOffer_GiveAndCharge"]
+					</FluentButton>
+				</div>
+			}
+		</div>
+	}
+
+	@* ?? Redeemed coupons ?? *@
+	@if (_redeemedCoupons.Count > 0)
+	{
+		<div style="margin-top:.75rem; background:var(--neutral-layer-1); border:1px solid var(--neutral-stroke-layer-rest); border-radius:8px; padding:.85rem 1rem;">
+			<div class="pos-coupon-strip-header" style="margin-bottom:.5rem;">
+				<FluentIcon Value="@(new Icons.Regular.Size16.Tag())" Color="Color.Success" />
+				<p class="pos-section-label" style="margin:0;">@L["RedeemedCoupons"]</p>
+			</div>
+			<table style="width:100%; border-collapse:collapse; font-size:.85rem;">
+				<thead>
+					<tr style="color:var(--neutral-foreground-hint-rest); text-align:left;">
+						<th style="padding:4px 8px; font-weight:600;">@L["CouponCodeCol"]</th>
+						<th style="padding:4px 8px; font-weight:600;">@L["RewardNameCol"]</th>
+						<th style="padding:4px 8px; font-weight:600;">@L["IssuedAtCol"]</th>
+					</tr>
+				</thead>
+				<tbody>
+					@foreach (var c in _redeemedCoupons)
+					{
+						<tr style="border-top:1px solid var(--neutral-stroke-layer-rest);">
+							<td style="padding:5px 8px; font-family:monospace; font-weight:600; letter-spacing:.04em;">@c.CouponCode</td>
+							<td style="padding:5px 8px;">@c.RewardTypeName</td>
+							<td style="padding:5px 8px; color:var(--neutral-foreground-hint-rest);">@c.IssuedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+
+}
+
+</div>
+
+<FluentOverlay @bind-Visible="_busy" Opacity="0.4" Alignment="Align.Center" Justification="JustifyContent.Center">
+	<FluentProgressRing />
+</FluentOverlay>
+
+@code {
+	// ?? State ??????????????????????????????????????????????????????????????????????
+	private int _companyId;
+	private int _storeId;
+	private string? _storeName;
+	private string _mobile = string.Empty;
+	private string? _mobileError;
+	private bool _lookingUp, _scanning, _redeeming, _busy;
+	// Tracks which camera surface is live: "" | "receipt" | "card-lookup" | "reg-card"
+	private string _activeCamera = string.Empty;
+	private bool _cardScanMode;
+	private DotNetObjectReference<Pos>? _objRef;
+
+	private MemberPosInfo? _member;
+	private List<RewardTypePosItem>? _rewardTypes;
+	private Dictionary<int, int> _redeemQty = new();
+	private List<RedeemedCouponItem> _redeemedCoupons = new();
+	private UdoWcl.Web.Models.SpecialOfferCycleRow? _offerCycle;
+	private bool _usingOffer;
+
+	// ?? Registration state ????????????????????????????????????????????????????????
+	private bool _showRegister;
+	private bool _sendingOtp;
+	private bool _otpSent;
+	private string _regOtp = string.Empty;
+	private bool _registering;
+	private string _regCardNumber = string.Empty;
+	private bool _sendingProfileLink;
+
+	// OTP cooldown (2 min after each send)
+	private DateTime?                   _otpCooldownUntil;
+	private int                         _otpCooldownSecs;
+	private System.Threading.Timer?     _otpTimer;
+	private bool OtpOnCooldown => _otpCooldownSecs > 0;
+
+	// Profile link cooldown (2 min after each send)
+	private DateTime?                   _profileLinkCooldownUntil;
+	private int                         _profileLinkCooldownSecs;
+	private System.Threading.Timer?     _profileLinkTimer;
+	private bool ProfileLinkOnCooldown => _profileLinkCooldownSecs > 0;
+
+	// ?? Init ??????????????????????????????????????????????????????????????????????
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (!firstRender) return;
+
+		var token = await AuthProvider.GetTokenAsync();
+		if (string.IsNullOrWhiteSpace(token))
+		{
+			Navigation.NavigateTo("/login", true);
+			return;
+		}
+		ApiClient.SetToken(token);
+
+		var authState = await AuthProvider.GetAuthenticationStateAsync();
+		var claim = authState.User.FindFirst("companyId");
+		if (claim is not null && int.TryParse(claim.Value, out var cid))
+			_companyId = cid;
+		var storeClaim = authState.User.FindFirst("storeId");
+		if (storeClaim is not null && int.TryParse(storeClaim.Value, out var sid))
+			_storeId = sid;
+
+		if (_storeId > 0)
+		{
+			try
+			{
+				var sr = await ApiClient.GetStoreByIdAsync(_companyId, _storeId);
+				if (sr.IsSuccessStatusCode)
+				{
+					var env = await sr.Content.ReadFromJsonAsync<ApiEnvelope<StoreInfo>>();
+					_storeName = env?.Data?.BusinessName;
+				}
+			}
+			catch { /* non-critical - header falls back to page title */ }
+		}
+
+		if (_companyId <= 0)
+		{
+			ToastService.ShowError(L["Toast_NoCompany"]);
+			return;
+		}
+
+		_objRef = DotNetObjectReference.Create(this);
+		await LoadRewardTypesAsync();
+		StateHasChanged();
+	}
+
+	// ?? Camera management - only one surface live at a time ???????????????????????
+
+	private async Task SwitchCameraAsync(string newCamera, string elementId, string callback, string[]? formats = null, object? options = null)
+	{
+		if (_activeCamera == newCamera)
+		{
+			// Toggle off
+			_activeCamera = string.Empty;
+			StateHasChanged();
+			await QrScannerCallAsync("qrScanner.stop", elementId);
+			return;
+		}
+
+		// Stop whatever is currently running
+		if (!string.IsNullOrEmpty(_activeCamera))
+		{
+			_activeCamera = string.Empty;
+			StateHasChanged();
+			await QrScannerCallAsync("qrScanner.stopAll");
+		}
+
+		_activeCamera = newCamera;
+		StateHasChanged();
+		// DOM element is always rendered (display toggled via style), no Delay needed
+		await QrScannerCallAsync("qrScanner.start", elementId, _objRef, callback, formats, options);
+	}
+
+	// A JSException escaping an event handler would terminate the circuit.
+	private async Task QrScannerCallAsync(string identifier, params object?[] args)
+	{
+		try
+		{
+			await JS.InvokeVoidAsync(identifier, args);
+		}
+		catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException)
+		{
+			await OnQrError(ex.Message);
+		}
+	}
+
+	private async Task StopActiveCameraAsync()
+	{
+		if (string.IsNullOrEmpty(_activeCamera)) return;
+		_activeCamera = string.Empty;
+		StateHasChanged();
+		await QrScannerCallAsync("qrScanner.stopAll");
+	}
+
+	// Receipt camera
+	private Task ToggleCameraAsync() =>
+		SwitchCameraAsync("receipt", "qr-reader", "OnQrScanned", QrOnly, ReceiptScanOptions);
+
+	private static readonly string[] QrOnly = ["QR_CODE"];
+
+	// Receipts may carry a second, non-URL QR; make the scanner prefer the https tax QR.
+	private static readonly object ReceiptScanOptions = new { preferUrl = true };
+
+	[JSInvokable]
+	public async Task OnQrScanned(string url)
+	{
+		if (_scanning) return;          // JS lock missed a duplicate - drop it
+		_activeCamera = string.Empty;
+		StateHasChanged();
+		await ScanReceiptAsync(url);
+	}
+
+	[JSInvokable]
+	public async Task OnCameraStarted()
+	{
+		try
+		{
+			_cameras = await JS.InvokeAsync<List<CameraInfo>>("qrScanner.getCameras");
+			_selectedCameraId = await JS.InvokeAsync<string>("qrScanner.getPreferredCamera") ?? string.Empty;
+			if (_selectedCameraId.Length > 0 && !_cameras.Any(c => c.Id == _selectedCameraId))
+			{
+				_selectedCameraId = string.Empty;
+				await JS.InvokeVoidAsync("qrScanner.setPreferredCamera", string.Empty);
+			}
+		}
+		catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException)
+		{
+			_cameras = [];
+		}
+		await InvokeAsync(StateHasChanged);
+	}
+
+	private async Task OnCameraPickedAsync(ChangeEventArgs e)
+	{
+		_selectedCameraId = e.Value?.ToString() ?? string.Empty;
+		await QrScannerCallAsync("qrScanner.setPreferredCamera", _selectedCameraId);
+		if (_activeCamera == "receipt")
+			await QrScannerCallAsync("qrScanner.start", "qr-reader", _objRef, "OnQrScanned", QrOnly, ReceiptScanOptions);
+	}
+
+	private sealed record CameraInfo(string Id, string Label);
+	private List<CameraInfo> _cameras = [];
+	private string _selectedCameraId = string.Empty;
+
+	[JSInvokable]
+	public Task OnQrError(string message)
+	{
+		ToastService.ShowError(string.Format(L["Toast_CameraError"].Value, message));
+		_activeCamera = string.Empty;
+		StateHasChanged();
+		return Task.CompletedTask;
+	}
+
+	// Card-lookup camera
+	private async Task ToggleCardScanModeAsync()
+	{
+		if (_activeCamera == "card-lookup")
+			await StopActiveCameraAsync();
+		_cardScanMode = !_cardScanMode;
+		StateHasChanged();
+	}
+
+	private Task ToggleCardCameraAsync() =>
+		SwitchCameraAsync("card-lookup", "card-qr-reader", "OnCardScanned", CardFormats);
+
+	private static readonly string[] CardFormats = ["EAN_13", "UPC_A", "QR_CODE"];
+
+	[JSInvokable]
+	public async Task OnCardScanned(string cardNumber)
+	{
+		if (_lookingUp) return;         // duplicate decode - drop it
+		_activeCamera = string.Empty;
+		StateHasChanged();
+		await LookupMemberByCardAsync(cardNumber.Trim());
+		StateHasChanged();
+	}
+
+	private async Task LookupMemberByCardAsync(string cardNumber)
+	{
+		if (string.IsNullOrWhiteSpace(cardNumber)) return;
+		_lookingUp = true;
+		_member = null;
+		_showRegister = false;
+		_otpSent = false;
+		_regOtp = string.Empty;
+		_regCardNumber = string.Empty;
+		_redeemedCoupons.Clear();
+		_redeemQty.Clear();
+		try
+		{
+			var resp = await ApiClient.GetMemberByCardAsync(_companyId, cardNumber);
+			if (resp.IsSuccessStatusCode)
+			{
+				var env = await resp.Content.ReadFromJsonAsync<ApiEnvelope<MemberPosInfo>>();
+				_member = env?.Data;
+				if (_member is not null)
+					_mobile = _member.MobileNumber;
+			}
+			else
+			{
+				ToastService.ShowWarning(L["Toast_CardNotFound"]);
+			}
+		}
+		catch
+		{
+			ToastService.ShowError(L["Toast_ConnectionError"]);
+		}
+		finally
+		{
+			_lookingUp = false;
+			StateHasChanged();
+		}
+	}
+
+	// Registration card camera
+	private Task ToggleRegCardCameraAsync() =>
+		SwitchCameraAsync("reg-card", "reg-card-qr-reader", "OnRegCardScanned", CardFormats);
+
+	[JSInvokable]
+	public Task OnRegCardScanned(string cardNumber)
+	{
+		if (!string.IsNullOrEmpty(_regCardNumber)) return Task.CompletedTask; // duplicate - drop
+		_activeCamera = string.Empty;
+		_regCardNumber = cardNumber.Trim();
+		StateHasChanged();
+		return Task.CompletedTask;
+	}
+
+	// ?? Member lookup ?????????????????????????????????????????????????????????????
+
+	private void OnMobileChanged(string value)
+	{
+		_mobile = value;
+		// Validate live only once the user has typed enough characters
+		_mobileError = value.Trim().Length >= 3 ? ValidateMobile(value) : null;
+	}
+
+	private static string? ValidateMobile(string mobile)
+	{
+		var v = mobile.Trim();
+		return System.Text.RegularExpressions.Regex.IsMatch(v, @"^69\d{8}$")
+			? null
+			: "? 69XXXXXXXX";
+	}
+
+	private async Task OnMobileKeyDown(KeyboardEventArgs e)
+	{
+		if (e.Key == "Enter") await LookupMemberAsync();
+	}
+
+	private async Task LookupMemberAsync(bool resetSession = true)
+	{
+		if (string.IsNullOrWhiteSpace(_mobile)) return;
+		_mobileError = ValidateMobile(_mobile);
+		if (_mobileError is not null) { StateHasChanged(); return; }
+		_lookingUp = true;
+		_member = null;
+		_offerCycle = null;
+		_showRegister = false;
+		_otpSent = false;
+		_regOtp = string.Empty;
+		_regCardNumber = string.Empty;
+		if (resetSession)
+		{
+			_redeemedCoupons.Clear();
+			_redeemQty.Clear();
+		}
+		await StopActiveCameraAsync();
+		try
+		{
+			var resp = await ApiClient.GetMemberByMobileAsync(_companyId, _mobile.Trim());
+			if (resp.IsSuccessStatusCode)
+			{
+				var env = await resp.Content.ReadFromJsonAsync<ApiEnvelope<MemberPosInfo>>();
+				_member = env?.Data;
+				await LoadSpecialOfferCycleAsync();
+			}
+			else
+			{
+				_showRegister = true;
+			}
+		}
+		catch
+		{
+			ToastService.ShowError(L["Toast_ConnectionError"]);
+		}
+		finally
+		{
+			_lookingUp = false;
+			StateHasChanged();
+		}
+	}
+
+	// ?? Receipt scan ??????????????????????????????????????????????????????????????
+
+	private async Task ScanReceiptAsync(string qrUrl)
+	{
+		if (_member is null || string.IsNullOrWhiteSpace(qrUrl)) return;
+		_scanning = true;
+		try
+		{
+			var idempotencyKey = Guid.NewGuid().ToString();
+			var resp = await ApiClient.ScanReceiptAsync(_companyId,
+				new { QrUrl = qrUrl.Trim(), MobileNumber = _member.MobileNumber, IdempotencyKey = idempotencyKey });
+
+			if (resp.IsSuccessStatusCode)
+			{
+				var env = await resp.Content.ReadFromJsonAsync<ApiEnvelope<ReceiptResult>>();
+				if (env?.Data is not null)
+				{
+					ToastService.ShowSuccess(string.Format(L["Toast_PointsAdded"].Value, env.Data.PointsAwarded));
+					await RefreshMemberAsync();
+				}
+			}
+			else
+			{
+				var err    = await resp.Content.ReadFromJsonAsync<ApiEnvelope<object>>();
+				var errMsg = err?.ErrorMessage switch
+				{
+					"BannedVat"                 => L["Toast_BannedVat"].Value,
+					"ReceiptAlreadyExists"      => L["Toast_ReceiptAlreadyExists"].Value,
+					"MemberNotFound"            => L["Toast_MemberNotFound"].Value,
+					"QrParseError"              => L["Toast_QrParseError"].Value,
+					"AadeUnavailable"           => L["Toast_AadeUnavailable"].Value,
+					"ProviderNotSupported"      => L["Toast_ProviderNotSupported"].Value,
+					"ReceiptAlreadyQueued"      => L["Toast_ReceiptAlreadyQueued"].Value,
+					"ReceiptNotSent"            => L["Toast_ReceiptNotSent"].Value,
+					"NewTaxMachine"             => L["Toast_NewTaxMachine"].Value,
+					"StoreNotMember"            => L["Toast_StoreNotMember"].Value,
+					"DailyReceiptLimitReached"  => L["Toast_DailyReceiptLimitReached"].Value,
+					"TaxMachineNotRegistered"   => L["Toast_TaxMachineNotRegistered"].Value,
+					"ConcurrentDuplicateKey"    => L["Toast_ConcurrentDuplicateKey"].Value,
+					var code                   => string.Format(L["Toast_ScanFailed"].Value, code ?? resp.ReasonPhrase)
+				};
+				ToastService.ShowError(errMsg);
+			}
+		}
+		catch
+		{
+			ToastService.ShowError(L["Toast_ScanError"]);
+		}
+		finally
+		{
+			_scanning = false;
+			StateHasChanged();
+		}
+	}
+
+	// ?? Redemption ????????????????????????????????????????????????????????????????
+
+	private async Task RedeemAsync(RewardTypePosItem rt, int qty = 1)
+	{
+		if (_member is null) return;
+		qty = Math.Max(1, qty);
+
+		// Block redemption up front when the member hasn't completed their profile,
+		// so we surface a clear message instead of letting the server reject it later.
+		if (!_member.ProfileCompleted)
+		{
+			ToastService.ShowError(L["Toast_Redeem_ProfileNotCompleted"]);
+			return;
+		}
+
+		// Guard the requested quantity against the reward's per-member caps up front,
+		// accounting for what the member has ALREADY redeemed, so the whole redemption
+		// is rejected before any coupon is issued (instead of issuing "2 of 3" and then
+		// failing mid-loop on the server because the member was already at the cap).
+		if (rt.MaxRedemptionsPerMember.HasValue || rt.MaxIssuedPerMember.HasValue)
+		{
+			var (alreadyRedeemed, issuedLast24h) = await GetExistingRedemptionCountsAsync(rt.Id);
+
+			if (rt.MaxRedemptionsPerMember.HasValue
+				&& alreadyRedeemed + qty > rt.MaxRedemptionsPerMember.Value)
+			{
+				var remaining = Math.Max(0, rt.MaxRedemptionsPerMember.Value - alreadyRedeemed);
+				ToastService.ShowError(string.Format(
+					L["Toast_RedeemExceedsMaxPerMember"].Value, qty, rt.Name, rt.MaxRedemptionsPerMember.Value, remaining));
+				return;
+			}
+			if (rt.MaxIssuedPerMember.HasValue
+				&& issuedLast24h + qty > rt.MaxIssuedPerMember.Value)
+			{
+				var remaining = Math.Max(0, rt.MaxIssuedPerMember.Value - issuedLast24h);
+				ToastService.ShowError(string.Format(
+					L["Toast_RedeemExceedsMaxPerDay"].Value, qty, rt.Name, rt.MaxIssuedPerMember.Value, remaining));
+				return;
+			}
+		}
+
+		var confirmMsg = qty > 1
+			? string.Format(L["ConfirmRedemptionMsgQty"].Value, qty, rt.Name, rt.PointsCost * qty)
+			: string.Format(L["ConfirmRedemptionMsg"].Value, rt.Name, rt.PointsCost);
+
+		var dlg = await DialogService.ShowMessageBoxAsync(new DialogParameters<MessageBoxContent>
+		{
+			Content = new()
+			{
+				Title = L["ConfirmRedemptionTitle"].Value,
+				MarkupMessage = new MarkupString(confirmMsg),
+				Icon = new Icons.Regular.Size24.Gift(),
+				IconColor = Color.Success
+			},
+			PrimaryAction = "OK",
+			SecondaryAction = L["Cancel"].Value
+		});
+		var result = await dlg.Result;
+		if (result.Cancelled) return;
+
+		_redeeming = true;
+		try
+		{
+			var newCoupons = new List<RedeemedCouponItem>();
+			for (int i = 0; i < qty; i++)
+			{
+				// Generate a client idempotency key once per user-initiated redeem action
+				// and reuse it on retries. This prevents double-redemption if the HTTP
+				// response is lost and the client retries the same request.
+				var idempotencyKey = Guid.NewGuid().ToString();
+				var resp = await ApiClient.CreateRedemptionAsync(_companyId,
+					new { MemberId = _member.Id, RewardTypeId = rt.Id, StoreId = _storeId, IdempotencyKey = idempotencyKey });
+
+				if (resp.IsSuccessStatusCode)
+				{
+					var env = await resp.Content.ReadFromJsonAsync<ApiEnvelope<RedemptionPosResult>>();
+					if (env?.Data is not null)
+						newCoupons.Add(new RedeemedCouponItem(
+							env.Data.CouponCode ?? "-", rt.Name, env.Data.IssuedAt ?? DateTime.UtcNow));
+				}
+				else
+				{
+					var err = await resp.Content.ReadFromJsonAsync<ApiEnvelope<object>>();
+					ToastService.ShowError(string.Format(
+						L["Toast_RedeemError"].Value, MapRedeemError(err?.ErrorMessage) ?? resp.ReasonPhrase));
+					break;
+				}
+			}
+
+			if (newCoupons.Count > 0)
+			{
+				_redeemedCoupons.InsertRange(0, newCoupons);
+				var successMsg = newCoupons.Count > 1
+					? string.Format(L["Toast_RedeemSuccessQty"].Value, newCoupons.Count, rt.Name)
+					: string.Format(L["Toast_RedeemSuccess"].Value, rt.Name);
+				ToastService.ShowSuccess(successMsg);
+				await RefreshMemberAsync();
+				StateHasChanged();
+			}
+		}
+		catch
+		{
+			ToastService.ShowError(L["Toast_RedeemFailed"]);
+		}
+		finally
+		{
+			_redeeming = false;
+		}
+	}
+
+	// Fetches the member's existing redemptions for a reward type and returns
+	// (lifetimeNonCancelled, issuedInLast24h) - mirrors the server-side caps in
+	// PointsEngine so we can block an over-limit batch before issuing any coupon.
+	private async Task<(int lifetime, int last24h)> GetExistingRedemptionCountsAsync(int rewardTypeId)
+	{
+		if (_member is null) return (0, 0);
+		try
+		{
+			var resp = await ApiClient.GetRedemptionsAsync(_companyId, _member.Id);
+			if (!resp.IsSuccessStatusCode) return (0, 0);
+
+			var env = await resp.Content.ReadFromJsonAsync<ApiEnvelope<List<MemberRedemptionInfo>>>();
+			var mine = env?.Data?
+				.Where(r => r.RewardTypeId == rewardTypeId
+					&& !string.Equals(r.Status, "Cancelled", StringComparison.OrdinalIgnoreCase))
+				.ToList() ?? new();
+
+			var since = DateTime.UtcNow.AddHours(-24);
+			return (mine.Count, mine.Count(r => r.IssuedAt >= since));
+		}
+		catch
+		{
+			// If we can't determine the counts, fall through and let the server be
+			// the authoritative gate rather than blocking a legitimate redemption.
+			return (0, 0);
+		}
+	}
+
+	// Translates a server redemption error code into a localized, human-readable message.
+	private string? MapRedeemError(string? code) => code switch
+	{
+		null                        => null,
+		"ProfileNotCompleted"       => L["Toast_Redeem_ProfileNotCompleted"].Value,
+		"MaxIssuedPerMemberReached" => L["Toast_Redeem_MaxIssuedPerMemberReached"].Value,
+		"MaxRedemptionsReached"     => L["Toast_Redeem_MaxRedemptionsReached"].Value,
+		"InsufficientPoints"        => L["Toast_Redeem_InsufficientPoints"].Value,
+		"TierNotEligible"           => L["Toast_Redeem_TierNotEligible"].Value,
+		_                           => code
+	};
+
+	// ?? Registration ??????????????????????????????????????????????????????????????
+
+	private async Task OnOtpKeyDown(KeyboardEventArgs e)
+	{
+		if (e.Key == "Enter") await VerifyAndRegisterAsync();
+	}
+
+	private async Task SendRegistrationOtpAsync()
+	{
+		_mobileError = ValidateMobile(_mobile);
+		if (_mobileError is not null) { StateHasChanged(); return; }
+		_sendingOtp = true;
+		_otpSent = false;
+		_regOtp = string.Empty;
+		try
+		{
+			// Pre-check the reward scheme so an inactive programme is rejected before an OTP
+			// SMS is spent. RegisterAsync enforces this server-side too (defence in depth).
+			if (!await IsRewardSchemeActiveAsync())
+			{
+				ToastService.ShowError(L["Toast_SchemeInactive"]);
+				return;
+			}
+
+			var resp = await ApiClient.SendOtpAsync(
+				new { MobileNumber = _mobile.Trim(), Purpose = "MemberRegister" });
+			if (resp.IsSuccessStatusCode)
+			{
+				_otpSent          = true;
+				_otpCooldownUntil = DateTime.UtcNow.AddMinutes(2);
+				_otpCooldownSecs  = 120;
+				ToastService.ShowInfo(L["Toast_OtpSent"]);
+
+				_otpTimer?.Dispose();
+				_otpTimer = new System.Threading.Timer(_ =>
+				{
+					var remaining = (int)Math.Ceiling(
+						(_otpCooldownUntil!.Value - DateTime.UtcNow).TotalSeconds);
+					_otpCooldownSecs = remaining > 0 ? remaining : 0;
+					if (_otpCooldownSecs <= 0)
+					{
+						_otpTimer?.Dispose();
+						_otpTimer = null;
+					}
+					InvokeAsync(StateHasChanged);
+				}, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+			}
+			else
+			{
+				ToastService.ShowError(resp.StatusCode == System.Net.HttpStatusCode.TooManyRequests
+					? L["Toast_OtpTooManyRequests"]
+					: L["Toast_OtpFailed"]);
+			}
+		}
+		catch
+		{
+			ToastService.ShowError(L["Toast_OtpConnectionError"]);
+		}
+		finally
+		{
+			_sendingOtp = false;
+		}
+	}
+
+	private async Task VerifyAndRegisterAsync()
+	{
+		if (string.IsNullOrWhiteSpace(_regOtp)) return;
+		_registering = true;
+		try
+		{
+			var verifyResp = await ApiClient.VerifyOtpAsync(
+				new { MobileNumber = _mobile.Trim(), OtpCode = _regOtp.Trim(), Purpose = "MemberRegister" });
+
+			if (!verifyResp.IsSuccessStatusCode)
+				{
+					if (verifyResp.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+					{
+						ToastService.ShowError(L["Toast_OtpTooManyRequests"]);
+						return;
+					}
+					var err = await verifyResp.Content.ReadFromJsonAsync<ApiEnvelope<object>>();
+					ToastService.ShowError(string.Format(L["Toast_InvalidOtp"].Value, err?.ErrorMessage ?? "InvalidOtp"));
+					return;
+				}
+
+				var regResp = await ApiClient.RegisterMemberAsync(_companyId,
+					new
+						{
+							MobileNumber = _mobile.Trim(),
+							OtpCode = _regOtp.Trim(),
+							RegSource = "POS",
+							RegStoreId = _storeId > 0 ? _storeId : (int?)null,
+							PhysicalCardNumber = string.IsNullOrWhiteSpace(_regCardNumber) ? null : _regCardNumber.Trim(),
+							ConsentSms = true,
+							ConsentEmail = true,
+							ConsentViber = true
+						});
+
+				if (regResp.IsSuccessStatusCode)
+					{
+						ToastService.ShowSuccess(L["Toast_RegisterSuccess"]);
+						_showRegister = false;
+						_otpSent = false;
+						_regOtp = string.Empty;
+						_regCardNumber = string.Empty;
+						await LookupMemberAsync();
+
+						// Send profile-completion SMS to the newly registered member
+						if (_member is not null && !_member.ProfileCompleted)
+							_ = SendProfileLinkAsync(_member.Id);
+					}
+				else if (regResp.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+				{
+					ToastService.ShowError(L["Toast_OtpTooManyRequests"]);
+				}
+				else
+				{
+					var err = await regResp.Content.ReadFromJsonAsync<ApiEnvelope<object>>();
+					ToastService.ShowError(string.Format(L["Toast_RegisterFailed"].Value, err?.ErrorMessage ?? regResp.ReasonPhrase));
+				}
+			}
+			catch
+			{
+				ToastService.ShowError(L["Toast_RegisterError"]);
+			}
+		finally
+		{
+			_registering = false;
+		}
+	}
+
+	// ?? Helpers ??????????????????????????????????????????????????????????????????
+
+	private async Task SendProfileLinkAsync(int memberId)
+	{
+		_sendingProfileLink = true;
+		StateHasChanged();
+		try
+		{
+			var resp = await ApiClient.ResendProfileLinkAsync(_companyId, memberId);
+			if (resp.IsSuccessStatusCode)
+			{
+				ToastService.ShowInfo(L["Toast_ProfileLinkSent"]);
+				_profileLinkCooldownUntil = DateTime.UtcNow.AddMinutes(2);
+				_profileLinkCooldownSecs  = 120;
+
+				_profileLinkTimer?.Dispose();
+				_profileLinkTimer = new System.Threading.Timer(_ =>
+				{
+					var remaining = (int)Math.Ceiling(
+						(_profileLinkCooldownUntil!.Value - DateTime.UtcNow).TotalSeconds);
+					_profileLinkCooldownSecs = remaining > 0 ? remaining : 0;
+					if (_profileLinkCooldownSecs <= 0)
+					{
+						_profileLinkTimer?.Dispose();
+						_profileLinkTimer = null;
+					}
+					InvokeAsync(StateHasChanged);
+				}, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+			}
+			else
+				ToastService.ShowWarning(L["Toast_ProfileLinkFailed"]);
+		}
+		catch
+		{
+			ToastService.ShowWarning(L["Toast_ProfileLinkFailed"]);
+		}
+		finally
+		{
+			_sendingProfileLink = false;
+			StateHasChanged();
+		}
+	}
+
+	private async Task RefreshMemberAsync()
+	{
+		if (_member is null) return;
+		_mobile = _member.MobileNumber;
+		await LookupMemberAsync(resetSession: false);
+	}
+
+	private async Task ClearSessionAsync()
+	{
+		await StopActiveCameraAsync();
+		_member = null;
+		_offerCycle = null;
+		_mobile = string.Empty;
+		_mobileError = null;
+		_showRegister = false;
+		_otpSent = false;
+		_regOtp = string.Empty;
+		_regCardNumber = string.Empty;
+		_redeemedCoupons.Clear();
+		_redeemQty.Clear();
+		_cardScanMode = false;
+		_otpTimer?.Dispose();
+		_otpTimer         = null;
+		_otpCooldownSecs  = 0;
+		_otpCooldownUntil = null;
+		_profileLinkTimer?.Dispose();
+		_profileLinkTimer        = null;
+		_profileLinkCooldownSecs = 0;
+		_profileLinkCooldownUntil = null;
+		StateHasChanged();
+	}
+
+	// ?? Special offers ??????????????????????????????????????????????????????????
+
+	private async Task LoadSpecialOfferCycleAsync()
+	{
+		_offerCycle = null;
+		if (_member is null || _storeId <= 0) return;
+
+		try
+		{
+			var resp = await ApiClient.GetOpenSpecialOfferCycleAsync(_companyId, _member.Id, _storeId);
+			if (!resp.IsSuccessStatusCode) return;
+
+			var env = await resp.Content
+				.ReadFromJsonAsync<ApiEnvelope<UdoWcl.Web.Models.SpecialOfferCycleRow>>();
+			_offerCycle = env?.Data;
+		}
+		catch
+		{
+			// A missing cycle must never block the POS flow.
+		}
+	}
+
+	private async Task UseSpecialOfferAsync(UdoWcl.Web.Models.SpecialOfferCouponRow coupon)
+	{
+		if (_usingOffer || _storeId <= 0) return;
+		_usingOffer = true;
+		_busy = true;
+		try
+		{
+			var resp = await ApiClient.UseSpecialOfferCouponAsync(_companyId, coupon.Id,
+				new { StoreId = _storeId, IdempotencyKey = Guid.NewGuid().ToString() });
+
+			if (resp.IsSuccessStatusCode)
+			{
+				ToastService.ShowSuccess(string.Format(L["Toast_SpecialOfferUsed"].Value, coupon.ProductName, coupon.CashPrice));
+			}
+			else
+			{
+				var err = await resp.Content.ReadFromJsonAsync<ApiEnvelope<object>>();
+				ToastService.ShowError(err?.ErrorMessage ?? L["Toast_SpecialOfferFailed"].Value);
+			}
+
+			await LoadSpecialOfferCycleAsync();
+		}
+		catch
+		{
+			ToastService.ShowError(L["Toast_ConnectionError"]);
+		}
+		finally
+		{
+			_usingOffer = false;
+			_busy = false;
+			StateHasChanged();
+		}
+	}
+
+	private async Task LoadRewardTypesAsync()
+	{
+		var resp = await ApiClient.GetPosRewardTypesAsync(_companyId);
+		if (resp.IsSuccessStatusCode)
+		{
+			var env = await resp.Content.ReadFromJsonAsync<ApiEnvelope<List<RewardTypePosItem>>>();
+			var now = DateTime.UtcNow;
+			_rewardTypes = env?.Data?
+				.Where(r => r.IsActive
+					&& (r.ValidFrom == null || r.ValidFrom <= now)
+					&& (r.ValidTo   == null || r.ValidTo   >= now))
+				.ToList();
+		}
+	}
+
+	// ?? Local DTOs ????????????????????????????????????????????????????????????????
+
+	// Returns true only when the company has a reward scheme that is currently active.
+	// A missing scheme (404/no data) or IsActive == false both count as inactive.
+	private async Task<bool> IsRewardSchemeActiveAsync()
+	{
+		try
+		{
+			var resp = await ApiClient.GetRewardSchemeAsync(_companyId);
+			if (!resp.IsSuccessStatusCode) return false;
+			var env = await resp.Content.ReadFromJsonAsync<ApiEnvelope<RewardSchemeModel>>();
+			return env?.Data?.IsActive == true;
+		}
+		catch
+		{
+			return false;
+		}
+	}
+
+	private record ApiEnvelope<T>(bool Success, T? Data, string? ErrorMessage);
+
+	private record StoreInfo(int Id, string BusinessName);
+
+	private record MemberPosInfo(
+		int Id,
+		string MobileNumber,
+		string? FirstName,
+		string? LastName,
+		int TotalUsablePoints,
+		bool ProfileCompleted = false
+	);
+
+	private record RewardTypePosItem(
+		int Id,
+		string Name,
+		string? Description,
+		int PointsCost,
+		decimal Value,
+		string? SvgIcon,
+		bool IsActive,
+		DateTime? ValidFrom,
+		DateTime? ValidTo,
+		int? MaxIssuedPerMember,
+		int? MaxRedemptionsPerMember
+	);
+
+	private record MemberRedemptionInfo(
+		int RewardTypeId,
+		string Status,
+		DateTime IssuedAt
+	);
+
+	private record ReceiptResult(
+		string Id,
+		int PointsAwarded
+	);
+
+	private record RedemptionPosResult(
+		int Id,
+		string? CouponCode,
+		DateTime? IssuedAt
+	);
+
+	private record RedeemedCouponItem(
+		string CouponCode,
+		string RewardTypeName,
+		DateTime IssuedAt
+	);
+
+	public async ValueTask DisposeAsync()
+	{
+		_otpTimer?.Dispose();
+		_profileLinkTimer?.Dispose();
+		try
+		{
+			await JS.InvokeVoidAsync("qrScanner.stopAll");
+		}
+		catch (Exception ex) when (ex is JSDisconnectedException or TaskCanceledException)
+		{
+			// Circuit already disconnected; browser-side scanner is already gone.
+		}
+		_objRef?.Dispose();
+	}
+}

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<mct:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+           xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+           xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+           xmlns:helpers="clr-namespace:UdoWcl.MobileApp.Helpers"
+           x:Class="UdoWcl.MobileApp.Popups.ConfirmationPopup"
+           CanBeDismissedByTappingOutsideOfPopup="False"
+           BackgroundColor="{StaticResource Surface}"
+           WidthRequest="340">
+
+    <Border Padding="24,22,24,24" StrokeShape="RoundRectangle 16" StrokeThickness="0">
+        <VerticalStackLayout Spacing="14">
+
+            <!-- Icon badge -->
+            <Border StrokeShape="RoundRectangle 24" StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light=#1A0E63B1, Dark=#220E63B1}"
+                    WidthRequest="48" HeightRequest="48"
+                    Padding="0"
+                    HorizontalOptions="Center">
+                <Label x:Name="IconLabel"
+                       Text="{x:Static helpers:FluentIcons.Gift}"
+                       FontFamily="FluentIcons"
+                       FontSize="22"
+                       TextColor="{StaticResource Primary}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       HorizontalTextAlignment="Center"/>
+            </Border>
+
+            <Label x:Name="TitleLabel"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource TextPrimary}"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center"/>
+
+            <Label x:Name="MessageLabel"
+                   FontSize="14"
+                   TextColor="{StaticResource TextSecondary}"
+                   LineBreakMode="WordWrap"
+                   HorizontalOptions="Fill"
+                   HorizontalTextAlignment="Center"/>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,8,0,0">
+                <Button x:Name="CancelButton"
+                        Grid.Column="0"
+                        Clicked="OnCancelClicked"
+                        Style="{StaticResource GhostButton}"
+                        FontSize="12"
+                        Padding="4,0"
+                        LineBreakMode="TailTruncation"
+                        HorizontalOptions="Fill"/>
+                <Button x:Name="ConfirmButton"
+                        Grid.Column="1"
+                        Clicked="OnConfirmClicked"
+                        Style="{StaticResource PrimaryButton}"
+                        FontSize="12"
+                        Padding="4,0"
+                        LineBreakMode="TailTruncation"
+                        HorizontalOptions="Fill"/>
+            </Grid>
+
+        </VerticalStackLayout>
+    </Border>
+</mct:Popup>

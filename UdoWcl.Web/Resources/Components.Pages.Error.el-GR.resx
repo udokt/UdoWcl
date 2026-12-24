@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="ErrorTitle" xml:space="preserve"><value>Σφάλμα</value></data>
+  <data name="ErrorHeading" xml:space="preserve"><value>Σφάλμα.</value></data>
+  <data name="ErrorProcessingRequest" xml:space="preserve"><value>Παρουσιάστηκε σφάλμα κατά την επεξεργασία του αιτήματός σας.</value></data>
+  <data name="RequestIdLabel" xml:space="preserve"><value>ID Αιτήματος</value></data>
+  <data name="DevelopmentMode" xml:space="preserve"><value>Λειτουργία Ανάπτυξης</value></data>
+  <data name="DevelopmentModeDescription" xml:space="preserve"><value>Η αλλαγή σε περιβάλλον "Development" θα εμφανίσει περισσότερες λεπτομέρειες για το σφάλμα.</value></data>
+  <data name="DevEnvWarningStrong" xml:space="preserve"><value>Το περιβάλλον Development δεν πρέπει να είναι ενεργό σε παραγωγικές εφαρμογές.</value></data>
+  <data name="DevEnvWarningText" xml:space="preserve"><value>Μπορεί να εμφανίσει ευαίσθητες πληροφορίες. Για τοπικό debugging, ορίστε την μεταβλητή περιβάλλοντος ASPNETCORE_ENVIRONMENT σε Development και κάντε επανεκκίνηση.</value></data>
+</root>

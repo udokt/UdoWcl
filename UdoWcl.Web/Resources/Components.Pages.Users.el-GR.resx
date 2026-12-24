@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="UserManagement" xml:space="preserve">
+    <value>Διαχείριση χρηστών</value>
+  </data>
+  <data name="SelectCompany" xml:space="preserve">
+    <value>Επιλέξτε εταιρεία</value>
+  </data>
+  <data name="Operators" xml:space="preserve">
+    <value>Χειριστές</value>
+  </data>
+  <data name="NewOperator" xml:space="preserve">
+    <value>Νέος χειριστής</value>
+  </data>
+  <data name="NoOperatorsForCompany" xml:space="preserve">
+    <value>Δεν υπάρχουν χειριστές για αυτή την εταιρεία.</value>
+  </data>
+  <data name="POSCashiersByStore" xml:space="preserve">
+    <value>Χρήστες POS — ανά κατάστημα</value>
+  </data>
+  <data name="AddCashier" xml:space="preserve">
+    <value>Προσθήκη ταμία</value>
+  </data>
+  <data name="NoCashiersYet" xml:space="preserve">
+    <value>Δεν υπάρχουν ταμίες.</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Ενεργό</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Ανενεργό</value>
+  </data>
+  <data name="Deactivate" xml:space="preserve">
+    <value>Απενεργοποίηση</value>
+  </data>
+  <data name="Reactivate" xml:space="preserve">
+    <value>Επανενεργοποίηση</value>
+  </data>
+  <data name="OperatorCreatedSuccess" xml:space="preserve">
+    <value>Ο χειριστής δημιουργήθηκε.</value>
+  </data>
+  <data name="OperatorCreatedError" xml:space="preserve">
+    <value>Σφάλμα κατά τη δημιουργία χειριστή: {0}</value>
+  </data>
+  <data name="CashierCreatedSuccess" xml:space="preserve">
+    <value>Ο ταμίας δημιουργήθηκε.</value>
+  </data>
+  <data name="CashierCreatedError" xml:space="preserve">
+    <value>Σφάλμα κατά τη δημιουργία ταμία: {0}</value>
+  </data>
+  <data name="Cashiers" xml:space="preserve">
+    <value>Ταμίες POS</value>
+  </data>
+  <data name="NewCashier" xml:space="preserve">
+    <value>Νέος ταμίας</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Αναζήτηση με όνομα ή email</value>
+  </data>
+  <data name="Store" xml:space="preserve">
+    <value>Κατάστημα</value>
+  </data>
+  <data name="AllStores" xml:space="preserve">
+    <value>Όλα τα καταστήματα</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Κατάσταση</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>Όλοι</value>
+  </data>
+  <data name="StoresWithoutCashier" xml:space="preserve">
+    <value>{0} κατάστημα(τα) χωρίς ενεργό ταμία</value>
+  </data>
+  <data name="Hide" xml:space="preserve">
+    <value>Απόκρυψη</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Εμφάνιση</value>
+  </data>
+  <data name="NoStoresYet" xml:space="preserve">
+    <value>Η εταιρεία δεν έχει ακόμη καταστήματα. Προσθέστε ένα κατάστημα πριν δημιουργήσετε ταμίες.</value>
+  </data>
+  <data name="GoToStores" xml:space="preserve">
+    <value>Μετάβαση στα καταστήματα</value>
+  </data>
+  <data name="NoMatches" xml:space="preserve">
+    <value>Κανένας χρήστης δεν ταιριάζει με τα φίλτρα.</value>
+  </data>
+  <data name="ClearFilters" xml:space="preserve">
+    <value>Καθαρισμός φίλτρων</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Όνομα</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Ενέργειες</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Επεξεργασία</value>
+  </data>
+  <data name="ShowingOf" xml:space="preserve">
+    <value>Εμφανίζονται {0} από {1}</value>
+  </data>
+  <data name="ActiveOfTotal" xml:space="preserve">
+    <value>{0} ενεργοί από {1}</value>
+  </data>
+  <data name="SelectCompanyFirst" xml:space="preserve">
+    <value>Επιλέξτε εταιρεία για να διαχειριστείτε τους χρήστες της.</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Φόρτωση…</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η φόρτωση των χρηστών.</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Επανάληψη</value>
+  </data>
+  <data name="RefreshFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανανέωση της λίστας.</value>
+  </data>
+  <data name="OperatorCreated" xml:space="preserve">
+    <value>Ο χειριστής δημιουργήθηκε</value>
+  </data>
+  <data name="CashierCreated" xml:space="preserve">
+    <value>Ο ταμίας δημιουργήθηκε</value>
+  </data>
+  <data name="PasswordChanged" xml:space="preserve">
+    <value>Ο κωδικός άλλαξε</value>
+  </data>
+  <data name="UserUpdated" xml:space="preserve">
+    <value>Ο χρήστης {0} ενημερώθηκε.</value>
+  </data>
+  <data name="DeactivateConfirmTitle" xml:space="preserve">
+    <value>Απενεργοποίηση του χρήστη {0};</value>
+  </data>
+  <data name="DeactivateConfirmBody" xml:space="preserve">
+    <value>Ο χρήστης {0} δεν θα μπορεί να συνδεθεί μέχρι να επανενεργοποιηθεί. Το ιστορικό του διατηρείται.</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Ακύρωση</value>
+  </data>
+  <data name="UserDeactivated" xml:space="preserve">
+    <value>Ο χρήστης {0} απενεργοποιήθηκε.</value>
+  </data>
+  <data name="UserReactivated" xml:space="preserve">
+    <value>Ο χρήστης {0} επανενεργοποιήθηκε.</value>
+  </data>
+  <data name="DeleteConfirmTitle" xml:space="preserve">
+    <value>Διαγραφή του χρήστη {0};</value>
+  </data>
+  <data name="DeleteConfirmBody" xml:space="preserve">
+    <value>Ο χρήστης {0} θα χάσει οριστικά την πρόσβαση. Αν έχει καταγεγραμμένη δραστηριότητα (συναλλαγές, εξαργυρώσεις), τα προσωπικά του στοιχεία διαγράφονται αλλά οι προηγούμενες εγγραφές διατηρούνται. Η ενέργεια δεν αναιρείται.</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Διαγραφή</value>
+  </data>
+  <data name="UserDeleted" xml:space="preserve">
+    <value>Ο χρήστης {0} διαγράφηκε.</value>
+  </data>
+  <data name="UserDeletedKept" xml:space="preserve">
+    <value>Ο χρήστης {0} διαγράφηκε. Οι προηγούμενες εγγραφές διατηρήθηκαν ανώνυμα.</value>
+  </data>
+  <data name="NetworkError" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η σύνδεση με τον διακομιστή. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="ErrEmailExists" xml:space="preserve">
+    <value>Αυτό το email χρησιμοποιείται ήδη.</value>
+  </data>
+  <data name="ErrDeleteSelf" xml:space="preserve">
+    <value>Δεν μπορείτε να διαγράψετε τον δικό σας λογαριασμό.</value>
+  </data>
+  <data name="ErrUserNotFound" xml:space="preserve">
+    <value>Ο χρήστης δεν βρέθηκε. Ίσως έχει ήδη διαγραφεί.</value>
+  </data>
+  <data name="ErrStoreNotFound" xml:space="preserve">
+    <value>Το επιλεγμένο κατάστημα δεν βρέθηκε.</value>
+  </data>
+  <data name="ErrForbidden" xml:space="preserve">
+    <value>Δεν έχετε δικαίωμα για αυτή την ενέργεια.</value>
+  </data>
+  <data name="ErrGeneric" xml:space="preserve">
+    <value>Κάτι πήγε στραβά. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="FirstName" xml:space="preserve">
+    <value>Όνομα</value>
+  </data>
+  <data name="LastName" xml:space="preserve">
+    <value>Επώνυμο</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="EmailHint" xml:space="preserve">
+    <value>Χρησιμοποιείται για τη σύνδεση.</value>
+  </data>
+  <data name="ChooseStore" xml:space="preserve">
+    <value>Επιλέξτε κατάστημα</value>
+  </data>
+  <data name="EditUserTitle" xml:space="preserve">
+    <value>Επεξεργασία: {0}</value>
+  </data>
+  <data name="SignInPassword" xml:space="preserve">
+    <value>Κωδικός σύνδεσης</value>
+  </data>
+  <data name="ChangePassword" xml:space="preserve">
+    <value>Αλλαγή κωδικού</value>
+  </data>
+  <data name="ChangePasswordNote" xml:space="preserve">
+    <value>Ο τρέχων κωδικός παραμένει ίδιος, εκτός αν ορίσετε νέο εδώ.</value>
+  </data>
+  <data name="DeleteUser" xml:space="preserve">
+    <value>Διαγραφή χρήστη</value>
+  </data>
+  <data name="DeleteUserNote" xml:space="preserve">
+    <value>Αφαιρεί οριστικά την πρόσβαση. Οι προηγούμενες συναλλαγές παραμένουν καταγεγραμμένες.</value>
+  </data>
+  <data name="DeleteEllipsis" xml:space="preserve">
+    <value>Διαγραφή…</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Δημιουργία</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="Required" xml:space="preserve">
+    <value>Υποχρεωτικό πεδίο</value>
+  </data>
+  <data name="InvalidEmail" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρη διεύθυνση email.</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Κωδικός</value>
+  </data>
+  <data name="ConfirmPassword" xml:space="preserve">
+    <value>Επιβεβαίωση κωδικού</value>
+  </data>
+  <data name="ShowPassword" xml:space="preserve">
+    <value>Εμφάνιση κωδικού</value>
+  </data>
+  <data name="HidePassword" xml:space="preserve">
+    <value>Απόκρυψη κωδικού</value>
+  </data>
+  <data name="GeneratePassword" xml:space="preserve">
+    <value>Δημιουργία κωδικού</value>
+  </data>
+  <data name="PasswordsMatch" xml:space="preserve">
+    <value>Οι κωδικοί ταιριάζουν</value>
+  </data>
+  <data name="PasswordsDoNotMatch" xml:space="preserve">
+    <value>Οι κωδικοί δεν ταιριάζουν</value>
+  </data>
+  <data name="PasswordRules" xml:space="preserve">
+    <value>Απαιτήσεις κωδικού</value>
+  </data>
+  <data name="RuleLength" xml:space="preserve">
+    <value>Τουλάχιστον {0} χαρακτήρες</value>
+  </data>
+  <data name="RuleDigit" xml:space="preserve">
+    <value>Έναν αριθμό (0-9)</value>
+  </data>
+  <data name="RuleUpper" xml:space="preserve">
+    <value>Ένα κεφαλαίο λατινικό γράμμα (A-Z)</value>
+  </data>
+  <data name="RuleLower" xml:space="preserve">
+    <value>Ένα πεζό λατινικό γράμμα (a-z)</value>
+  </data>
+  <data name="PasswordTooWeak" xml:space="preserve">
+    <value>Ο κωδικός δεν πληροί όλες τις απαιτήσεις.</value>
+  </data>
+  <data name="CredentialsIntro" xml:space="preserve">
+    <value>Δώστε αυτά τα στοιχεία σύνδεσης στον/στην {0}.</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Αντιγραφή</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Αντιγράφηκε</value>
+  </data>
+  <data name="CopyBoth" xml:space="preserve">
+    <value>Αντιγραφή και των δύο</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>Η αντιγραφή απέτυχε. Επιλέξτε το κείμενο και αντιγράψτε το χειροκίνητα.</value>
+  </data>
+  <data name="CredentialsWarning" xml:space="preserve">
+    <value>Ο κωδικός δεν θα εμφανιστεί ξανά. Μοιραστείτε τον ιδιωτικά και μην τον αφήνετε γραμμένο στο ταμείο.</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Τέλος</value>
+  </data>
+</root>

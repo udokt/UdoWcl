@@ -1,0 +1,1739 @@
+@page "/companies/{CompanyId:int}/members/{MemberId:int}"
+@layout DashboardLayout
+@using System.Net.Http.Json
+@inject IJSRuntime JS
+@inject IToastService ToastService
+@inject IDialogService DialogService
+
+<PageTitle>@(_member?.DisplayName ?? "???????? ??????") - udo</PageTitle>
+
+<style>
+    /* ?? Page wrapper ?????????????????????????????????????????????????????? */
+    .md-page { display: flex; flex-direction: column; gap: 1.25rem; }
+
+    /* ?? Sticky page header ???????????????????????????????????????????????? */
+    .md-header {
+        position: sticky; top: 0; z-index: 100;
+        background: var(--neutral-layer-floating);
+        border-bottom: 1px solid var(--neutral-stroke-layer-rest);
+        padding: .7rem 1.1rem;
+        display: flex; align-items: center; justify-content: space-between;
+        gap: .75rem; flex-wrap: wrap;
+        box-shadow: 0 2px 12px rgba(0,0,0,.07);
+        border-radius: 0 0 10px 10px;
+        margin: -.5rem -1rem .25rem -1rem;
+    }
+    .md-header-left  { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+    .md-header-title { display: flex; flex-direction: column; gap: .05rem; }
+    .md-header-title h2 { margin: 0; font-size: 1.1rem; font-weight: 700; line-height: 1.2; }
+    .md-header-title small { color: var(--neutral-foreground-hint-rest); font-size: .77rem; }
+    .md-header-actions { display: flex; gap: .5rem; align-items: center; }
+
+    /* ?? KPI row ??????????????????????????????????????????????????????????? */
+    .md-kpi-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: .85rem;
+    }
+    .md-kpi {
+        background: var(--neutral-layer-1);
+        border: 1px solid var(--neutral-stroke-layer-rest);
+        border-radius: 10px;
+        padding: .9rem 1rem;
+        display: flex; align-items: center; gap: .8rem;
+        transition: box-shadow .15s ease, transform .1s ease;
+    }
+    .md-kpi:hover { box-shadow: 0 4px 18px rgba(0,0,0,.1); transform: translateY(-1px); }
+    .md-kpi-icon {
+        width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .kpi-blue   { background: #dbeafe; color: #1d4ed8; }
+    .kpi-purple { background: #ede9fe; color: #6d28d9; }
+    .kpi-red    { background: #fee2e2; color: #b91c1c; }
+    .kpi-green  { background: #dcfce7; color: #15803d; }
+    .md-kpi-body { display: flex; flex-direction: column; gap: .08rem; min-width: 0; }
+    .md-kpi-value { font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
+    .md-kpi-label { font-size: .73rem; color: var(--neutral-foreground-hint-rest); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ?? Two-column layout ????????????????????????????????????????????????? */
+    .md-layout {
+        display: grid;
+        grid-template-columns: 310px 1fr;
+        gap: 1rem;
+        align-items: start;
+    }
+
+    /* ?? Profile card ?????????????????????????????????????????????????????? */
+    .md-profile {
+        background: var(--neutral-layer-1);
+        border: 1px solid var(--neutral-stroke-layer-rest);
+        border-radius: 10px;
+        overflow: hidden;
+        position: sticky; top: 72px;
+    }
+    .md-avatar-hero {
+        padding: 1.2rem 1rem 1rem;
+        display: flex; flex-direction: column; align-items: center; gap: .45rem;
+        background: var(--neutral-layer-2);
+        border-bottom: 1px solid var(--neutral-stroke-layer-rest);
+        text-align: center;
+    }
+    .md-avatar {
+        width: 66px; height: 66px; border-radius: 50%;
+        background: var(--accent-fill-rest); color: white;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 1.45rem;
+    }
+    .md-avatar-name   { font-weight: 700; font-size: 1rem; line-height: 1.2; }
+    .md-avatar-mobile { font-size: .8rem; color: var(--neutral-foreground-hint-rest); }
+    .md-avatar-badges { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: center; margin-top: .2rem; }
+
+    .md-psec { padding: .7rem 1rem; }
+    .md-psec + .md-psec { border-top: 1px solid var(--neutral-stroke-layer-rest); }
+    .md-psec-title {
+        font-size: .68rem; font-weight: 700; letter-spacing: .07em;
+        text-transform: uppercase; color: var(--neutral-foreground-hint-rest);
+        margin-bottom: .55rem;
+    }
+    .md-psec-head {
+        display: flex; align-items: center; justify-content: space-between; gap: .4rem;
+        margin-bottom: .55rem;
+    }
+    .md-psec-head .md-psec-title { margin-bottom: 0; }
+    .md-field { display: flex; flex-direction: column; gap: .08rem; margin-bottom: .45rem; }
+    .md-field:last-child { margin-bottom: 0; }
+    .md-field-lbl { font-size: .7rem; color: var(--neutral-foreground-hint-rest); font-weight: 500; }
+    .md-field-val { font-size: .87rem; }
+
+    /* ?? Data panel ???????????????????????????????????????????????????????? */
+    .md-data {
+        background: var(--neutral-layer-1);
+        border: 1px solid var(--neutral-stroke-layer-rest);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .md-tab-toolbar {
+        display: flex; align-items: center; gap: .65rem; flex-wrap: wrap;
+        padding: .55rem .9rem;
+        background: var(--neutral-layer-2);
+        border-bottom: 1px solid var(--neutral-stroke-layer-rest);
+    }
+
+    /* ?? Tables ???????????????????????????????????????????????????????????? */
+    .md-tbl-wrap { overflow-x: auto; }
+    .md-tbl { width: 100%; border-collapse: collapse; font-size: .84rem; }
+    .md-tbl th {
+        background: var(--neutral-layer-2);
+        padding: .48rem .8rem;
+        text-align: left; font-weight: 600; font-size: .75rem;
+        color: var(--neutral-foreground-hint-rest);
+        border-bottom: 2px solid var(--neutral-stroke-layer-rest);
+        white-space: nowrap;
+    }
+    .md-tbl td {
+        padding: .48rem .8rem;
+        border-bottom: 1px solid var(--neutral-stroke-layer-rest);
+        vertical-align: middle;
+    }
+    .md-tbl tbody tr:last-child td { border-bottom: none; }
+    .md-tbl tbody tr:hover td { background: var(--neutral-fill-stealth-hover); }
+
+    /* ?? Table footer / pagination ????????????????????????????????????????? */
+    .md-tbl-footer {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: .38rem .8rem;
+        background: var(--neutral-layer-2);
+        border-top: 1px solid var(--neutral-stroke-layer-rest);
+        font-size: .78rem; color: var(--neutral-foreground-hint-rest);
+    }
+    .md-pgbar { display: flex; align-items: center; gap: .4rem; }
+
+    /* ?? Empty state ??????????????????????????????????????????????????????? */
+    .md-empty {
+        display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: .4rem;
+        padding: 3rem 1rem; text-align: center;
+        color: var(--neutral-foreground-hint-rest);
+    }
+    .md-empty-title { font-weight: 600; font-size: .9rem; color: var(--neutral-foreground-rest); }
+    .md-empty-sub   { font-size: .81rem; max-width: 260px; }
+
+    /* ?? Skeleton rows ????????????????????????????????????????????????????? */
+    .md-skel-row {
+        display: flex; gap: .8rem; padding: .55rem .8rem;
+        border-bottom: 1px solid var(--neutral-stroke-layer-rest);
+        align-items: center;
+    }
+
+    /* ?? Deletion banner ??????????????????????????????????????????????????? */
+    .md-del-banner {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 1rem; flex-wrap: wrap;
+        background: #fff1f2; border: 1px solid #fca5a5;
+        border-radius: 10px; padding: .8rem 1.1rem;
+    }
+    .md-del-left  { display: flex; align-items: center; gap: .6rem; }
+    .md-del-title { font-weight: 600; color: #b91c1c; font-size: .88rem; }
+    .md-del-sub   { font-size: .8rem; color: var(--neutral-foreground-hint-rest); }
+
+    /* ?? Adjust dialog form grid ??????????????????????????????????????????? */
+    .adj-grid { display: grid; grid-template-columns: 130px 1fr; gap: .75rem; align-items: end; }
+
+    /* ?? Badges ???????????????????????????????????????????????????????????? */
+    .dbadge          { padding: .18rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 600; white-space: nowrap; }
+    .dbadge-active   { background: #dcfce7; color: #15803d; }
+    .dbadge-inactive { background: #fee2e2; color: #b91c1c; }
+    .dbadge-points   { background: #dbeafe; color: #1d4ed8; }
+    .dbadge-lifetime { background: #ede9fe; color: #6d28d9; }
+    .dbadge-expired  { background: #fee2e2; color: #b91c1c; }
+    .pts-pos { color: #15803d; font-weight: 600; }
+    .pts-neg { color: #b91c1c; font-weight: 600; }
+    .kb  { display: inline-flex; align-items: center; padding: .16rem .52rem; border-radius: 999px; font-size: .71rem; font-weight: 600; white-space: nowrap; }
+    .kb-earned    { background: #dcfce7; color: #15803d; }
+    .kb-redeemed  { background: #dbeafe; color: #1d4ed8; }
+    .kb-expired   { background: #fef9c3; color: #a16207; }
+    .kb-birthday  { background: #fce7f3; color: #9d174d; }
+    .kb-welcome   { background: #ede9fe; color: #6d28d9; }
+    .kb-referral  { background: #ccfbf1; color: #0f766e; }
+    .kb-adj-pos   { background: #dcfce7; color: #15803d; }
+    .kb-adj-neg   { background: #fee2e2; color: #b91c1c; }
+    .kb-other     { background: var(--neutral-fill-rest); color: var(--neutral-foreground-rest); }
+
+    /* ?? Responsive ???????????????????????????????????????????????????????? */
+    @@media (max-width: 960px) {
+        .md-layout { grid-template-columns: 1fr; }
+        .md-profile { position: static; }
+    }
+    @@media (max-width: 680px) {
+        .md-kpi-row { grid-template-columns: repeat(2, 1fr); }
+        .md-header  { border-radius: 0; }
+        .adj-grid   { grid-template-columns: 1fr; }
+    }
+    @@media (max-width: 400px) {
+        .md-kpi-row { grid-template-columns: 1fr; }
+    }
+    @@media (prefers-color-scheme: dark) {
+        .md-del-banner { background: rgba(220,38,38,.12); border-color: rgba(220,38,38,.35); }
+        .md-del-title  { color: #fca5a5; }
+    }
+</style>
+
+
+
+@if (_loading)
+{
+    <div class="md-page">
+        <div class="md-kpi-row">
+            @for (int i = 0; i < 4; i++)
+            {
+                <div class="md-kpi">
+                    <FluentSkeleton Width="44px" Height="44px" style="border-radius:10px;flex-shrink:0" />
+                    <div style="display:flex;flex-direction:column;gap:.3rem;flex:1">
+                        <FluentSkeleton Width="55%" Height="1.6rem" />
+                        <FluentSkeleton Width="75%" Height=".75rem" />
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="md-layout">
+            <FluentSkeleton Width="100%" Height="420px" style="border-radius:10px" />
+            <FluentSkeleton Width="100%" Height="420px" style="border-radius:10px" />
+        </div>
+    </div>
+}
+else if (_member == null)
+{
+    <div class="md-empty" style="padding:5rem 1rem">
+        <FluentIcon Value="@(new Icons.Regular.Size20.PersonProhibited())" Color="Color.Error" Width="48px" />
+        <div class="md-empty-title">?? ????? ??? ???????</div>
+        <div class="md-empty-sub">?? ????????? ????? ??? ??????? ? ??? ????? ????????.</div>
+        <FluentButton Appearance="Appearance.Stealth"
+                      IconStart="@(new Icons.Regular.Size16.ArrowLeft())"
+                      OnClick="@(() => Navigation.NavigateTo($"/companies/{CompanyId}/members"))">
+            ???? ??? ????
+        </FluentButton>
+    </div>
+}
+else
+{
+    <div class="md-page">
+
+        @* ?? Sticky page header ?? *@
+        <header class="md-header" aria-label="Member detail header">
+            <div class="md-header-left">
+                <FluentButton Appearance="Appearance.Stealth"
+                              IconStart="@(new Icons.Regular.Size16.ArrowLeft())"
+                              Title="???? ??? ????? ?????"
+                              OnClick="@(() => Navigation.NavigateTo($"/companies/{CompanyId}/members"))" />
+                <div class="md-header-title">
+                    <h2>@_member.DisplayName</h2>
+                    <small>@_member.MobileNumber &nbsp;�&nbsp; Member #@_member.Id</small>
+                </div>
+                <span class="dbadge @(_member.IsActive ? "dbadge-active" : "dbadge-inactive")" aria-label="Status">
+                    @(_member.IsActive ? "??????" : "????????")
+                </span>
+                @if (!string.IsNullOrEmpty(_member.CategoryName))
+                {
+                    <span class="dbadge" style="background:#fef9c3;color:#a16207">@_member.CategoryName</span>
+                }
+                @if (_member.IsPendingDeletion)
+                {
+                    <span class="dbadge" style="background:#fee2e2;color:#b91c1c">? ???????? ????????</span>
+                }
+            </div>
+            <div class="md-header-actions">
+                <AuthorizeView Roles="PlatformAdmin,Operator">
+                    @if (_member is { IsPendingDeletion: false })
+                    {
+                        <FluentButton Appearance="Appearance.Neutral"
+                                      IconStart="@(new Icons.Regular.Size16.Delete())"
+                                      Disabled="@_requestDeletionBusy"
+                                      OnClick="RequestDeletionAsync"
+                                      style="color:#b91c1c">
+                            @if (_requestDeletionBusy)
+                            {
+                                <FluentProgressRing style="width:16px;height:16px" />
+                            }
+                            else
+                            {
+                                <text>???????? ??????</text>
+                            }
+                        </FluentButton>
+                    }
+                    <FluentButton Appearance="Appearance.Accent"
+                                  IconStart="@(new Icons.Regular.Size16.ArrowUpRight())"
+                                  OnClick="@(() => { _adjPoints = 0; _adjNotes = string.Empty; _adjMessage = null; _adjHidden = false; })">
+                        ???????? ??????
+                    </FluentButton>
+                </AuthorizeView>
+            </div>
+        </header>
+
+        @* ?? Pending deletion alert ?? *@
+        @if (_member.IsPendingDeletion)
+        {
+            <AuthorizeView Roles="PlatformAdmin,Operator">
+                <div class="md-del-banner" role="alert">
+                    <div class="md-del-left">
+                        <FluentIcon Value="@(new Icons.Regular.Size20.Warning())" Color="Color.Error" />
+                        <div>
+                            <div class="md-del-title">???????? ?????? ?????????</div>
+                            <div class="md-del-sub">
+                                ???????????????? ???????? ???? <strong>@_member.DeletionScheduledFor!.Value.ToString("dd MMM yyyy")</strong>.
+                                ???????? ??? ????????? ??? ???????????.
+                            </div>
+                        </div>
+                    </div>
+                    <FluentButton Appearance="Appearance.Accent"
+                                  Disabled="@_cancelDeletionBusy"
+                                  OnClick="CancelDeletionAsync">
+                        @if (_cancelDeletionBusy)
+                        {
+                            <FluentProgressRing style="width:16px;height:16px" />
+                        }
+                        else
+                        {
+                            <text>??????? ?????????</text>
+                        }
+                    </FluentButton>
+                </div>
+            </AuthorizeView>
+        }
+
+        @* ?? KPI cards ?? *@
+        <div class="md-kpi-row" role="region" aria-label="?????????? ??????">
+            <div class="md-kpi">
+                <div class="md-kpi-icon kpi-blue" aria-hidden="true">
+                    <FluentIcon Value="@(new Icons.Regular.Size24.Star())" />
+                </div>
+                <div class="md-kpi-body">
+                    <div class="md-kpi-value" aria-label="?????????? ??????">@_member.TotalUsablePoints.ToString("N0")</div>
+                    <div class="md-kpi-label">?????????? ??????</div>
+                </div>
+            </div>
+            <div class="md-kpi">
+                <div class="md-kpi-icon kpi-purple" aria-hidden="true">
+                    <FluentIcon Value="@(new Icons.Regular.Size24.Trophy())" />
+                </div>
+                <div class="md-kpi-body">
+                    <div class="md-kpi-value" aria-label="????????? ??????">@_member.LifeTimePoints.ToString("N0")</div>
+                    <div class="md-kpi-label">????????? ??????</div>
+                </div>
+            </div>
+            <div class="md-kpi">
+                <div class="md-kpi-icon kpi-red" aria-hidden="true">
+                    <FluentIcon Value="@(new Icons.Regular.Size24.Timer())" />
+                </div>
+                <div class="md-kpi-body">
+                    <div class="md-kpi-value" aria-label="???????? ??????">@_member.ExpiredPoints.ToString("N0")</div>
+                    <div class="md-kpi-label">???????? ??????</div>
+                </div>
+            </div>
+            <div class="md-kpi">
+                <div class="md-kpi-icon kpi-green" aria-hidden="true">
+                    <FluentIcon Value="@(new Icons.Regular.Size24.Receipt())" />
+                </div>
+                <div class="md-kpi-body">
+                    <div class="md-kpi-value" aria-label="?????? ??????????">@(_receipts?.Count.ToString("N0") ?? "-")</div>
+                    <div class="md-kpi-label">?????? ??????????</div>
+                </div>
+            </div>
+        </div>
+
+        @* ?? Main two-column layout ?? *@
+        <div class="md-layout">
+
+            @* ? Profile card ? *@
+            <aside class="md-profile" aria-label="?????? ??????">
+
+                <div class="md-avatar-hero">
+                    <div class="md-avatar" aria-hidden="true">@GetInitials(_member)</div>
+                    <div class="md-avatar-name">@_member.DisplayName</div>
+                    <div class="md-avatar-mobile">@_member.MobileNumber</div>
+                    <div class="md-avatar-badges">
+                        <span class="dbadge @(_member.IsActive ? "dbadge-active" : "dbadge-inactive")">
+                            @(_member.IsActive ? "??????" : "????????")
+                            </span>
+                            @if (!string.IsNullOrEmpty(_member.CategoryName))
+                            {
+                                <span class="dbadge" style="background:#fef9c3;color:#a16207">?? @_member.CategoryName</span>
+                        }
+                    </div>
+                </div>
+
+                @* Personal information *@
+                <div class="md-psec">
+                    <div class="md-psec-title">?????????</div>
+                    <div class="md-field">
+                        <span class="md-field-lbl">?????</span>
+                        <span class="md-field-val">@(_member.FirstName ?? "-")</span>
+                    </div>
+                    <div class="md-field">
+                        <span class="md-field-lbl">???????</span>
+                        <span class="md-field-val">@(_member.LastName ?? "-")</span>
+                    </div>
+                    <div class="md-field">
+                        <span class="md-field-lbl">??/??? ????????</span>
+                        <span class="md-field-val">@(_member.BirthDate.HasValue ? _member.BirthDate.Value.ToString("dd MMM yyyy") : "-")</span>
+                    </div>
+                    <div class="md-field">
+                        <span class="md-field-lbl">Email</span>
+                        <span class="md-field-val">@(_member.Email ?? "-")</span>
+                    </div>
+                </div>
+
+                @* Registration *@
+                <div class="md-psec">
+                    <div class="md-psec-head">
+                        <div class="md-psec-title">???????</div>
+                        <AuthorizeView Roles="PlatformAdmin,Operator">
+                            <FluentButton Appearance="Appearance.Stealth"
+                                          IconStart="@(new Icons.Regular.Size16.Edit())"
+                                          Title="??????????? ?????? ??? ??????????"
+                                          OnClick="OpenCardAddressDialog" />
+                        </AuthorizeView>
+                    </div>
+                    @if (_member.QivosId.HasValue)
+                    {
+                        <div class="md-field">
+                            <span class="md-field-lbl">Qivos Profile</span>
+                            <a href="/qivos/members/@_member.QivosId.Value" style="font-size:.82rem;display:inline-flex;align-items:center;gap:.3rem">
+                                <FluentIcon Value="@(new Icons.Regular.Size16.History())" />
+                                ??????? ?????? ??????
+                            </a>
+                        </div>
+                    }
+                    <div class="md-field">
+                        <span class="md-field-lbl">??/??? ????????</span>
+                        <span class="md-field-val">@_member.RegDate.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+                    </div>
+                    <div class="md-field">
+                        <span class="md-field-lbl">????</span>
+                        <span class="md-field-val">@_member.RegSourceDisplay</span>
+                    </div>
+                    <div class="md-field">
+                        <span class="md-field-lbl">??????</span>
+                        <span class="md-field-val">@(_member.RegSource ?? "-")</span>
+                    </div>
+                    <div class="md-field">
+                        <span class="md-field-lbl">?????? ?????</span>
+                        <span class="md-field-val" style="font-family:monospace;font-size:.82rem">@(_member.PhysicalCardNumber ?? "-")</span>
+                    </div>
+                    <div class="md-field">
+                        <span class="md-field-lbl">E-Card</span>
+                        <span class="md-field-val" style="font-family:monospace;font-size:.82rem">@(_member.ECardNumber ?? "-")</span>
+                    </div>
+                </div>
+
+                @* Address *@
+                <div class="md-psec">
+                    <div class="md-psec-head">
+                        <div class="md-psec-title">?????????</div>
+                        <AuthorizeView Roles="PlatformAdmin,Operator">
+                            <FluentButton Appearance="Appearance.Stealth"
+                                          IconStart="@(new Icons.Regular.Size16.Edit())"
+                                          Title="??????????? ?????? ??? ??????????"
+                                          OnClick="OpenCardAddressDialog" />
+                        </AuthorizeView>
+                    </div>
+                    <div class="md-field">
+                        <span class="md-field-lbl">????</span>
+                        <span class="md-field-val">@(_member.Address ?? "-")</span>
+                    </div>
+                    <div class="md-field">
+                        <span class="md-field-lbl">????</span>
+                        <span class="md-field-val">@(_member.City ?? "-")</span>
+                    </div>
+                    <div class="md-field">
+                        <span class="md-field-lbl">?.?.</span>
+                        <span class="md-field-val">@(_member.PostCode ?? "-")</span>
+                    </div>
+                </div>
+
+                @* Communication consents *@
+                <div class="md-psec">
+                    <div class="md-psec-title">?????????????</div>
+                    <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+                        <FluentBadge Appearance="@(_member.ConsentSms   ? Appearance.Accent : Appearance.Neutral)">SMS @(_member.ConsentSms   ? "?" : "?")</FluentBadge>
+                        <FluentBadge Appearance="@(_member.ConsentEmail ? Appearance.Accent : Appearance.Neutral)">Email @(_member.ConsentEmail ? "?" : "?")</FluentBadge>
+                        <FluentBadge Appearance="@(_member.ConsentViber ? Appearance.Accent : Appearance.Neutral)">Viber @(_member.ConsentViber ? "?" : "?")</FluentBadge>
+                    </div>
+                </div>
+
+                @* Programme overrides *@
+                <AuthorizeView Roles="PlatformAdmin,Operator">
+                    <div class="md-psec">
+                        <div class="md-psec-title">????????? ????????????</div>
+                        <FluentSwitch @bind-Value="_bypassLimit"
+                                      Label="????????? ????????? ????? ??????????"
+                                      Disabled="@_limitBusy"
+                                      @bind-Value:after="ToggleLimitOverrideAsync" />
+                        <div style="font-size:.74rem;color:var(--neutral-foreground-hint-rest);margin-top:.3rem">
+                            ??????? ?? ????? ??? ?? ??????? ?????? ?????????? ??? ?????.
+                        </div>
+                    </div>
+                </AuthorizeView>
+
+            </aside>
+
+            @* ? Data panel with tabs ? *@
+            <main class="md-data" aria-label="????????????? ??????">
+                <FluentTabs @bind-ActiveTabId="_activeDataTab" @bind-ActiveTabId:after="OnDataTabChangedAsync">
+
+                    @* ?? Receipts tab ?? *@
+                    <FluentTab Id="receipts" Label="??????????">
+                        <div class="md-tab-toolbar">
+                            <FluentTextField @bind-Value="_receiptsSearch"
+                                             Placeholder="??????: ???????, ID, ????."
+                                             style="min-width:210px"
+                                             aria-label="????????? ??????????">
+                                <FluentIcon Value="@(new Icons.Regular.Size16.Search())" Slot="start" />
+                            </FluentTextField>
+                            @if (_receipts != null)
+                            {
+                                <FluentBadge Appearance="Appearance.Neutral">@FilteredReceipts.Count() ??????????</FluentBadge>
+                            }
+                            <div style="flex:1" />
+                            @if (_receipts?.Count > 0)
+                            {
+                                <FluentButton Appearance="Appearance.Stealth"
+                                              IconStart="@(new Icons.Regular.Size16.ArrowDownload())"
+                                              Title="??????? ???? ??? ?????????? ?? CSV"
+                                              OnClick="@(async () => await DownloadReceiptsCsvAsync())">
+                                    ??????? CSV
+                                </FluentButton>
+                            }
+                        </div>
+
+                        @if (_receiptsLoading)
+                        {
+                            @for (int i = 0; i < 7; i++)
+                            {
+                                <div class="md-skel-row">
+                                    <FluentSkeleton Width="110px" Height="1rem" />
+                                    <FluentSkeleton Width="55px" Height="1rem" />
+                                    <FluentSkeleton Width="150px" Height="1rem" />
+                                    <FluentSkeleton Width="65px" Height="1rem" />
+                                    <FluentSkeleton Width="50px" Height="1rem" />
+                                    <FluentSkeleton Width="60px" Height="1rem" />
+                                </div>
+                            }
+                        }
+                        else if (!FilteredReceipts.Any())
+                        {
+                            <div class="md-empty" role="status">
+                                <FluentIcon Value="@(new Icons.Regular.Size20.Receipt())" Color="Color.Neutral" Width="48px" />
+                                <div class="md-empty-title">??? ???????? ??????????</div>
+                                <div class="md-empty-sub">
+                                    @(string.IsNullOrEmpty(_receiptsSearch)
+                                        ? "?? ????? ??? ???? ???????? ?????????? ?????."
+                                        : "????? ???????? ??? ????????? ?? ?? ?????? ???.")
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="md-tbl-wrap">
+                                <table class="md-tbl" aria-label="??????? ??????????">
+                                    <thead>
+                                        <tr>
+                                            <th>??/??? &amp; ???</th>
+                                            <th>???????</th>
+                                            <th>ID ?????????</th>
+                                            <th style="text-align:right">???? (?)</th>
+                                            <th style="text-align:right">?????</th>
+                                            <th style="text-align:right">??????</th>
+                                            <th>????</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var r in PagedFilteredReceipts)
+                                        {
+                                            <tr>
+                                                <td style="white-space:nowrap">@r.ReceiptDateTime.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                                                <td>
+                                                    @if (!string.IsNullOrEmpty(r.QrUrl))
+                                                    {
+                                                        <a href="@r.QrUrl" target="_blank" rel="noopener noreferrer"
+                                                           style="color:var(--accent-fill-rest);text-decoration:none"
+                                                           title="@r.QrUrl">@r.ProviderDisplay ?</a>
+                                                    }
+                                                    else { @r.ProviderDisplay }
+                                                </td>
+                                                <td title="@r.Id" style="font-family:monospace;font-size:.77rem">
+                                                    @(r.Id.Length > 18 ? r.Id[..18] + "." : r.Id)
+                                                </td>
+                                                <td style="text-align:right">@r.TotalValue.ToString("N2")</td>
+                                                <td style="text-align:right">@(r.Litres > 0 ? r.Litres.ToString("N2") : "-")</td>
+                                                <td style="text-align:right"><span class="pts-pos">+@r.PointsAwarded</span></td>
+                                                <td>@r.ScanSourceDisplay</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="md-tbl-footer">
+                                <span>@FilteredReceipts.Count() ?????????? &nbsp;�&nbsp; ?????? @_receiptPage / @(Math.Max(1, FilteredReceiptTotalPages))</span>
+                                <div class="md-pgbar">
+                                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_receiptPage <= 1)"
+                                                  IconStart="@(new Icons.Regular.Size16.ChevronLeft())"
+                                                  OnClick="@(() => _receiptPage--)">?????.</FluentButton>
+                                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_receiptPage >= FilteredReceiptTotalPages)"
+                                                  IconEnd="@(new Icons.Regular.Size16.ChevronRight())"
+                                                  OnClick="@(() => _receiptPage++)">????.</FluentButton>
+                                </div>
+                            </div>
+                        }
+                    </FluentTab>
+
+                    @* ?? Points Log tab ?? *@
+                    <FluentTab Id="transactions" Label="???????? ??????">
+                        <div class="md-tab-toolbar">
+                            <FluentSelect TOption="string"
+                                          Value="@_txKind"
+                                          ValueChanged="@(async (string v) => await OnTxKindChangedAsync(v))"
+                                          style="min-width:180px"
+                                          aria-label="?????? ????? ??????????">
+                                <FluentOption Value="">???? ?? ?????</FluentOption>
+                                <FluentOption Value="PointsEarned">Points Earned</FluentOption>
+                                <FluentOption Value="PointsRedeemed">Points Redeemed</FluentOption>
+                                <FluentOption Value="PointsExpired">Points Expired</FluentOption>
+                                <FluentOption Value="BirthdayBonus">Birthday Bonus</FluentOption>
+                                <FluentOption Value="WelcomeBonus">Welcome Bonus</FluentOption>
+                                <FluentOption Value="Referral">Referral Bonus</FluentOption>
+                                <FluentOption Value="ManualAdjustment">Manual Adjustment</FluentOption>
+                            </FluentSelect>
+                            <FluentTextField Value="@_txSearch"
+                                             ValueChanged="@((string v) => OnTxSearchChanged(v))"
+                                             Placeholder="??????: ??????????."
+                                             style="min-width:210px"
+                                             aria-label="????????? ??????????">
+                                <FluentIcon Value="@(new Icons.Regular.Size16.Search())" Slot="start" />
+                            </FluentTextField>
+                            @if (_transactions != null)
+                            {
+                                <FluentBadge Appearance="Appearance.Neutral">@_txTotalCount ????????</FluentBadge>
+                            }
+                            <div style="flex:1" />
+                            @if (_txTotalCount > 0)
+                            {
+                                <FluentButton Appearance="Appearance.Stealth"
+                                              IconStart="@(new Icons.Regular.Size16.ArrowDownload())"
+                                              Title="??????? ?? CSV"
+                                              Loading="@_txExporting"
+                                              OnClick="@(async () => await DownloadTransactionsCsvAsync())">
+                                    ??????? CSV
+                                </FluentButton>
+                            }
+                        </div>
+
+                        @if (_txLoading)
+                        {
+                            @for (int i = 0; i < 7; i++)
+                            {
+                                <div class="md-skel-row">
+                                    <FluentSkeleton Width="110px" Height="1rem" />
+                                    <FluentSkeleton Width="90px" Height="1rem" />
+                                    <FluentSkeleton Width="60px" Height="1rem" />
+                                    <FluentSkeleton Width="55px" Height="1rem" />
+                                    <FluentSkeleton Width="130px" Height="1rem" />
+                                </div>
+                            }
+                        }
+                        else if (_txLoadFailed)
+                        {
+                            <div class="md-empty" role="alert">
+                                <FluentIcon Value="@(new Icons.Regular.Size24.ErrorCircle())" Color="Color.Error" Width="48px" />
+                                <div class="md-empty-title">???????? ???????? ??????????</div>
+                                <FluentButton Appearance="Appearance.Accent"
+                                              OnClick="@(async () => await ReloadTransactionsAsync())">????????? ????</FluentButton>
+                            </div>
+                        }
+                        else if (_transactions is null || _transactions.Count == 0)
+                        {
+                            <div class="md-empty" role="status">
+                                <FluentIcon Value="@(new Icons.Regular.Size24.DataHistogram())" Color="Color.Neutral" Width="48px" />
+                                <div class="md-empty-title">??? ???????? ??????????</div>
+                                <div class="md-empty-sub">
+                                    @(string.IsNullOrEmpty(_txSearch) && string.IsNullOrEmpty(_txKind)
+                                        ? "??? ???????? ??????????????? ???????? ?????? ??? ???? ?? ?????."
+                                        : "????? ????????? ??? ????????? ?? ?? ?????? ???.")
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="md-tbl-wrap">
+                                <table class="md-tbl" aria-label="??????? ????????? ??????">
+                                    <thead>
+                                        <tr>
+                                            <th>??/??? &amp; ???</th>
+                                            <th>?????</th>
+                                            <th style="text-align:right">??????</th>
+                                            <th style="text-align:right">???? (?)</th>
+                                            <th>????</th>
+                                            <th>??????????</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var t in _transactions)
+                                        {
+                                            <tr>
+                                                <td style="white-space:nowrap">@t.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                                                <td><span class="@KindBadgeClass(t)">@t.KindDisplay</span></td>
+                                                <td style="text-align:right">
+                                                    <span class="@(t.IsCredit ? "pts-pos" : "pts-neg")">@t.PointsDisplay</span>
+                                                </td>
+                                                <td style="text-align:right">@(t.Value != 0 ? t.Value.ToString("N2") : "-")</td>
+                                                <td style="white-space:nowrap">@(t.HasExpiry ? t.ExpiresAt!.Value.ToString("dd MMM yyyy") : "-")</td>
+                                                <td style="color:var(--neutral-foreground-hint-rest)">@(t.Notes ?? "-")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="md-tbl-footer">
+                                <span>@_txTotalCount ???????? &nbsp;�&nbsp; ?????? @_txPage / @(Math.Max(1, TxTotalPages))</span>
+                                <div class="md-pgbar">
+                                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_txPage <= 1 || _txLoading)"
+                                                  IconStart="@(new Icons.Regular.Size16.ChevronLeft())"
+                                                  OnClick="@(async () => await ChangeTxPageAsync(_txPage - 1))">?????.</FluentButton>
+                                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_txPage >= TxTotalPages || _txLoading)"
+                                                  IconEnd="@(new Icons.Regular.Size16.ChevronRight())"
+                                                  OnClick="@(async () => await ChangeTxPageAsync(_txPage + 1))">????.</FluentButton>
+                                </div>
+                            </div>
+                        }
+                    </FluentTab>
+
+                    @* ?? Redemptions tab ?? *@
+                    <FluentTab Id="redemptions" Label="????????????">
+                        <div class="md-tab-toolbar">
+                            <FluentTextField @bind-Value="_redemptionsSearch"
+                                             Placeholder="??????: ???????????, ???????, ?????????."
+                                             style="min-width:210px"
+                                             aria-label="????????? ????????????">
+                                <FluentIcon Value="@(new Icons.Regular.Size16.Search())" Slot="start" />
+                            </FluentTextField>
+                            @if (_redemptions != null)
+                            {
+                                <FluentBadge Appearance="Appearance.Neutral">@FilteredRedemptions.Count() ????????????</FluentBadge>
+                            }
+                            <div style="flex:1" />
+                            @if (_redemptions?.Count > 0)
+                            {
+                                <FluentButton Appearance="Appearance.Stealth"
+                                              IconStart="@(new Icons.Regular.Size16.ArrowDownload())"
+                                              Title="??????? ?? CSV"
+                                              OnClick="@(async () => await DownloadRedemptionsCsvAsync())">
+                                    ??????? CSV
+                                </FluentButton>
+                            }
+                        </div>
+
+                        @if (_redemptionsLoading)
+                        {
+                            @for (int i = 0; i < 7; i++)
+                            {
+                                <div class="md-skel-row">
+                                    <FluentSkeleton Width="95px" Height="1rem" />
+                                    <FluentSkeleton Width="120px" Height="1rem" />
+                                    <FluentSkeleton Width="110px" Height="1rem" />
+                                    <FluentSkeleton Width="55px" Height="1rem" />
+                                    <FluentSkeleton Width="70px" Height="1rem" />
+                                </div>
+                            }
+                        }
+                        else if (!FilteredRedemptions.Any())
+                        {
+                            <div class="md-empty" role="status">
+                                <FluentIcon Value="@(new Icons.Regular.Size24.Gift())" Color="Color.Neutral" Width="48px" />
+                                <div class="md-empty-title">??? ???????? ????????????</div>
+                                <div class="md-empty-sub">
+                                    @(string.IsNullOrEmpty(_redemptionsSearch)
+                                        ? "?? ????? ??? ???? ??????????? ?????? ???? ?????."
+                                        : "????? ?????????? ??? ????????? ?? ?? ?????? ???.")
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="md-tbl-wrap">
+                                <table class="md-tbl" aria-label="??????? ????????????">
+                                    <thead>
+                                        <tr>
+                                            <th>??????? ?????????</th>
+                                            <th>???????????</th>
+                                            <th>??????</th>
+                                            <th>?????</th>
+                                            <th>????</th>
+                                            <th style="text-align:right">???? (?)</th>
+                                            <th style="text-align:right">??????</th>
+                                            <th>?????????</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var r in PagedFilteredRedemptions)
+                                        {
+                                            <tr>
+                                                <td style="font-family:monospace;font-size:.77rem">@(r.CouponCode ?? "-")</td>
+                                                <td>@r.RewardTypeName</td>
+                                                <td style="white-space:nowrap">@(r.IssuedAt?.ToLocalTime().ToString("dd MMM yyyy HH:mm") ?? "-")</td>
+                                                <td style="white-space:nowrap">@(r.UsedAt?.ToLocalTime().ToString("dd MMM yyyy HH:mm") ?? "-")</td>
+                                                <td style="white-space:nowrap">@(r.ExpiresAt?.ToLocalTime().ToString("dd MMM yyyy HH:mm") ?? "-")</td>
+                                                <td style="text-align:right">@r.Value.ToString("N2")</td>
+                                                <td style="text-align:right">@r.PointsSpent</td>
+                                                <td><span class="dbadge @StatusBadgeClass(r.Status)">@TranslateStatus(r.Status)</span></td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="md-tbl-footer">
+                                <span>@FilteredRedemptions.Count() ???????????? &nbsp;�&nbsp; ?????? @_redemptionPage / @(Math.Max(1, FilteredRedemptionTotalPages))</span>
+                                <div class="md-pgbar">
+                                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_redemptionPage <= 1)"
+                                                  IconStart="@(new Icons.Regular.Size16.ChevronLeft())"
+                                                  OnClick="@(() => _redemptionPage--)">?????.</FluentButton>
+                                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_redemptionPage >= FilteredRedemptionTotalPages)"
+                                                  IconEnd="@(new Icons.Regular.Size16.ChevronRight())"
+                                                  OnClick="@(() => _redemptionPage++)">????.</FluentButton>
+                                </div>
+                            </div>
+                        }
+                    </FluentTab>
+
+                    @* -- Campaigns tab -- *@
+                    <FluentTab Id="campaigns" Label="?????????">
+                        <div class="md-tab-toolbar">
+                            @if (_campaigns != null)
+                            {
+                                <FluentBadge Appearance="Appearance.Neutral">@_campaigns.Count ?????????</FluentBadge>
+                            }
+                        </div>
+
+                        @if (_campaignsLoading)
+                        {
+                            @for (int i = 0; i < 7; i++)
+                            {
+                                <div class="md-skel-row">
+                                    <FluentSkeleton Width="130px" Height="1rem" />
+                                    <FluentSkeleton Width="60px" Height="1rem" />
+                                    <FluentSkeleton Width="90px" Height="1rem" />
+                                    <FluentSkeleton Width="110px" Height="1rem" />
+                                </div>
+                            }
+                        }
+                        else if (_campaigns == null || !_campaigns.Any())
+                        {
+                            <div class="md-empty" role="status">
+                                <FluentIcon Value="@(new Icons.Regular.Size24.MailInbox())" Color="Color.Neutral" Width="48px" />
+                                <div class="md-empty-title">??? ???????? ?????????</div>
+                                <div class="md-empty-sub">
+                                    ?? ????? ??? ???? ????? ????? ???????? ?????.
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="md-tbl-wrap">
+                                <table class="md-tbl" aria-label="??????? ????????? ??????">
+                                    <thead>
+                                        <tr>
+                                            <th>????????</th>
+                                            <th>??????</th>
+                                            <th>????</th>
+                                            <th>?????????</th>
+                                            <th>??/??? ?????????</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var c in _campaigns)
+                                        {
+                                            <tr>
+                                                <td style="font-weight:600">@c.CampaignName</td>
+                                                <td>
+                                                    @if (c.Channel == "Sms")
+                                                    {
+                                                        <FluentIcon Value="@(new Icons.Regular.Size16.Phone())" Style="margin-right:4px" />
+                                                        <text>SMS</text>
+                                                    }
+                                                    else
+                                                    {
+                                                        <FluentIcon Value="@(new Icons.Regular.Size16.Mail())" Style="margin-right:4px" />
+                                                        <text>Email</text>
+                                                    }
+                                                </td>
+                                                <td>@(c.Subject ?? "-")</td>
+                                                <td><span class="dbadge @GetCampaignStatusClass(c.Status)">@TranslateCampaignStatus(c.Status)</span></td>
+                                                <td style="white-space:nowrap">@(c.SentAt?.ToLocalTime().ToString("dd MMM yyyy HH:mm") ?? "-")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </FluentTab>
+
+                </FluentTabs>
+            </main>
+
+        </div>
+
+    </div>
+
+    @* ?? Adjust Points dialog ?? *@
+    <FluentDialog @bind-Hidden="_adjHidden"
+                  AriaLabel="Adjust member points"
+                  Modal="true"
+                  TrapFocus="true"
+                  PreventScroll="true">
+        <FluentDialogHeader Title="???????? ??????" />
+        <FluentDialogBody>
+            <p style="margin:0 0 1rem;font-size:.87rem;color:var(--neutral-foreground-hint-rest)">
+                ??????????? ???????? ? ???????? ?????? ??? <strong>@_member?.DisplayName</strong>.
+                ??????? ??????? ???????? ???????� ????????? ???? ???????.
+            </p>
+            <div class="adj-grid">
+                <FluentNumberField @bind-Value="_adjPoints"
+                                   Label="??????"
+                                   Placeholder="?.?. 50 ? -20"
+                                   Min="-99999"
+                                   Max="99999"
+                                   style="width:100%" />
+                <FluentTextField @bind-Value="_adjNotes"
+                                 Label="?????????? *"
+                                 Placeholder="????? ????????? (???????????)"
+                                 style="width:100%" />
+            </div>
+            @if (!string.IsNullOrEmpty(_adjMessage))
+            {
+                <div style="margin-top:.75rem">
+                    <FluentMessageBar Intent="@(_adjSuccess ? MessageIntent.Success : MessageIntent.Error)">
+                        @_adjMessage
+                    </FluentMessageBar>
+                </div>
+            }
+        </FluentDialogBody>
+        <FluentDialogFooter>
+            <FluentButton Appearance="Appearance.Neutral"
+                          OnClick="@(() => { _adjHidden = true; _adjMessage = null; })">
+                ???????
+            </FluentButton>
+            <FluentButton Appearance="Appearance.Accent"
+                          Disabled="@(_adjBusy || string.IsNullOrWhiteSpace(_adjNotes) || _adjPoints == 0)"
+                          OnClick="SubmitAdjustmentAsync">
+                @if (_adjBusy)
+                {
+                    <FluentProgressRing style="width:16px;height:16px" />
+                }
+                else
+                {
+                    @(_adjPoints >= 0 ? "???????? ??????" : "???????? ??????")
+                }
+            </FluentButton>
+        </FluentDialogFooter>
+    </FluentDialog>
+
+    <FluentDialog @bind-Hidden="_cardAddrHidden"
+                  AriaLabel="Edit card and address"
+                  Modal="true"
+                  TrapFocus="true"
+                  PreventScroll="true">
+        <FluentDialogHeader Title="????? ??? ?????????" />
+        <FluentDialogBody>
+            <p style="margin:0 0 1rem;font-size:.87rem;color:var(--neutral-foreground-hint-rest)">
+                ? E-Card ??? ??????? ??? ???.
+            </p>
+            <div class="adj-grid">
+                <FluentTextField @bind-Value="_cardAddrCard"
+                                 Label="?????? ?????"
+                                 Maxlength="50"
+                                 style="width:100%" />
+                <FluentTextField @bind-Value="_cardAddrAddress"
+                                 Label="????"
+                                 Maxlength="500"
+                                 style="width:100%" />
+                <FluentTextField @bind-Value="_cardAddrCity"
+                                 Label="????"
+                                 Maxlength="100"
+                                 style="width:100%" />
+                <FluentTextField @bind-Value="_cardAddrPostCode"
+                                 Label="?.?."
+                                 Placeholder="5 ?????"
+                                 Maxlength="5"
+                                 style="width:100%" />
+            </div>
+            @if (!IsCardAddressPostCodeValid)
+            {
+                <div style="margin-top:.75rem;font-size:.8rem;color:var(--error)">
+                    ? ?.?. ?????? ?? ????? 5 ?????, ? ????? ??? ????????.
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(_cardAddrMessage))
+            {
+                <div style="margin-top:.75rem">
+                    <FluentMessageBar Intent="MessageIntent.Error">
+                        @_cardAddrMessage
+                    </FluentMessageBar>
+                </div>
+            }
+        </FluentDialogBody>
+        <FluentDialogFooter>
+            <FluentButton Appearance="Appearance.Neutral"
+                          OnClick="@(() => { _cardAddrHidden = true; _cardAddrMessage = null; })">
+                ???????
+            </FluentButton>
+            <FluentButton Appearance="Appearance.Accent"
+                          Disabled="@(_cardAddrBusy || !IsCardAddressPostCodeValid)"
+                          OnClick="SaveCardAddressAsync">
+                @if (_cardAddrBusy)
+                {
+                    <FluentProgressRing style="width:16px;height:16px" />
+                }
+                else
+                {
+                    <text>??????????</text>
+                }
+            </FluentButton>
+        </FluentDialogFooter>
+    </FluentDialog>
+}
+@code {
+    [Inject] private UdoWclApiClient ApiClient { get; set; } = default!;
+    [Inject] private JwtAuthStateProvider AuthProvider { get; set; } = default!;
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    [Parameter] public int CompanyId { get; set; }
+    [Parameter] public int MemberId { get; set; }
+
+    private MemberDetailModel? _member;
+    private bool _loading = true;
+
+    // ?? Active tab ????????????????????????????????????????????????????????
+    private string _activeDataTab = "receipts";
+
+    // ?? Receipts ??????????????????????????????????????????????????????????
+    private List<ReceiptModel>? _receipts;
+    private bool _receiptsLoading;
+    private int _receiptPage = 1;
+    private string _receiptsSearch = string.Empty;
+
+    // ?? Transactions (points log) ? server-side paged ???????????????????????
+    private List<TransactionModel>? _transactions;
+    private bool _txLoading;
+    private bool _txLoadFailed;
+    private bool _txExporting;
+    private int _txPage = 1;
+    private int _txTotalCount;
+    private string _txSearch = string.Empty;
+    private string _txKind = string.Empty;
+    private System.Threading.CancellationTokenSource? _txSearchDebounceCts;
+    private int _txLoadSequence;
+
+    // ?? Redemptions ???????????????????????????????????????????????????????
+    private List<RedemptionModel>? _redemptions;
+    private bool _redemptionsLoading;
+    private int _redemptionPage = 1;
+    private string _redemptionsSearch = string.Empty;
+
+    // ?? Campaigns ?????????????????????????????????????????????????????????
+    private List<MemberCampaignDto>? _campaigns;
+    private bool _campaignsLoading;
+
+    // ?? Adjust points dialog ??????????????????????????????????????????????
+    private int _adjPoints;
+    private string _adjNotes = string.Empty;
+    private bool _adjBusy;
+    private string? _adjMessage;
+    private bool _adjSuccess;
+    private bool _adjHidden = true;
+
+    // ?? Card and address dialog ???????????????????????????????????????????
+    private string _cardAddrCard = string.Empty;
+    private string _cardAddrAddress = string.Empty;
+    private string _cardAddrCity = string.Empty;
+    private string _cardAddrPostCode = string.Empty;
+    private bool _cardAddrBusy;
+    private string? _cardAddrMessage;
+    private bool _cardAddrHidden = true;
+    private bool IsCardAddressPostCodeValid => IsOptionalGreekPostCode(_cardAddrPostCode);
+
+    // ?? Limit override / cancel deletion ?????????????????????????????????
+    private bool _bypassLimit;
+    private bool _limitBusy;
+    private bool _cancelDeletionBusy;
+    private bool _requestDeletionBusy;
+
+    private const int TablePageSize = 50;
+
+    // ?? Filtered + paged computed properties ?????????????????????????????
+
+    private IEnumerable<ReceiptModel> FilteredReceipts =>
+        string.IsNullOrWhiteSpace(_receiptsSearch)
+            ? (_receipts ?? [])
+            : (_receipts ?? []).Where(r =>
+                r.Id.Contains(_receiptsSearch, StringComparison.OrdinalIgnoreCase) ||
+                r.ProviderDisplay.Contains(_receiptsSearch, StringComparison.OrdinalIgnoreCase) ||
+                r.ScanSourceDisplay.Contains(_receiptsSearch, StringComparison.OrdinalIgnoreCase));
+
+    private IEnumerable<ReceiptModel> PagedFilteredReceipts =>
+        FilteredReceipts.Skip((_receiptPage - 1) * TablePageSize).Take(TablePageSize);
+
+    private int FilteredReceiptTotalPages =>
+        (int)Math.Ceiling(FilteredReceipts.Count() / (double)TablePageSize);
+
+    private int TxTotalPages =>
+        (int)Math.Ceiling(_txTotalCount / (double)TablePageSize);
+
+    private IEnumerable<RedemptionModel> FilteredRedemptions =>
+        string.IsNullOrWhiteSpace(_redemptionsSearch)
+            ? (_redemptions ?? [])
+            : (_redemptions ?? []).Where(r =>
+                (r.CouponCode ?? "").Contains(_redemptionsSearch, StringComparison.OrdinalIgnoreCase) ||
+                r.RewardTypeName.Contains(_redemptionsSearch, StringComparison.OrdinalIgnoreCase) ||
+                r.Status.Contains(_redemptionsSearch, StringComparison.OrdinalIgnoreCase));
+
+    private IEnumerable<RedemptionModel> PagedFilteredRedemptions =>
+        FilteredRedemptions.Skip((_redemptionPage - 1) * TablePageSize).Take(TablePageSize);
+
+    private int FilteredRedemptionTotalPages =>
+        (int)Math.Ceiling(FilteredRedemptions.Count() / (double)TablePageSize);
+
+    // ?? Lifecycle ??????????????????????????????????????????????????????????
+
+    private async Task RefreshTokenAsync()
+    {
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+    }
+
+    private static async Task<string> ReadApiErrorAsync(HttpResponseMessage resp, string fallback)
+    {
+        try
+        {
+            var envelope = await resp.Content.ReadFromJsonAsync<ApiResponse<object>>();
+            if (!string.IsNullOrWhiteSpace(envelope?.ErrorMessage))
+                return $"{fallback} {envelope.ErrorMessage}";
+        }
+        catch
+        {
+            // Fall through to the generic message when the body is not an ApiResponse.
+        }
+        return fallback;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await RefreshTokenAsync();
+        await LoadMemberAsync();
+        // Eagerly load the default tab (receipts)
+        _receiptsLoading = true;
+        await LoadReceiptsAsync();
+        StateHasChanged();
+    }
+
+    // ?? Tab switching (lazy load on first activation) ??????????????????????
+
+    private async Task OnDataTabChangedAsync()
+    {
+        if (_activeDataTab == "receipts" && _receipts == null)
+        {
+            _receiptsLoading = true;
+            await LoadReceiptsAsync();
+            StateHasChanged();
+        }
+        else if (_activeDataTab == "transactions" && _transactions == null)
+        {
+            _txLoading = true;
+            await LoadTransactionsAsync();
+            StateHasChanged();
+        }
+        else if (_activeDataTab == "redemptions" && _redemptions == null)
+        {
+            _redemptionsLoading = true;
+            await LoadRedemptionsAsync();
+            StateHasChanged();
+        }
+        else if (_activeDataTab == "campaigns" && _campaigns == null)
+        {
+            _campaignsLoading = true;
+            await LoadMemberCampaignsAsync();
+            StateHasChanged();
+        }
+    }
+
+    // ?? Data loading ???????????????????????????????????????????????????????
+
+    private async Task LoadMemberAsync()
+    {
+        _loading = true;
+        try
+        {
+            var resp = await ApiClient.GetMemberByIdAsync(CompanyId, MemberId);
+            if (!resp.IsSuccessStatusCode) return;
+            var wrapper = await resp.Content.ReadFromJsonAsync<ApiResult<MemberDetailModel>>();
+            _member = wrapper?.Data;
+            if (_member is not null)
+                _bypassLimit = _member.BypassDailyReceiptLimit;
+        }
+        finally { _loading = false; }
+    }
+
+    private async Task LoadReceiptsAsync()
+    {
+        try
+        {
+            var resp = await ApiClient.GetMemberReceiptsAsync(CompanyId, MemberId);
+            if (!resp.IsSuccessStatusCode) { _receipts = []; return; }
+            var wrapper = await resp.Content.ReadFromJsonAsync<ApiResult<List<ReceiptModel>>>();
+            _receipts = wrapper?.Data ?? [];
+            _receiptPage = 1;
+        }
+        finally { _receiptsLoading = false; }
+    }
+
+    private async Task LoadTransactionsAsync()
+    {
+        var sequence = ++_txLoadSequence;
+        _txLoading = true;
+        _txLoadFailed = false;
+        try
+        {
+            var resp = await ApiClient.GetMemberTransactionsAsync(CompanyId, MemberId, _txPage, TablePageSize,
+                string.IsNullOrWhiteSpace(_txKind) ? null : _txKind,
+                string.IsNullOrWhiteSpace(_txSearch) ? null : _txSearch);
+            if (sequence != _txLoadSequence) return; // stale response
+            if (!resp.IsSuccessStatusCode) { _transactions = []; _txTotalCount = 0; _txLoadFailed = true; return; }
+            var wrapper = await resp.Content.ReadFromJsonAsync<ApiResult<PagedResult<TransactionModel>>>();
+            if (sequence != _txLoadSequence) return;
+            _transactions = wrapper?.Data?.Items ?? [];
+            _txTotalCount = wrapper?.Data?.TotalCount ?? 0;
+        }
+        catch
+        {
+            if (sequence == _txLoadSequence) { _transactions = []; _txTotalCount = 0; _txLoadFailed = true; }
+        }
+        finally
+        {
+            if (sequence == _txLoadSequence) _txLoading = false;
+        }
+    }
+
+    private async Task ReloadTransactionsAsync()
+    {
+        _txLoading = true;
+        await LoadTransactionsAsync();
+        StateHasChanged();
+    }
+
+    private async Task ChangeTxPageAsync(int page)
+    {
+        if (page < 1 || (page > TxTotalPages && TxTotalPages > 0)) return;
+        _txPage = page;
+        await LoadTransactionsAsync();
+        StateHasChanged();
+    }
+
+    private async Task OnTxKindChangedAsync(string value)
+    {
+        _txKind = value ?? string.Empty;
+        _txPage = 1;
+        await LoadTransactionsAsync();
+        StateHasChanged();
+    }
+
+    private void OnTxSearchChanged(string value)
+    {
+        _txSearch = value ?? string.Empty;
+        _txSearchDebounceCts?.Cancel();
+        _txSearchDebounceCts = new System.Threading.CancellationTokenSource();
+        var token = _txSearchDebounceCts.Token;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(350, token);
+                await InvokeAsync(async () =>
+                {
+                    _txPage = 1;
+                    await LoadTransactionsAsync();
+                    StateHasChanged();
+                });
+            }
+            catch (TaskCanceledException) { /* superseded by newer input */ }
+        });
+    }
+
+    private async Task LoadRedemptionsAsync()
+    {
+        try
+        {
+            var resp = await ApiClient.GetRedemptionsAsync(CompanyId, MemberId);
+            if (!resp.IsSuccessStatusCode) { _redemptions = []; return; }
+            var wrapper = await resp.Content.ReadFromJsonAsync<ApiResult<List<RedemptionModel>>>();
+            _redemptions = wrapper?.Data ?? [];
+            _redemptionPage = 1;
+        }
+        finally { _redemptionsLoading = false; }
+    }
+
+    private async Task LoadMemberCampaignsAsync()
+    {
+        try
+        {
+            var resp = await ApiClient.GetMemberCampaignsAsync(CompanyId, MemberId);
+            if (!resp.IsSuccessStatusCode) { _campaigns = []; return; }
+            var wrapper = await resp.Content.ReadFromJsonAsync<ApiResult<List<MemberCampaignDto>>>();
+            _campaigns = wrapper?.Data ?? [];
+        }
+        finally { _campaignsLoading = false; }
+    }
+
+    // ?? Helpers ????????????????????????????????????????????????????????????
+
+    private static string GetInitials(MemberDetailModel m)
+    {
+        if (!string.IsNullOrWhiteSpace(m.FirstName) && !string.IsNullOrWhiteSpace(m.LastName))
+            return $"{m.FirstName[0]}{m.LastName[0]}".ToUpper();
+        if (!string.IsNullOrWhiteSpace(m.FirstName))
+            return m.FirstName[..Math.Min(2, m.FirstName.Length)].ToUpper();
+        return m.MobileNumber[^2..];
+    }
+
+    private static string KindBadgeClass(TransactionModel tx) => tx.TransactionKind switch
+    {
+        "PointsEarned"                         => "kb kb-earned",
+        "PointsRedeemed"                       => "kb kb-redeemed",
+        "PointsExpired"                        => "kb kb-expired",
+        "BirthdayBonus"                        => "kb kb-birthday",
+        "WelcomeBonus"                         => "kb kb-welcome",
+        "Referral"                             => "kb kb-referral",
+        "ManualAdjustment" when tx.Points >= 0 => "kb kb-adj-pos",
+        "ManualAdjustment"                     => "kb kb-adj-neg",
+        _                                      => "kb kb-other"
+    };
+
+    private static string StatusBadgeClass(string status) => status switch
+    {
+        "Issued"    => "dbadge-active",
+        "Used"      => "dbadge-points",
+        "Expired"   => "dbadge-expired",
+        "Cancelled" => "dbadge-inactive",
+        _           => "dbadge-inactive"
+    };
+
+    private static string TranslateStatus(string status) => status switch
+    {
+        "Issued"    => "????????",
+        "Used"      => "???????????????",
+        "Expired"   => "?????",
+        "Cancelled" => "?????????",
+        _           => status
+    };
+
+    private static string GetCampaignStatusClass(string status) => status switch
+    {
+        "Sent"    => "dbadge-active",
+        "Failed"  => "dbadge-inactive",
+        "Pending" => "dbadge-points",
+        _         => "dbadge-inactive"
+    };
+
+    private static string TranslateCampaignStatus(string status) => status switch
+    {
+        "Sent"    => "????????",
+        "Failed"  => "???????",
+        "Pending" => "????????",
+        _         => status
+    };
+
+    private record ApiResult<T>(bool Success, T? Data, string? ErrorMessage);
+    private record PagedResult<T>(List<T> Items, int TotalCount, int Page, int PageSize);
+
+    private record MemberCampaignDto(
+        int CampaignId,
+        string CampaignName,
+        string Channel,
+        string? Subject,
+        string Status,
+        DateTime? SentAt
+    );
+
+    private record RedemptionModel(
+        int Id,
+        int MemberId,
+        string? MemberMobile,
+        int RewardTypeId,
+        string RewardTypeName,
+        int PointsSpent,
+        decimal Value,
+        string Status,
+        string? CouponCode,
+        DateTime? IssuedAt,
+        DateTime? UsedAt,
+        DateTime? ExpiresAt,
+        string? RedeemedAtStoreName,
+        DateTime CreatedAt
+    );
+
+    // ?? Request deletion ?????????????????????????????????????????????????????
+
+    private async Task RequestDeletionAsync()
+    {
+        if (_requestDeletionBusy) return;
+        var dlg = await DialogService.ShowDialogAsync<DeleteMemberDialog>(
+            new DeleteMemberDialog.Model(_member?.DisplayName ?? string.Empty),
+            new DialogParameters
+            {
+                Title = "???????? ??????",
+                Width = "520px",
+                Modal = true
+            });
+        var result = await dlg.Result;
+        if (result.Cancelled || result.Data is not DeleteMemberDialog.DeleteChoice choice) return;
+
+        _requestDeletionBusy = true;
+        try
+        {
+            await RefreshTokenAsync();
+            if (choice == DeleteMemberDialog.DeleteChoice.Instant)
+            {
+                var resp = await ApiClient.HardDeleteMemberAsync(CompanyId, MemberId);
+                if (resp.IsSuccessStatusCode)
+                {
+                    ToastService.ShowSuccess("?? ????? ?????????? ????????.");
+                    Navigation.NavigateTo($"/companies/{CompanyId}/members");
+                }
+                else
+                {
+                    ToastService.ShowError(await ReadApiErrorAsync(resp, "???????? ?????????."));
+                }
+            }
+            else
+            {
+                var resp = await ApiClient.RequestMemberDeletionAsync(CompanyId, MemberId);
+                if (resp.IsSuccessStatusCode)
+                {
+                    ToastService.ShowSuccess("?? ?????? ????????? ????????????. ? ??????????? ?? ????????? ?? 20 ??????.");
+                    await LoadMemberAsync();
+                }
+                else
+                {
+                    ToastService.ShowError(await ReadApiErrorAsync(resp, "???????? ????????? ?????????."));
+                }
+            }
+        }
+        catch (Exception)
+        {
+            ToastService.ShowError("???????? ?????????. ???????? ????????? ??????.");
+        }
+        finally { _requestDeletionBusy = false; }
+    }
+
+    // ?? Cancel deletion ????????????????????????????????????????????????????
+
+    private async Task CancelDeletionAsync()
+    {
+        if (_cancelDeletionBusy) return;
+        _cancelDeletionBusy = true;
+        try
+        {
+            await RefreshTokenAsync();
+            var resp = await ApiClient.CancelMemberDeletionAsync(CompanyId, MemberId);
+            if (resp.IsSuccessStatusCode)
+            {
+                ToastService.ShowSuccess("Deletion request cancelled. Account re-enabled.");
+                await LoadMemberAsync();
+            }
+            else
+            {
+                ToastService.ShowError("Failed to cancel deletion request.");
+            }
+        }
+        finally { _cancelDeletionBusy = false; }
+    }
+
+    // ?? Limit override ?????????????????????????????????????????????????????
+
+    private async Task ToggleLimitOverrideAsync()
+    {
+        if (_limitBusy) return;
+        _limitBusy = true;
+        try
+        {
+            await RefreshTokenAsync();
+            var resp = await ApiClient.UpdateMemberLimitOverrideAsync(CompanyId, MemberId, new { BypassDailyReceiptLimit = _bypassLimit });
+            if (resp.IsSuccessStatusCode)
+                ToastService.ShowSuccess(_bypassLimit ? "?? ???????? ???? ?????????? ???????????? ??? ???? ?? ?????." : "?? ???????? ???? ?????????? ??????????????.");
+            else
+                ToastService.ShowError("???????? ?????????? ???????? ?????.");
+        }
+        finally { _limitBusy = false; }
+    }
+
+    // ?? Card and address ???????????????????????????????????????????????????
+
+    private void OpenCardAddressDialog()
+    {
+        _cardAddrCard = _member?.PhysicalCardNumber ?? string.Empty;
+        _cardAddrAddress = _member?.Address ?? string.Empty;
+        _cardAddrCity = _member?.City ?? string.Empty;
+        _cardAddrPostCode = _member?.PostCode ?? string.Empty;
+        _cardAddrMessage = null;
+        _cardAddrHidden = false;
+    }
+
+    private static bool IsOptionalGreekPostCode(string value)
+    {
+        var trimmed = value.Trim();
+        if (trimmed.Length == 0) return true;
+        if (trimmed.Length != 5) return false;
+        foreach (var c in trimmed)
+            if (!char.IsDigit(c)) return false;
+        return true;
+    }
+
+    private async Task SaveCardAddressAsync()
+    {
+        if (_cardAddrBusy || !IsCardAddressPostCodeValid) return;
+        _cardAddrBusy = true;
+        _cardAddrMessage = null;
+        try
+        {
+            await RefreshTokenAsync();
+            var resp = await ApiClient.UpdateMemberCardAddressAsync(CompanyId, MemberId, new
+            {
+                PhysicalCardNumber = _cardAddrCard.Trim(),
+                Address = _cardAddrAddress.Trim(),
+                City = _cardAddrCity.Trim(),
+                PostCode = _cardAddrPostCode.Trim()
+            });
+            if (resp.IsSuccessStatusCode)
+            {
+                ToastService.ShowSuccess("?? ???????? ?????? ??? ?????????? ????????????.");
+                _cardAddrHidden = true;
+                await LoadMemberAsync();
+            }
+            else
+            {
+                _cardAddrMessage = await ReadCardAddressErrorAsync(resp);
+            }
+        }
+        catch (Exception)
+        {
+            _cardAddrMessage = "? ????????? ???????. ???????? ????????? ????.";
+        }
+        finally { _cardAddrBusy = false; }
+    }
+
+    private static async Task<string> ReadCardAddressErrorAsync(HttpResponseMessage resp)
+    {
+        string? code = null;
+        try
+        {
+            var envelope = await resp.Content.ReadFromJsonAsync<ApiResponse<object>>();
+            code = envelope?.ErrorMessage;
+        }
+        catch
+        {
+            // Fall through to the generic message when the body is not an ApiResponse.
+        }
+
+        return code switch
+        {
+            "CardNumberInUse" => "? ??????? ?????? ??????????????? ??? ??? ???? ?????.",
+            "InvalidPostCode" => "? ?.?. ?????? ?? ????? 5 ?????.",
+            "InvalidCardNumber" => "? ??????? ?????? ????? ???? ???????.",
+            "InvalidAddress" => "? ????????? ????? ???? ??????.",
+            "InvalidCity" => "? ???? ????? ???? ??????.",
+            "MemberNotFound" => "?? ????? ??? ???????.",
+            _ => "? ????????? ???????. ???????? ????????? ????."
+        };
+    }
+
+    // ?? Manual adjustment ??????????????????????????????????????????????????
+
+    private async Task SubmitAdjustmentAsync()
+    {
+        if (_adjBusy || string.IsNullOrWhiteSpace(_adjNotes) || _adjPoints == 0) return;
+        _adjBusy = true;
+        _adjMessage = null;
+        try
+        {
+            await RefreshTokenAsync();
+            var resp = await ApiClient.AdjustPointsAsync(CompanyId, new
+            {
+                MemberId = MemberId,
+                Points   = _adjPoints,
+                Notes    = _adjNotes.Trim()
+            });
+
+            if (resp.IsSuccessStatusCode)
+            {
+                _adjSuccess = true;
+                _adjMessage = $"{(_adjPoints > 0 ? "+" : "")}{_adjPoints} ?????? ???????????? ????????.";
+                _adjPoints  = 0;
+                _adjNotes   = string.Empty;
+                await LoadMemberAsync();
+                _transactions = null;
+                _txPage = 1;
+                if (_activeDataTab == "transactions")
+                {
+                    _txLoading = true;
+                    await LoadTransactionsAsync();
+                }
+            }
+            else
+            {
+                _adjSuccess = false;
+                _adjMessage = "? ???????? ???????. ???????? ????????? ????.";
+            }
+        }
+        finally { _adjBusy = false; }
+    }
+
+    // ?? CSV exports ????????????????????????????????????????????????????????
+
+    private static string CsvEscape(string? value)
+    {
+        if (value is null) return "";
+        if (value.Contains(',') || value.Contains('"') || value.Contains('\n'))
+            return $"\"{value.Replace("\"", "\"\"")}\"";
+        return value;
+    }
+
+    private string BuildReceiptsCsv()
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("??/???,???????,ID ?????????,???? (EUR),?????,??????,???? ?????????????,URL");
+        foreach (var r in _receipts ?? [])
+        {
+            sb.AppendLine(string.Join(',',
+                CsvEscape(r.ReceiptDateTime.ToLocalTime().ToString("dd/MM/yyyy HH:mm")),
+                CsvEscape(r.ProviderDisplay),
+                CsvEscape(r.Id),
+                r.TotalValue.ToString("N2"),
+                r.Litres > 0 ? r.Litres.ToString("N2") : "",
+                r.PointsAwarded.ToString(),
+                CsvEscape(r.ScanSourceDisplay),
+                CsvEscape(r.QrUrl)));
+        }
+        return sb.ToString();
+    }
+
+    private string BuildTransactionsCsv(IEnumerable<TransactionModel> transactions)
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("??/???,?????,??????,???? (EUR),????,??????????");
+        foreach (var t in transactions)
+        {
+            sb.AppendLine(string.Join(',',
+                CsvEscape(t.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")),
+                CsvEscape(t.KindDisplay),
+                t.PointsDisplay,
+                t.Value != 0 ? t.Value.ToString("N2") : "",
+                CsvEscape(t.ExpiresAt?.ToString("dd/MM/yyyy")),
+                CsvEscape(t.Notes)));
+        }
+        return sb.ToString();
+    }
+
+    private string BuildRedemptionsCsv()
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("??????? ?????????,???????????,??????,?????,????,???? (EUR),??????,?????????");
+        foreach (var r in _redemptions ?? [])
+        {
+            sb.AppendLine(string.Join(',',
+                CsvEscape(r.CouponCode),
+                CsvEscape(r.RewardTypeName),
+                CsvEscape(r.IssuedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")),
+                CsvEscape(r.UsedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")),
+                CsvEscape(r.ExpiresAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")),
+                r.Value.ToString("N2"),
+                r.PointsSpent.ToString(),
+                CsvEscape(r.Status)));
+        }
+        return sb.ToString();
+    }
+
+    private async Task DownloadReceiptsCsvAsync()
+    {
+        var filename = $"receipts_{_member?.MobileNumber}_{DateTime.Today:yyyyMMdd}.csv";
+        await JS.InvokeVoidAsync("udowclUtils.downloadCsv", filename, BuildReceiptsCsv());
+    }
+
+    private async Task DownloadTransactionsCsvAsync()
+    {
+        _txExporting = true;
+        try
+        {
+            var resp = await ApiClient.ExportMemberTransactionsAsync(CompanyId, MemberId,
+                string.IsNullOrWhiteSpace(_txKind) ? null : _txKind,
+                string.IsNullOrWhiteSpace(_txSearch) ? null : _txSearch);
+            if (!resp.IsSuccessStatusCode)
+            {
+                ToastService.ShowError("? ??????? ???????. ???????? ????????? ????.");
+                return;
+            }
+            var wrapper = await resp.Content.ReadFromJsonAsync<ApiResult<List<TransactionModel>>>();
+            var rows = wrapper?.Data ?? [];
+            var filename = $"points_log_{_member?.MobileNumber}_{DateTime.Today:yyyyMMdd}.csv";
+            await JS.InvokeVoidAsync("udowclUtils.downloadCsv", filename, BuildTransactionsCsv(rows));
+        }
+        catch
+        {
+            ToastService.ShowError("? ??????? ???????. ???????? ????????? ????.");
+        }
+        finally { _txExporting = false; }
+    }
+
+    private async Task DownloadRedemptionsCsvAsync()
+    {
+        var filename = $"redemptions_{_member?.MobileNumber}_{DateTime.Today:yyyyMMdd}.csv";
+        await JS.InvokeVoidAsync("udowclUtils.downloadCsv", filename, BuildRedemptionsCsv());
+    }
+}

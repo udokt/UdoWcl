@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="Weather" xml:space="preserve"><value>Καιρός</value></data>
+  <data name="WeatherDemoText" xml:space="preserve"><value>Αυτό το στοιχείο δείχνει δεδομένα που φορτώνονται από μια υπηρεσία backend.</value></data>
+  <data name="Date" xml:space="preserve"><value>Ημερομηνία</value></data>
+  <data name="TempC" xml:space="preserve"><value>Θερμοκρασία (°C)</value></data>
+  <data name="TempF" xml:space="preserve"><value>Θερμοκρασία (°F)</value></data>
+  <data name="Summary" xml:space="preserve"><value>Περίληψη</value></data>
+</root>

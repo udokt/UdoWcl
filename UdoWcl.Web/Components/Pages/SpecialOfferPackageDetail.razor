@@ -1,0 +1,422 @@
+@page "/companies/{CompanyId:int}/special-offer-packages/{PackageId:int}"
+@layout DashboardLayout
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.SpecialOfferPackageDetail> L
+@using System.Globalization
+@using System.Net
+@using System.Net.Http.Json
+@using Microsoft.Extensions.Localization
+@using UdoWcl.Web.Models
+
+<PageTitle>@string.Format("{0} — udo", _report?.Name ?? L["PageTitle"])</PageTitle>
+
+<style>
+    .spd-head { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: .5rem 0 .25rem; }
+    .spd-head h2 { margin: 0; flex: 1; min-width: 240px; }
+    .spd-sub { color: var(--neutral-foreground-hint); margin-bottom: 1rem; }
+    .spd-back { color: var(--accent-fill-rest); text-decoration: none; font-size: .9rem; }
+    .spd-status { padding: .15rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+    .spd-status-Live { background: #dcfce7; color: #15803d; }
+    .spd-status-Scheduled { background: #dbeafe; color: #1d4ed8; }
+    .spd-status-Ended, .spd-status-Inactive { background: var(--neutral-layer-3); color: var(--neutral-foreground-hint); }
+    .spd-status-OutOfStock { background: #fee2e2; color: #b91c1c; }
+    .spd-range {
+        display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; padding: .75rem 1rem; margin-bottom: 1rem;
+        background: var(--neutral-layer-1); border: 1px solid var(--neutral-stroke-layer-rest); border-radius: 8px;
+    }
+    .spd-range-label { color: var(--neutral-foreground-hint); font-size: .85rem; margin-left: auto; align-self: center; }
+    .spd-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .spd-kpi { background: var(--neutral-layer-1); border: 1px solid var(--neutral-stroke-layer-rest); border-radius: 8px; padding: 1rem; }
+    .spd-kpi-label { color: var(--neutral-foreground-hint); font-size: .8rem; cursor: help; }
+    .spd-kpi-value { font-weight: 700; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+    .spd-kpi-sub { font-size: .78rem; color: var(--neutral-foreground-hint); margin-top: 2px; }
+    .spd-card { background: var(--neutral-layer-1); border: 1px solid var(--neutral-stroke-layer-rest); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    .spd-card h3 { margin: 0 0 .75rem; font-size: 1rem; }
+    .spd-split { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--neutral-layer-3); }
+    .spd-split div { height: 100%; }
+    .spd-c-used { background: #16a34a; }
+    .spd-c-expired { background: #f59e0b; }
+    .spd-c-lost { background: #60a5fa; }
+    .spd-c-voided { background: #9ca3af; }
+    .spd-c-open { background: #e5e7eb; }
+    .spd-legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .85rem; margin-top: .5rem; }
+    .spd-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+    .spd-share { height: 8px; border-radius: 4px; background: var(--neutral-layer-3); overflow: hidden; min-width: 80px; }
+    .spd-share div { height: 100%; background: #8b5cf6; }
+    .spd-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .spd-table th { text-align: left; color: var(--neutral-foreground-hint); font-weight: 600; padding: .4rem .5rem; border-bottom: 1px solid var(--neutral-stroke-rest); }
+    .spd-table td { padding: .4rem .5rem; border-bottom: 1px solid var(--neutral-stroke-layer-rest); }
+    .spd-num { text-align: right; font-variant-numeric: tabular-nums; }
+    .spd-warn { color: #b45309; font-weight: 600; }
+    .spd-muted { color: var(--neutral-foreground-hint); }
+    .spd-foot { font-size: .78rem; color: var(--neutral-foreground-hint); margin-top: 1.5rem; }
+    .spd-foot li { margin-bottom: .25rem; }
+</style>
+
+<a class="spd-back" href="@($"/companies/{CompanyId}/special-offers")">← @L["BackToOffers"]</a>
+
+@if (_notFound)
+{
+    <FluentMessageBar Intent="MessageIntent.Warning" style="margin-top:1rem">@L["NotFound"]</FluentMessageBar>
+    return;
+}
+
+<div class="spd-head">
+    <h2>@(_report?.Name ?? "…")</h2>
+    @if (_report is not null)
+    {
+        <span class="spd-status spd-status-@_report.Status">@L[$"Status_{_report.Status}"]</span>
+    }
+    <FluentButton IconStart="@(new Icons.Regular.Size16.Building())" Disabled="@(_report is null)"
+                  OnClick="OpenStationsAsync">@L["Stations"]</FluentButton>
+</div>
+@if (_report is not null)
+{
+    <div class="spd-sub">@string.Format(L["Subtitle"], _report.Options.Count(o => o.IsCurrentOption)) · @ValidityText()</div>
+}
+
+<div class="spd-range">
+    @foreach (var days in new[] { 7, 30, 90 })
+    {
+        var d = days;
+        <FluentButton Appearance="@(_preset == d.ToString() ? Appearance.Accent : Appearance.Outline)"
+                      OnClick="@(() => ApplyPresetAsync(d))">@L[$"Last{d}"]</FluentButton>
+    }
+    <FluentDatePicker @bind-Value="_customFrom" Culture="_dateCulture" Label="@L["From"]" style="width:150px" />
+    <FluentDatePicker @bind-Value="_customTo" Culture="_dateCulture" Label="@L["To"]" style="width:150px" />
+    <FluentButton Appearance="@(_preset == "custom" ? Appearance.Accent : Appearance.Outline)"
+                  OnClick="ApplyCustomAsync">@L["Apply"]</FluentButton>
+    <span class="spd-range-label">@FormatDate(_from) – @FormatDate(_to)</span>
+</div>
+
+@if (_loadFailed)
+{
+    <FluentMessageBar Intent="MessageIntent.Error">
+        @L["LoadFailed"]
+        <FluentButton Appearance="Appearance.Stealth" OnClick="LoadReportAsync" style="margin-left:.5rem">@L["Retry"]</FluentButton>
+    </FluentMessageBar>
+}
+else if (_report is null)
+{
+    <FluentProgressRing style="margin:2rem auto;display:block" />
+}
+else
+{
+    var t = _report.Totals;
+
+    <div class="spd-kpis">
+        <div class="spd-kpi">
+            <div class="spd-kpi-label" title="@L["KpiPurchasesHint"]">@L["KpiPurchases"] ⓘ</div>
+            <div class="spd-kpi-value">@t.Cycles.ToString("N0")</div>
+        </div>
+        <div class="spd-kpi">
+            <div class="spd-kpi-label" title="@L["KpiUsedHint"]">@L["KpiUsed"] ⓘ</div>
+            <div class="spd-kpi-value">@t.UsedCycles.ToString("N0")</div>
+        </div>
+        <div class="spd-kpi">
+            <div class="spd-kpi-label" title="@L["KpiTakeUpHint"]">@L["KpiTakeUp"] ⓘ</div>
+            <div class="spd-kpi-value">@(t.TakeUpPercent is { } p ? p.ToString("0.#") + "%" : "—")</div>
+            @if (t.TakeUpPercent is null)
+            {
+                <div class="spd-kpi-sub">@L["NotEnoughData"]</div>
+            }
+        </div>
+        <div class="spd-kpi">
+            <div class="spd-kpi-label" title="@L["KpiFullChoiceHint"]">@L["KpiFullChoice"] ⓘ</div>
+            <div class="spd-kpi-value">@(t.FullChoicePercent is { } fc ? fc.ToString("0.#") + "%" : "—")</div>
+            <div class="spd-kpi-sub">@string.Format(L["OfPurchases"], t.FullChoiceCycles, t.Cycles)</div>
+        </div>
+        <div class="spd-kpi">
+            <div class="spd-kpi-label">@L["KpiMembers"]</div>
+            <div class="spd-kpi-value">@t.UniqueMembers.ToString("N0")</div>
+        </div>
+        <div class="spd-kpi">
+            <div class="spd-kpi-label" title="@L["KpiCashHint"]">@L["KpiCash"] ⓘ</div>
+            <div class="spd-kpi-value">@FormatMoney(t.CashCollected)</div>
+        </div>
+        <div class="spd-kpi">
+            <div class="spd-kpi-label" title="@L["KpiNetCostHint"]">@L["KpiNetCost"] ⓘ</div>
+            <div class="spd-kpi-value">@(t.NetCost is { } net ? FormatMoney(net) : "—")</div>
+            <div class="spd-kpi-sub">
+                @string.Format(L["ProductCostSub"], FormatMoney(t.ProductCost))
+                @if (t.CostUnknownCount > 0)
+                {
+                    <br />@string.Format(L["CostUnknownCount"], t.CostUnknownCount)
+                }
+            </div>
+        </div>
+        <div class="spd-kpi">
+            <div class="spd-kpi-label">@L["KpiStock"]</div>
+            <div class="spd-kpi-value">@t.StockLeft.ToString("N0")</div>
+        </div>
+    </div>
+
+    <div class="spd-card">
+        <h3>@L["OutcomeTitle"]</h3>
+        @if (t.Cycles == 0)
+        {
+            <div class="spd-muted">@L["NoPurchases"]</div>
+        }
+        else
+        {
+            var outcomes = new (string Key, string Css, int Count)[]
+            {
+                ("Outcome_Used", "spd-c-used", t.UsedCycles),
+                ("Outcome_Expired", "spd-c-expired", t.ExpiredCycles),
+                ("Outcome_Lost", "spd-c-lost", t.LostToOtherOfferCycles),
+                ("Outcome_Voided", "spd-c-voided", t.VoidedCycles),
+                ("Outcome_Open", "spd-c-open", t.OpenCycles),
+            };
+            <div class="spd-split">
+                @foreach (var o in outcomes.Where(o => o.Count > 0))
+                {
+                    <div class="@o.Css" style="width:@Pct(o.Count, t.Cycles)%" title="@L[o.Key]: @o.Count"></div>
+                }
+            </div>
+            <div class="spd-legend">
+                @foreach (var o in outcomes)
+                {
+                    <span><i class="@o.Css"></i>@L[o.Key]: <strong>@o.Count</strong></span>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="spd-card">
+        <h3>@L["ChoiceTitle"]</h3>
+        <table class="spd-table">
+            <thead>
+                <tr>
+                    <th>@L["ColOption"]</th>
+                    <th class="spd-num" title="@L["ColOfferedHint"]">@L["ColOffered"]</th>
+                    <th class="spd-num">@L["ColChosen"]</th>
+                    <th title="@L["ColShareHint"]">@L["ColShare"]</th>
+                    <th class="spd-num">@L["ColCash"]</th>
+                    <th class="spd-num">@L["ColCost"]</th>
+                    <th class="spd-num">@L["ColStock"]</th>
+                    <th class="spd-num" title="@L["ColUnavailableHint"]">@L["ColUnavailable"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in _report.Options)
+                {
+                    <tr>
+                        <td>
+                            <a class="spd-back" href="@($"/companies/{CompanyId}/special-offers/{o.SpecialOfferId}")">@o.Name</a>
+                            <div class="spd-muted">@o.ProductName · @FormatMoney(o.CashPrice)@(o.UnitCost is { } uc ? $" · {L["UnitCostShort"]} {FormatMoney(uc)}" : "")</div>
+                            @if (!o.IsCurrentOption)
+                            {
+                                <div class="spd-muted">@L["FormerOption"]</div>
+                            }
+                        </td>
+                        <td class="spd-num">@o.Offered</td>
+                        <td class="spd-num">@o.Chosen</td>
+                        <td>
+                            @if (o.ChoiceSharePercent is { } share)
+                            {
+                                <div>@share.ToString("0.#")%</div>
+                                <div class="spd-share"><div style="width:@share.ToString("0.#", CultureInfo.InvariantCulture)%"></div></div>
+                            }
+                            else
+                            {
+                                <span class="spd-muted">—</span>
+                            }
+                        </td>
+                        <td class="spd-num">@FormatMoney(o.CashCollected)</td>
+                        <td class="spd-num">
+                            @FormatMoney(o.ProductCost)
+                            @if (o.CostUnknownCount > 0)
+                            {
+                                <div class="spd-warn" title="@L["CostUnknownHint"]">+@o.CostUnknownCount ?</div>
+                            }
+                        </td>
+                        <td class="spd-num">@o.StockLeft</td>
+                        <td class="spd-num @(o.StationsUnavailableNow > 0 ? "spd-warn" : null)">@o.StationsUnavailableNow</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="spd-card">
+        <h3>@L["StationsTitle"]</h3>
+        @if (_report.Stations.Count == 0)
+        {
+            <div class="spd-muted">@L["NoStations"]</div>
+        }
+        else
+        {
+            <table class="spd-table">
+                <thead>
+                    <tr>
+                        <th>@L["ColStation"]</th>
+                        <th class="spd-num">@L["KpiPurchases"]</th>
+                        <th class="spd-num">@L["KpiUsed"]</th>
+                        <th class="spd-num">@L["KpiTakeUp"]</th>
+                        <th class="spd-num">@L["KpiFullChoice"]</th>
+                        <th class="spd-num" title="@L["ColOptionsOffHint"]">@L["ColOptionsOff"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in _report.Stations)
+                    {
+                        <tr>
+                            <td>@s.StoreName</td>
+                            <td class="spd-num">@s.Cycles</td>
+                            <td class="spd-num">@s.UsedCycles</td>
+                            <td class="spd-num">@(s.TakeUpPercent is { } tp ? tp.ToString("0.#") + "%" : "—")</td>
+                            <td class="spd-num">@s.FullChoiceCycles</td>
+                            <td class="spd-num @(s.OptionsUnavailableNow > 0 ? "spd-warn" : null)">@s.OptionsUnavailableNow</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <ul class="spd-foot">
+        <li>@L["FootPurchase"]</li>
+        <li>@L["FootTakeUp"]</li>
+        <li>@L["FootLost"]</li>
+        <li>@L["FootCost"]</li>
+    </ul>
+}
+
+@code {
+    [Parameter] public int CompanyId { get; set; }
+    [Parameter] public int PackageId { get; set; }
+
+    private const int MaxRangeDays = 366;
+
+    private SpecialOfferPackageReportModel? _report;
+    private bool _loadFailed;
+    private bool _notFound;
+
+    private string _preset = "30";
+    private DateOnly _from;
+    private DateOnly _to;
+    private DateTime? _customFrom;
+    private DateTime? _customTo;
+
+    protected override void OnInitialized()
+    {
+        _to = AthensToday();
+        _from = _to.AddDays(-29);
+        _customFrom = _from.ToDateTime(TimeOnly.MinValue);
+        _customTo = _to.ToDateTime(TimeOnly.MinValue);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        await LoadReportAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadReportAsync()
+    {
+        _loadFailed = false;
+        try
+        {
+            var res = await ApiClient.GetSpecialOfferPackageReportAsync(CompanyId, PackageId, _from, _to);
+            if (res.StatusCode == HttpStatusCode.NotFound)
+            {
+                _notFound = true;
+                return;
+            }
+            if (res.IsSuccessStatusCode)
+            {
+                _report = (await res.Content.ReadFromJsonAsync<ApiEnv<SpecialOfferPackageReportModel>>())?.Data;
+                _loadFailed = _report is null;
+                return;
+            }
+        }
+        catch (HttpRequestException) { }
+        catch (System.Text.Json.JsonException) { }
+
+        _loadFailed = true;
+    }
+
+    private async Task ApplyPresetAsync(int days)
+    {
+        _preset = days.ToString();
+        _to = AthensToday();
+        _from = _to.AddDays(-(days - 1));
+        _customFrom = _from.ToDateTime(TimeOnly.MinValue);
+        _customTo = _to.ToDateTime(TimeOnly.MinValue);
+        await LoadReportAsync();
+    }
+
+    private async Task ApplyCustomAsync()
+    {
+        if (_customFrom is null || _customTo is null) return;
+        var f = DateOnly.FromDateTime(_customFrom.Value);
+        var t = DateOnly.FromDateTime(_customTo.Value);
+        if (f > t || t.DayNumber - f.DayNumber + 1 > MaxRangeDays)
+        {
+            ToastService.ShowWarning(L["RangeInvalid"]);
+            return;
+        }
+        _preset = "custom";
+        (_from, _to) = (f, t);
+        await LoadReportAsync();
+    }
+
+    private async Task OpenStationsAsync()
+    {
+        var dialog = await DialogService.ShowDialogAsync<SpecialOfferPackageStationsDialog>(
+            new SpecialOfferPackageStationsDialogRow(CompanyId, PackageId),
+            new DialogParameters { Title = string.Format(L["StationsDialogTitle"], _report?.Name), Width = "1100px" });
+
+        await dialog.Result;
+        await LoadReportAsync();
+        StateHasChanged();
+    }
+
+    private string ValidityText()
+    {
+        if (_report is null) return string.Empty;
+        var from = _report.ValidFrom is { } vf ? FormatDate(DateOnly.FromDateTime(ToAthens(vf))) : "…";
+        var to = _report.ValidTo is { } vt ? FormatDate(DateOnly.FromDateTime(ToAthens(vt))) : "…";
+        return $"{from} – {to}";
+    }
+
+    private static string Pct(int value, int total)
+        => (total <= 0 ? 0 : value * 100.0 / total).ToString("0.##", CultureInfo.InvariantCulture);
+
+    private static string FormatMoney(decimal value) => value.ToString("N2", CultureInfo.InvariantCulture) + " €";
+
+    private static string FormatDate(DateOnly date) => date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+    private static readonly TimeZoneInfo Athens = FindAthens();
+
+    private static TimeZoneInfo FindAthens()
+    {
+        try { return TimeZoneInfo.FindSystemTimeZoneById("Europe/Athens"); }
+        catch (TimeZoneNotFoundException) { }
+        try { return TimeZoneInfo.FindSystemTimeZoneById("GTB Standard Time"); }
+        catch (TimeZoneNotFoundException) { }
+        return TimeZoneInfo.Local;
+    }
+
+    private static DateTime ToAthens(DateTime utc)
+        => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Athens);
+
+    private static DateOnly AthensToday() => DateOnly.FromDateTime(ToAthens(DateTime.UtcNow));
+
+    private static readonly CultureInfo _dateCulture = CreateDateCulture();
+
+    private static CultureInfo CreateDateCulture()
+    {
+        var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+        culture.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
+        return culture;
+    }
+
+    private record ApiEnv<T>(T? Data);
+}

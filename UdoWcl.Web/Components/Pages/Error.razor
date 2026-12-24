@@ -1,0 +1,38 @@
+﻿@page "/Error"
+@using System.Diagnostics
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.Error> L
+
+<PageTitle>@L["ErrorTitle"]</PageTitle>
+
+<h1 class="text-danger">@L["ErrorHeading"]</h1>
+<h2 class="text-danger">@L["ErrorProcessingRequest"]</h2>
+
+@if (ShowRequestId)
+{
+    <p>
+        <strong>@L["RequestIdLabel"]:</strong> <code>@requestId</code>
+    </p>
+}
+
+<h3>@L["DevelopmentMode"]</h3>
+<p>
+    @L["DevelopmentModeDescription"]
+</p>
+<p>
+    <strong>@L["DevEnvWarningStrong"]</strong>
+    @L["DevEnvWarningText"]
+</p>
+
+@code{
+    [CascadingParameter]
+    public HttpContext? HttpContext { get; set; }
+
+    private string? requestId;
+    private bool ShowRequestId => !string.IsNullOrEmpty(requestId);
+
+    protected override void OnInitialized()
+    {
+        requestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+    }
+}

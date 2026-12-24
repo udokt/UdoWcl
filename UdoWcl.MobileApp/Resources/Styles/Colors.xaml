@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Brand Palette -->
+    <Color x:Key="Primary">#0E63B1</Color>
+    <Color x:Key="PrimaryDark">#0A4D8A</Color>
+    <Color x:Key="Accent">#5FB611</Color>
+    <Color x:Key="AccentDark">#4A8F0E</Color>
+    <Color x:Key="Error">#C71712</Color>
+    <Color x:Key="ErrorDark">#9F120E</Color>
+
+    <!-- Light Theme -->
+    <Color x:Key="BackgroundLight">#FFFFFF</Color>
+    <Color x:Key="SurfaceLight">#F5F5F5</Color>
+    <Color x:Key="SurfaceElevatedLight">#FFFFFF</Color>
+    <Color x:Key="CardBackgroundLight">#FFFFFF</Color>
+    <Color x:Key="TextPrimaryLight">#1F1F1F</Color>
+    <Color x:Key="TextSecondaryLight">#616161</Color>
+    <Color x:Key="TextMutedLight">#9E9E9E</Color>
+    <Color x:Key="DividerLight">#E0E0E0</Color>
+
+    <!-- Dark Theme -->
+    <Color x:Key="BackgroundDark">#0B0F19</Color>
+    <Color x:Key="SurfaceDark">#111827</Color>
+    <Color x:Key="SurfaceElevatedDark">#1F2937</Color>
+    <Color x:Key="CardBackgroundDark">#111827</Color>
+    <Color x:Key="TextPrimaryDark">#F9FAFB</Color>
+    <Color x:Key="TextSecondaryDark">#9CA3AF</Color>
+    <Color x:Key="TextMutedDark">#6B7280</Color>
+    <Color x:Key="DividerDark">#1F2937</Color>
+
+    <!-- Active Theme Colors (Dynamic) - Use Brushes for AppThemeBinding -->
+    <SolidColorBrush x:Key="BackgroundBrush" Color="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+    <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}" />
+    <SolidColorBrush x:Key="CardBrush" Color="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+    <SolidColorBrush x:Key="DividerBrush" Color="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}" />
+
+    <!-- Active Theme Color Aliases (use light theme as default fallback) -->
+    <Color x:Key="Background">#FFFFFF</Color>
+    <Color x:Key="Surface">#F5F5F5</Color>
+    <Color x:Key="SurfaceElevated">#FFFFFF</Color>
+    <Color x:Key="CardBackground">#FFFFFF</Color>
+    <Color x:Key="TextPrimary">#1F1F1F</Color>
+    <Color x:Key="TextSecondary">#616161</Color>
+    <Color x:Key="TextMuted">#9E9E9E</Color>
+    <Color x:Key="Divider">#E0E0E0</Color>
+
+    <!-- Status Colors -->
+    <Color x:Key="Success">#5FB611</Color>
+    <Color x:Key="Warning">#F59E0B</Color>
+
+    <!-- Misc -->
+    <Color x:Key="White">White</Color>
+    <Color x:Key="Black">Black</Color>
+    <Color x:Key="Gray100">#E1E1E1</Color>
+    <Color x:Key="Gray200">#C8C8C8</Color>
+    <Color x:Key="Gray300">#ACACAC</Color>
+    <Color x:Key="Gray400">#919191</Color>
+    <Color x:Key="Gray500">#6E6E6E</Color>
+    <Color x:Key="Gray600">#404040</Color>
+    <Color x:Key="Gray900">#212121</Color>
+    <Color x:Key="Gray950">#141414</Color>
+
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource Accent}"/>
+    <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}"/>
+    <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}"/>
+    <SolidColorBrush x:Key="Gray100Brush" Color="{StaticResource Gray100}"/>
+    <SolidColorBrush x:Key="Gray200Brush" Color="{StaticResource Gray200}"/>
+    <SolidColorBrush x:Key="Gray300Brush" Color="{StaticResource Gray300}"/>
+    <SolidColorBrush x:Key="Gray400Brush" Color="{StaticResource Gray400}"/>
+    <SolidColorBrush x:Key="Gray500Brush" Color="{StaticResource Gray500}"/>
+    <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
+    <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
+    <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+
+    <!-- Hero image overlay gradient (darkening scrim over card/header images) -->
+    <Color x:Key="HeroOverlayTop">#99000000</Color>
+    <Color x:Key="HeroOverlayBottom">#AA000000</Color>
+    <!-- Semi-transparent white text used over dark hero/gradient backgrounds -->
+    <Color x:Key="OverlayText">#B8FFFFFF</Color>
+
+    <!-- Info notice / privacy banner (tinted border card) -->
+    <Color x:Key="InfoNoticeStrokeLight">#D0E5FA</Color>
+    <Color x:Key="InfoNoticeBackgroundLight">#F0F7FF</Color>
+    <Color x:Key="InfoNoticeBackgroundDark">#1A2535</Color>
+
+    <!-- Accent-tinted badge/pill background (derived from Primary at low opacity) -->
+    <Color x:Key="AccentTintBackgroundLight">#120E63B1</Color>
+    <Color x:Key="AccentTintBackgroundDark">#200E63B1</Color>
+    <Color x:Key="AccentTintGradientEndLight">#060E63B1</Color>
+
+    <!-- Reward card gradients (Primary-to-Accent tint, low opacity) -->
+    <Color x:Key="RewardCardGradientStartLight">#120E63B1</Color>
+    <Color x:Key="RewardCardGradientStartDark">#200E63B1</Color>
+    <Color x:Key="RewardCardGradientEndLight">#0A5FB611</Color>
+    <Color x:Key="RewardCardGradientEndDark">#185FB611</Color>
+
+    <!-- Category card gradients (Accent-to-Primary tint, low opacity) -->
+    <Color x:Key="CategoryCardGradientStartLight">#0E5FB611</Color>
+    <Color x:Key="CategoryCardGradientStartDark">#1A5FB611</Color>
+    <Color x:Key="CategoryCardGradientEndLight">#060E63B1</Color>
+    <Color x:Key="CategoryCardGradientEndDark">#120E63B1</Color>
+</ResourceDictionary>

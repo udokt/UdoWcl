@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="UdoWcl.MobileApp.Controls.SkeletonBox"
+             x:Name="Root">
+    <ContentView.Content>
+        <Border StrokeThickness="0"
+                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevated}, Dark={StaticResource SurfaceElevatedDark}}"
+                StrokeShape="RoundRectangle 6"
+                Padding="0">
+            <Grid>
+                <BoxView x:Name="Box" BackgroundColor="Transparent" Opacity="1" />
+            </Grid>
+        </Border>
+    </ContentView.Content>
+</ContentView>

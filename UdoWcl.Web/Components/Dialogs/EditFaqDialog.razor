@@ -1,0 +1,89 @@
+@implements IDialogContentComponent<FaqFormModel>
+
+<FluentDialogHeader ShowDismiss="true">
+    <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Gap="8">
+        <FluentIcon Value="@(new Icons.Regular.Size20.ChatHelp())" Color="Color.Accent" />
+        <FluentLabel Typo="Typography.Body">
+            <strong>@(Content.Id == 0 ? "New FAQ Entry" : "Edit FAQ Entry")</strong>
+        </FluentLabel>
+    </FluentStack>
+</FluentDialogHeader>
+
+<FluentDialogBody>
+    <EditForm EditContext="@_editContext" OnValidSubmit="SaveValidated">
+        <DataAnnotationsValidator />
+
+        <FluentStack Orientation="Orientation.Vertical" Gap="16">
+
+            <div style="width:100%">
+                <FluentTextArea @bind-Value="Content.Question"
+                                Label="Question"
+                                Placeholder="Enter the frequently asked question…"
+                                Rows="3"
+                                style="width:100%" />
+                <FluentValidationMessage For="@(() => Content.Question)" />
+            </div>
+
+            <div style="width:100%">
+                <FluentTextArea @bind-Value="Content.Answer"
+                                Label="Answer"
+                                Placeholder="Enter the detailed answer…"
+                                Rows="6"
+                                style="width:100%" />
+                <FluentValidationMessage For="@(() => Content.Answer)" />
+            </div>
+
+            <FluentGrid Spacing="2" AdaptiveRendering="true">
+                <FluentGridItem xs="12" sm="6">
+                    <FluentNumberField @bind-Value="Content.SortOrder"
+                                       Label="Sort Order"
+                                       Min="0"
+                                       Max="9999"
+                                       style="width:100%" />
+                    <FluentValidationMessage For="@(() => Content.SortOrder)" />
+                </FluentGridItem>
+                <FluentGridItem xs="12" sm="6" style="display:flex;align-items:flex-end;padding-bottom:4px">
+                    <FluentSwitch @bind-Value="Content.IsActive"
+                                  Label="Active" />
+                </FluentGridItem>
+            </FluentGrid>
+
+        </FluentStack>
+    </EditForm>
+</FluentDialogBody>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent"
+                  IconStart="@(new Icons.Regular.Size16.Checkmark())"
+                  OnClick="@TrySave">
+        Save
+    </FluentButton>
+    <FluentButton Appearance="Appearance.Outline"
+                  OnClick="@CancelDialog">
+        Cancel
+    </FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [Parameter] public FaqFormModel Content { get; set; } = new();
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private EditContext _editContext = default!;
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(Content);
+    }
+
+    private async Task TrySave()
+    {
+        if (_editContext.Validate())
+            await Dialog.CloseAsync(Content);
+    }
+
+    private async Task SaveValidated() =>
+        await Dialog.CloseAsync(Content);
+
+    private async Task CancelDialog() =>
+        await Dialog.CancelAsync();
+}

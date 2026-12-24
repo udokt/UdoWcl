@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="CampaignResults" xml:space="preserve"><value>Αποτελέσματα Καμπανιών</value></data>
+  <data name="LegendTitle" xml:space="preserve"><value>Πώς να διαβάσετε αυτά τα μεγέθη</value></data>
+  <data name="Control" xml:space="preserve"><value>Ομάδα που έμεινε εκτός</value></data>
+  <data name="ControlHelp" xml:space="preserve"><value>Μέλη που σκόπιμα δεν ειδοποιήθηκαν, ώστε η συμπεριφορά τους να δείχνει τι θα συνέβαινε χωρίς το μήνυμα.</value></data>
+  <data name="Qualified" xml:space="preserve"><value>Δικαιούχοι</value></data>
+  <data name="QualifiedHelp" xml:space="preserve"><value>Για προσφορά, μια αγορά καυσίμου που πληροί τον όρο — όχι χρήση του κουπονιού. Η χρήση κουπονιού εμφανίζεται χωριστά μόλις τρέξει η νέα μέτρηση.</value></data>
+  <data name="IncrRevenue" xml:space="preserve"><value>Πρόσθετα έσοδα καυσίμου</value></data>
+  <data name="IncrRevenueHelp" xml:space="preserve"><value>Εκτίμηση από τον αρχικό τύπο: η διαφορά στο ποσοστό δικαιούχων, αποτιμημένη στη μέση απόδειξη καυσίμου. Δεν είναι χρήση κουπονιού ούτε κέρδος.</value></data>
+  <data name="NetValue" xml:space="preserve"><value>Καθαρή αξία</value></data>
+  <data name="NetValueHelp" xml:space="preserve"><value>Για κανόνα καυσίμου, τα πρόσθετα έσοδα μείον το κόστος των πόντων σε ευρώ. Για προσφορά, το αρχικό μέγεθος δεν περιλαμβάνει το κόστος του προϊόντος — αυτό σημειώνεται χωριστά ώσπου η νέα μέτρηση να έχει πλήρες κόστος.</value></data>
+  <data name="SampleSize" xml:space="preserve"><value>Μέγεθος δείγματος</value></data>
+  <data name="SampleSizeHelp" xml:space="preserve"><value>Το αστέρι σήμαινε μόνο ότι οι ομάδες ήταν αρκετά μεγάλες, όχι ότι η διαφορά αποδείχθηκε. Εύρος εμφανίζεται μόνο όταν τα δεδομένα επαρκούν, με τη μέθοδο που αναγράφεται δίπλα.</value></data>
+  <data name="NoResultsYet" xml:space="preserve"><value>Δεν έχουν μετρηθεί ακόμη αποτελέσματα καμπανιών.</value></data>
+  <data name="Window" xml:space="preserve"><value>Παράθυρο</value></data>
+  <data name="LastCalculated" xml:space="preserve"><value>Τελευταίος υπολογισμός</value></data>
+  <data name="NoEndDate" xml:space="preserve"><value>Χωρίς ημερομηνία λήξης</value></data>
+  <data name="Contacted" xml:space="preserve"><value>Ειδοποιήθηκαν</value></data>
+  <data name="HeldOut" xml:space="preserve"><value>Έμειναν εκτός</value></data>
+  <data name="Assigned" xml:space="preserve"><value>Ανατέθηκαν</value></data>
+  <data name="Delivered" xml:space="preserve"><value>Παραδόθηκαν</value></data>
+  <data name="CouponUsed" xml:space="preserve"><value>Χρήση κουπονιού</value></data>
+  <data name="Purchases" xml:space="preserve"><value>Αγορές</value></data>
+  <data name="Used" xml:space="preserve"><value>χρησιμοποιήθηκαν</value></data>
+  <data name="Expired" xml:space="preserve"><value>έληξαν</value></data>
+  <data name="Open" xml:space="preserve"><value>ανοιχτές</value></data>
+  <data name="Lost" xml:space="preserve"><value>χάθηκαν σε άλλη προσφορά</value></data>
+  <data name="Voided" xml:space="preserve"><value>ακυρώθηκαν</value></data>
+  <data name="TakeUp" xml:space="preserve"><value>Αποδοχή</value></data>
+  <data name="TakeUpHidden" xml:space="preserve"><value>δεν εμφανίζεται (λιγότερες από 10 ολοκληρωμένες αγορές)</value></data>
+  <data name="SawOfferCard" xml:space="preserve"><value>{0} είδαν την κάρτα προσφοράς στην εφαρμογή (πλαίσιο μόνο, όχι αποτέλεσμα)</value></data>
+  <data name="Estimate" xml:space="preserve"><value>εκτίμηση</value></data>
+  <data name="OfferCostNotMeasured" xml:space="preserve"><value>Το κόστος προσφοράς δεν έχει μετρηθεί</value></data>
+  <data name="SampleEnough" xml:space="preserve"><value>Μέγεθος δείγματος: επαρκές</value></data>
+  <data name="SampleTooLittle" xml:space="preserve"><value>Μέγεθος δείγματος: ανεπαρκές</value></data>
+  <data name="EvidenceInsufficient" xml:space="preserve"><value>Ανεπαρκή δεδομένα</value></data>
+  <data name="EvidenceNone" xml:space="preserve"><value>Καμία σαφής διαφορά</value></data>
+  <data name="EvidencePositive" xml:space="preserve"><value>Πιθανώς θετικό</value></data>
+  <data name="EvidenceNegative" xml:space="preserve"><value>Πιθανώς αρνητικό</value></data>
+  <data name="RateRange" xml:space="preserve"><value>Διαφορά ποσοστού</value></data>
+  <data name="SpendRange" xml:space="preserve"><value>Δαπάνη ανά μέλος</value></data>
+  <data name="NewcombeWilson" xml:space="preserve"><value>95% Newcombe–Wilson</value></data>
+  <data name="Welch" xml:space="preserve"><value>95% Welch</value></data>
+  <data name="MessageNotOffer" xml:space="preserve"><value>Μετριέται η επίδραση του μηνύματος, όχι της προσφοράς. Μέλη που δεν ειδοποιήθηκαν μπορούν και πάλι να λάβουν το κουπόνι αν δικαιούνται.</value></data>
+  <data name="WindowChanged" xml:space="preserve"><value>Το παράθυρο της προσφοράς άλλαξε αφού το αποτέλεσμα παγώθηκε. Τα μεγέθη μένουν όπως μετρήθηκαν.</value></data>
+  <data name="OfferReportLink" xml:space="preserve"><value>Αναφορά προσφοράς (όλα τα μέλη, δικές της ημερομηνίες)</value></data>
+  <data name="PackageReportLink" xml:space="preserve"><value>Αναφορά πακέτου (όλα τα μέλη, δικές του ημερομηνίες)</value></data>
+  <data name="QualifyingPurchase" xml:space="preserve"><value>Αγορά που πληροί τον όρο</value></data>
+  <data name="QualifyingLitres" xml:space="preserve"><value>Αγορά που πληροί τον όρο: τουλάχιστον {0} L</value></data>
+  <data name="QualifyingSpend" xml:space="preserve"><value>Αγορά που πληροί τον όρο: τουλάχιστον {0} €</value></data>
+  <data name="TypeFuelRule" xml:space="preserve"><value>Κανόνας καυσίμου</value></data>
+  <data name="TypeOffer" xml:space="preserve"><value>Ειδική προσφορά</value></data>
+  <data name="TypePackage" xml:space="preserve"><value>Πακέτο προσφοράς</value></data>
+  <data name="TypeCampaign" xml:space="preserve"><value>Καμπάνια</value></data>
+  <data name="StatusRunning" xml:space="preserve"><value>Σε εξέλιξη</value></data>
+  <data name="StatusEnded" xml:space="preserve"><value>Έληξε</value></data>
+  <data name="StatusOpenEnded" xml:space="preserve"><value>Χωρίς ημερομηνία λήξης</value></data>
+  <data name="StatusFinal" xml:space="preserve"><value>Οριστικό</value></data>
+</root>

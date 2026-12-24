@@ -1,0 +1,187 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@implements IDisposable
+@inject AuthenticationStateProvider AuthStateProvider
+@inject CompanyContext CompanyCtx
+@inject NavigationManager Nav
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UdoWcl.Web.Components.Layout.NavMenu> L
+
+<div class="navmenu">
+    <input type="checkbox" title="Menu expand/collapse toggle" id="navmenu-toggle" class="navmenu-icon" />
+    <label for="navmenu-toggle" class="navmenu-icon"><FluentIcon Value="@(new Icons.Regular.Size20.Navigation())" Color="Color.Fill" /></label>
+    <nav class="sitenav" aria-labelledby="main-menu">
+        <FluentNavMenu Id="main-menu" Collapsible="true" Width="250" Title="@L["NavigationMenuTitle"]" @bind-Expanded="expanded" CustomToggle="true">
+            <AuthorizeView Roles="PlatformAdmin,Operator" Context="dashCtx">
+                <FluentNavLink Href="/dashboard" Match="NavLinkMatch.All"
+                               Icon="@(new Icons.Regular.Size20.Home())" IconColor="Color.Accent">@L["Dashboard"]</FluentNavLink>
+            </AuthorizeView>
+
+            @* ── CashierPos link ── *@
+            <AuthorizeView Roles="CashierPos" Context="posCtx">
+                <FluentNavLink Href="/pos"
+                               Icon="@(new Icons.Regular.Size20.ShoppingBag())" IconColor="Color.Accent">@L["POS"]</FluentNavLink>
+                <FluentNavLink Href="/pos/stats"
+                               Icon="@(new Icons.Regular.Size20.DataBarVertical())" IconColor="Color.Accent">@L["MyStats"]</FluentNavLink>
+            </AuthorizeView>
+
+            @* ── Company work — Operator and PlatformAdmin, everyday tasks first, setup lower down ── *@
+            <AuthorizeView Roles="PlatformAdmin,Operator" Context="operCtx">
+                @if (_companyId > 0)
+                {
+                    <FluentNavGroup Title="@L["DailyWork"]" Icon="@(new Icons.Regular.Size20.Briefcase())" IconColor="Color.Accent"
+                                    @bind-Expanded="_dailyExpanded">
+                        <FluentNavLink Href="@($"/companies/{_companyId}/members")"
+                                       Icon="@(new Icons.Regular.Size20.People())">@L["Members"]</FluentNavLink>
+                        <FluentNavLink Href="/receipts"
+                                       Icon="@(new Icons.Regular.Size20.Receipt())">@L["Receipts"]</FluentNavLink>
+                        <FluentNavLink Href="@($"/companies/{_companyId}/redemptions")"
+                                       Icon="@(new Icons.Regular.Size20.GiftCard())">@L["Redemptions"]</FluentNavLink>
+                        <FluentNavLink Href="@($"/companies/{_companyId}/banned-vats")"
+                                       Icon="@(new Icons.Regular.Size20.Shield())">@L["BannedVats"]</FluentNavLink>
+                    </FluentNavGroup>
+
+                    <FluentNavGroup Title="@L["Marketing"]" Icon="@(new Icons.Regular.Size20.MegaphoneLoud())" IconColor="Color.Accent"
+                                    @bind-Expanded="_marketingExpanded">
+                        <FluentNavLink Href="/campaigns"
+                                       Icon="@(new Icons.Regular.Size20.MailInbox())">@L["Campaigns"]</FluentNavLink>
+                        <FluentNavLink Href="@($"/companies/{_companyId}/campaign-results")"
+                                       Icon="@(new Icons.Regular.Size20.DataTrending())">@L["CampaignResults"]</FluentNavLink>
+                        <FluentNavLink Href="@($"/companies/{_companyId}/special-offers")"
+                                       Icon="@(new Icons.Regular.Size20.Tag())">@L["SpecialOffers"]</FluentNavLink>
+                        <FluentNavLink Href="@($"/companies/{_companyId}/promotions")"
+                                       Icon="@(new Icons.Regular.Size20.Phone())">@L["Promotions"]</FluentNavLink>
+                    </FluentNavGroup>
+
+                    <FluentNavGroup Title="@L["LoyaltyProgramme"]" Icon="@(new Icons.Regular.Size20.StarSettings())" IconColor="Color.Accent"
+                                    @bind-Expanded="_programmeExpanded">
+                        <FluentNavLink Href="@($"/companies/{_companyId}/reward-scheme")"
+                                       Icon="@(new Icons.Regular.Size20.Settings())">@L["RewardScheme"]</FluentNavLink>
+                        <FluentNavLink Href="@($"/companies/{_companyId}/points-rules")"
+                                       Icon="@(new Icons.Regular.Size20.TargetArrow())">@L["PointsRules"]</FluentNavLink>
+                        <FluentNavLink Href="@($"/companies/{_companyId}/member-categories")"
+                                       Icon="@(new Icons.Regular.Size20.Trophy())">@L["Categories"]</FluentNavLink>
+                        <FluentNavLink Href="@($"/companies/{_companyId}/reward-types")"
+                                       Icon="@(new Icons.Regular.Size20.Gift())">@L["RewardTypes"]</FluentNavLink>
+                        <FluentNavLink Href="@($"/companies/{_companyId}/fuel-codes")"
+                                       Icon="@(new Icons.Regular.Size20.Drop())">@L["FuelCodes"]</FluentNavLink>
+                    </FluentNavGroup>
+                }
+
+                @* Users stays reachable even when a PlatformAdmin has cleared the company selection. *@
+                <FluentNavGroup Title="@L["Company"]" Icon="@(new Icons.Regular.Size20.Building())" IconColor="Color.Accent"
+                                @bind-Expanded="_companyExpanded">
+                    @if (_companyId > 0)
+                    {
+                        <FluentNavLink Href="@($"/companies/{_companyId}/stores")"
+                                       Icon="@(new Icons.Regular.Size20.BuildingShop())">@L["Stores"]</FluentNavLink>
+                    }
+                    <FluentNavLink Href="/users"
+                                   Icon="@(new Icons.Regular.Size20.PeopleTeam())">@L["Users"]</FluentNavLink>
+                    @if (_companyId > 0)
+                    {
+                        <FluentNavLink Href="/admin/faqs"
+                                       Icon="@(new Icons.Regular.Size20.QuestionCircle())">@L["Faqs"]</FluentNavLink>
+                        <FluentNavLink Href="/legal/terms"
+                                       Icon="@(new Icons.Regular.Size20.DocumentText())">@L["TermsOfUse"]</FluentNavLink>
+                        <FluentNavLink Href="@($"/companies/{_companyId}/support-info")"
+                                       Icon="@(new Icons.Regular.Size20.Chat())">@L["SupportInfo"]</FluentNavLink>
+                    }
+                </FluentNavGroup>
+
+                @if (_companyId > 0)
+                {
+                    <FluentNavGroup Title="@L["ToolsAndLegacy"]" Icon="@(new Icons.Regular.Size20.Wrench())" IconColor="Color.Accent"
+                                    @bind-Expanded="_toolsExpanded">
+                        <FluentNavLink Href="/test/scan"
+                                       Icon="@(new Icons.Regular.Size20.BeakerSettings())">@L["TestScan"]</FluentNavLink>
+                        <FluentNavLink Href="/qivos/members"
+                                       Icon="@(new Icons.Regular.Size20.DatabaseSearch())">@L["QivosMembers"]</FluentNavLink>
+                        <FluentNavLink Href="/qivos/stats"
+                                       Icon="@(new Icons.Regular.Size20.DataBarVertical())">@L["QivosAnalytics"]</FluentNavLink>
+                    </FluentNavGroup>
+                }
+            </AuthorizeView>
+
+            @* ── PlatformAdmin-only ── *@
+            <AuthorizeView Roles="PlatformAdmin" Context="adminCtx">
+                <FluentNavGroup Title="@L["PlatformAdmin"]" Icon="@(new Icons.Regular.Size20.ShieldLock())" IconColor="Color.Accent"
+                                @bind-Expanded="_adminExpanded">
+                    <FluentNavLink Href="/companies" Match="NavLinkMatch.All"
+                                   Icon="@(new Icons.Regular.Size20.BuildingMultiple())">@L["Companies"]</FluentNavLink>
+                    <FluentNavLink Href="/admin/qivos-migration"
+                                   Icon="@(new Icons.Regular.Size20.ArrowImport())">@L["QivosMigration"]</FluentNavLink>
+                    <FluentNavLink Href="/admin/points-expiry-backfill"
+                                   Icon="@(new Icons.Regular.Size20.CalendarSync())">@L["PointsExpiryBackfill"]</FluentNavLink>
+                </FluentNavGroup>
+            </AuthorizeView>
+
+        </FluentNavMenu>
+    </nav>
+</div>
+
+@code {
+    private bool expanded = true;
+    private int _companyId => CompanyCtx.CompanyId;
+
+    private bool _dailyExpanded = true;
+    private bool _marketingExpanded = true;
+    private bool _programmeExpanded;
+    private bool _companyExpanded = true;
+    private bool _toolsExpanded;
+    private bool _adminExpanded;
+
+    private static readonly HashSet<string> ProgrammePages = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "reward-scheme", "points-rules", "member-categories", "reward-types", "fuel-codes"
+    };
+
+    private static readonly HashSet<string> AdminPaths = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "companies", "admin/qivos-migration", "admin/points-expiry-backfill"
+    };
+
+    protected override void OnInitialized()
+    {
+        CompanyCtx.OnChanged += OnCompanyChanged;
+        Nav.LocationChanged += OnLocationChanged;
+        UpdateExpandedForRoute(Nav.Uri);
+    }
+
+    private void OnCompanyChanged() => InvokeAsync(StateHasChanged);
+
+    // NavMenu is part of DashboardLayout, so it is not recreated when navigating between
+    // pages that share the layout — only OnInitialized-time state wouldn't catch a later
+    // navigation to /pos. Watching LocationChanged lets the POS page default to collapsed
+    // every time it's opened, without affecting the menu on any other page.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        UpdateExpandedForRoute(e.Location);
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void UpdateExpandedForRoute(string uri)
+    {
+        var path = Nav.ToBaseRelativePath(uri).Split('?', '#')[0].TrimEnd('/');
+        if (path.Equals("pos", StringComparison.OrdinalIgnoreCase))
+            expanded = false;
+
+        // Groups collapsed by default are opened when the current page lives in them,
+        // so a deep link never lands on a page whose menu entry is hidden.
+        var segments = path.Split('/');
+        if (segments.Length >= 3 && segments[0].Equals("companies", StringComparison.OrdinalIgnoreCase)
+            && ProgrammePages.Contains(segments[2]))
+            _programmeExpanded = true;
+        if (path.Equals("test/scan", StringComparison.OrdinalIgnoreCase)
+            || segments[0].Equals("qivos", StringComparison.OrdinalIgnoreCase))
+            _toolsExpanded = true;
+        if (AdminPaths.Contains(path))
+            _adminExpanded = true;
+    }
+
+    public void Dispose()
+    {
+        CompanyCtx.OnChanged -= OnCompanyChanged;
+        Nav.LocationChanged -= OnLocationChanged;
+    }
+}
+

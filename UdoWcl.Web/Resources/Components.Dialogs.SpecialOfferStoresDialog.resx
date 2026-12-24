@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AllocationTerm" xml:space="preserve"><value>Allocation</value></data>
+  <data name="AllocationExplain" xml:space="preserve"><value>the units this store can actually hand over. Coupons can never be used beyond it.</value></data>
+  <data name="BufferTerm" xml:space="preserve"><value>Buffer</value></data>
+  <data name="BufferExplain" xml:space="preserve"><value>extra coupons that may be open at the same time, because not every coupon is used. Issuing pauses when used + open coupons reach allocation + buffer.</value></data>
+  <data name="AddStoreTitle" xml:space="preserve"><value>Add a store</value></data>
+  <data name="AllStoresAdded" xml:space="preserve"><value>All stores already participate.</value></data>
+  <data name="Store" xml:space="preserve"><value>Store</value></data>
+  <data name="SelectStore" xml:space="preserve"><value>— select a store —</value></data>
+  <data name="Allocation" xml:space="preserve"><value>Allocation</value></data>
+  <data name="Buffer" xml:space="preserve"><value>Buffer</value></data>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="ParticipatingStores" xml:space="preserve"><value>Participating stores</value></data>
+  <data name="TotalsStores" xml:space="preserve"><value>{0} of {1} active</value></data>
+  <data name="Redeemed" xml:space="preserve"><value>Used</value></data>
+  <data name="Remaining" xml:space="preserve"><value>Left</value></data>
+  <data name="NoStores" xml:space="preserve"><value>No store participates yet, so this offer is not issued anywhere. Add at least one store above.</value></data>
+  <data name="UnsavedChanges" xml:space="preserve"><value>This row has unsaved changes</value></data>
+  <data name="Unsaved" xml:space="preserve"><value>Unsaved</value></data>
+  <data name="OpenCoupons" xml:space="preserve"><value>Open</value></data>
+  <data name="OpenCouponsHint" xml:space="preserve"><value>Coupons issued and not yet used or expired</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="ActiveHint" xml:space="preserve"><value>Inactive stores stop issuing coupons and cannot accept open ones.</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="GridHint" xml:space="preserve"><value>Edit allocation, buffer or active status, then press "Save changes". "Left" turns amber at 5 or fewer.</value></data>
+  <data name="SaveChangesCount" xml:space="preserve"><value>Save changes ({0})</value></data>
+  <data name="SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>Failed to load store stock.</value></data>
+  <data name="StoreFallback" xml:space="preserve"><value>Store #{0}</value></data>
+  <data name="NegativeValues" xml:space="preserve"><value>{0}: allocation and buffer cannot be negative.</value></data>
+  <data name="AllocationBelowRedeemed" xml:space="preserve"><value>{0}: allocation cannot be lower than the {1} already used.</value></data>
+  <data name="SelectStoreWarning" xml:space="preserve"><value>Select a store to add.</value></data>
+  <data name="AddFailed" xml:space="preserve"><value>Failed to add the store.</value></data>
+  <data name="StoreAdded" xml:space="preserve"><value>{0} added to the offer.</value></data>
+  <data name="ChangesSaved" xml:space="preserve"><value>Changes saved.</value></data>
+  <data name="SaveFailedFor" xml:space="preserve"><value>Failed to save: {0}</value></data>
+  <data name="RemoveConfirmTitle" xml:space="preserve"><value>Remove store</value></data>
+  <data name="RemoveConfirmBody" xml:space="preserve"><value>Remove {0} from this offer? It stops issuing coupons, members' open coupons for this store can no longer be used, and its used count is discarded. To pause it, switch it to inactive instead.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="RemoveFailed" xml:space="preserve"><value>Failed to remove the store.</value></data>
+  <data name="StoreRemoved" xml:space="preserve"><value>{0} removed from the offer.</value></data>
+  <data name="DiscardConfirmTitle" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="DiscardConfirmBody" xml:space="preserve"><value>{0} store(s) have unsaved changes. Close without saving?</value></data>
+  <data name="Discard" xml:space="preserve"><value>Discard</value></data>
+  <data name="KeepEditing" xml:space="preserve"><value>Keep editing</value></data>
+  <data name="ManagedByPackage" xml:space="preserve"><value>Stations are added and removed on the package. Here you can change this option&apos;s stock and switch it on or off per station.</value></data>
+</root>

@@ -1,0 +1,361 @@
+@page "/qivos/members/{MemberQid:guid}"
+@layout DashboardLayout
+@attribute [Authorize(Roles = "PlatformAdmin,Operator")]
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject NavigationManager Nav
+
+<PageTitle>Qivos Member Detail — udo</PageTitle>
+
+<style>
+    .qbadge-legacy { background:#fef3c7; color:#92400e; padding:.2rem .55rem; border-radius:999px; font-size:.73rem; font-weight:600; }
+    /* Hero */
+    .qhero { display:flex; align-items:center; gap:1rem; padding:1.25rem; background:var(--neutral-layer-1); border:1px solid var(--neutral-stroke-layer-rest); border-radius:8px; margin-bottom:1.25rem; flex-wrap:wrap; }
+    .qhero-avatar { width:64px; height:64px; border-radius:50%; background:#a78bfa; color:white; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.4rem; flex-shrink:0; }
+    .qhero-info h3 { margin:0 0 .2rem 0; }
+    .qhero-badges { display:flex; gap:.5rem; margin-top:.5rem; flex-wrap:wrap; }
+    .qdbadge { padding:.2rem .55rem; border-radius:999px; font-size:.73rem; font-weight:600; }
+    .qdbadge-pts  { background:#dbeafe; color:#1d4ed8; }
+    .qdbadge-life { background:#ede9fe; color:#6d28d9; }
+    .qdbadge-cat  { background:#d1fae5; color:#065f46; }
+    /* Info grid */
+    .qinfo-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); background:var(--neutral-layer-1); border:1px solid var(--neutral-stroke-layer-rest); border-radius:8px; overflow:hidden; margin-bottom:1.25rem; }
+    .qinfo-field { padding:.7rem 1rem; border-bottom:1px solid var(--neutral-stroke-layer-rest); border-right:1px solid var(--neutral-stroke-layer-rest); }
+    .qinfo-field label { display:block; font-size:.75rem; color:var(--neutral-foreground-hint-rest); margin-bottom:.2rem; font-weight:500; }
+    .qinfo-field span  { font-size:.875rem; }
+    /* Tabs */
+    .qtabs { display:flex; gap:0; border-bottom:2px solid var(--neutral-stroke-layer-rest); margin-bottom:1rem; }
+    .qtab { padding:.55rem 1.1rem; font-size:.875rem; font-weight:600; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px; color:var(--neutral-foreground-hint-rest); transition:color .15s, border-color .15s; }
+    .qtab:hover { color:var(--neutral-foreground-rest); }
+    .qtab.active { color:var(--accent-foreground-rest); border-bottom-color:var(--accent-fill-rest); }
+    /* Tables */
+    .qtable { width:100%; border-collapse:collapse; font-size:.855rem; }
+    .qtable th { background:var(--neutral-layer-2); padding:.5rem .75rem; text-align:left; font-weight:600; font-size:.76rem; text-transform:uppercase; letter-spacing:.04em; color:var(--neutral-foreground-hint-rest); border-bottom:2px solid var(--neutral-stroke-layer-rest); }
+    .qtable td { padding:.5rem .75rem; border-bottom:1px solid var(--neutral-stroke-layer-rest); }
+    .qpos-pts { color:#15803d; font-weight:700; }
+    .qneg-pts { color:#b91c1c; font-weight:700; }
+    .qused    { background:#dcfce7; color:#15803d; padding:.15rem .45rem; border-radius:999px; font-size:.72rem; font-weight:600; }
+    .qunused  { background:#f3f4f6; color:#6b7280; padding:.15rem .45rem; border-radius:999px; font-size:.72rem; font-weight:600; }
+    .pagination-bar { display:flex; align-items:center; justify-content:center; gap:.75rem; margin-top:1rem; }
+</style>
+
+<div style="margin-bottom:.75rem">
+    <FluentButton Appearance="Appearance.Stealth"
+                  IconStart="@(new Icons.Regular.Size16.ArrowLeft())"
+                  OnClick="@(() => Nav.NavigateTo("/qivos/members"))">
+        Back to list
+    </FluentButton>
+</div>
+
+@if (_loading)
+{
+    <div style="display:flex;justify-content:center;padding:3rem"><FluentProgressRing /></div>
+}
+else if (_member is null)
+{
+    <FluentMessageBar Intent="MessageIntent.Warning">Member not found.</FluentMessageBar>
+}
+else
+{
+    <div class="qhero">
+        <div class="qhero-avatar">@Initials</div>
+        <div class="qhero-info">
+            <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
+                <h3>@($"{_member.FirstName} {_member.LastName}".Trim())</h3>
+                <span class="qbadge-legacy">Qivos</span>
+            </div>
+            <small style="color:var(--neutral-foreground-hint-rest)">@_member.MemberQid</small>
+            <div class="qhero-badges">
+                <span class="qdbadge qdbadge-pts">@_member.PointBalance?.ToString("N0") pts</span>
+                <span class="qdbadge qdbadge-life">@_member.LifetimePoints?.ToString("N0") lifetime</span>
+                @if (!string.IsNullOrEmpty(_member.MemberCategory))
+                { <span class="qdbadge qdbadge-cat">@_member.MemberCategory</span> }
+            </div>
+        </div>
+    </div>
+
+    <!-- Info grid -->
+    <div class="qinfo-grid">
+        <div class="qinfo-field"><label>Phone</label><span>@(_member.TelephoneNumber ?? "—")</span></div>
+        <div class="qinfo-field"><label>Email</label><span>@(_member.Email ?? "—")</span></div>
+        <div class="qinfo-field"><label>Card Number</label><span>@(_member.CardNumber ?? "—")</span></div>
+        <div class="qinfo-field"><label>Gender</label><span>@(_member.Gender ?? "—")</span></div>
+        <div class="qinfo-field"><label>Date of Birth</label><span>@(_member.DateOfBirth?.ToString("dd/MM/yyyy") ?? "—")</span></div>
+        <div class="qinfo-field"><label>Registered</label><span>@(_member.RegistrationDate?.ToString("dd/MM/yyyy") ?? "—")</span></div>
+        <div class="qinfo-field"><label>Reg. Store</label><span>@(_member.RegistrationStore ?? "—")</span></div>
+        <div class="qinfo-field"><label>SMS Opt-out</label><span>@(_member.SmsOptOut ?? "—") @(_member.SmsOptOutDate?.ToString("dd/MM/yyyy HH:mm"))</span></div>
+        <div class="qinfo-field"><label>Email Opt-out</label><span>@(_member.EmailOptOut ?? "—") @(_member.EmailOptOutDate?.ToString("dd/MM/yyyy HH:mm"))</span></div>
+        <div class="qinfo-field"><label>Viber Opt-out</label><span>@(_member.ViberOptOut ?? "—") @(_member.ViberOptOutDate?.ToString("dd/MM/yyyy HH:mm"))</span></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="qtabs">
+        <div class="qtab @(_activeTab == 0 ? "active" : "")" @onclick="() => SwitchTab(0)">
+            Point Log @(_plResult is not null ? $"({_plResult.TotalCount:N0})" : "")
+        </div>
+        <div class="qtab @(_activeTab == 1 ? "active" : "")" @onclick="() => SwitchTab(1)">
+            Coupons @(_cpResult is not null ? $"({_cpResult.TotalCount:N0})" : "")
+        </div>
+        <div class="qtab @(_activeTab == 2 ? "active" : "")" @onclick="() => SwitchTab(2)">
+            Transactions @(_txResult is not null ? $"({_txResult.TotalCount:N0})" : "")
+        </div>
+    </div>
+
+    @if (_tabLoading)
+    {
+        <div style="display:flex;justify-content:center;padding:2rem"><FluentProgressRing /></div>
+    }
+    else
+    {
+        <!-- Point Log tab -->
+        @if (_activeTab == 0)
+        {
+            @if (_plResult is null || !_plResult.Items.Any())
+            { <FluentMessageBar Intent="MessageIntent.Info">No point log entries.</FluentMessageBar> }
+            else
+            {
+                <table class="qtable">
+                    <thead><tr>
+                        <th>Date</th><th>Source</th><th style="text-align:right">Points</th>
+                        <th>Invoice</th><th>Invoice Date</th><th>Store</th>
+                        <th style="text-align:right">Expired</th><th>Expired Date</th><th>Remarks</th>
+                    </tr></thead>
+                    <tbody>
+                        @foreach (var p in _plResult.Items)
+                        {
+                            <tr>
+                                <td>@p.LogDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@(p.PointSource ?? "—")</td>
+                                <td style="text-align:right" class="@(p.Points >= 0 ? "qpos-pts" : "qneg-pts")">
+                                    @(p.Points >= 0 ? "+" : "")@p.Points.ToString("N0")
+                                </td>
+                                <td>@(p.InvoiceNumber ?? "—")</td>
+                                <td>@(p.InvoiceDate?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                <td>@(p.StoreCode ?? p.TransactionStore ?? "—")</td>
+                                <td style="text-align:right">@(p.ExpiredPoints > 0 ? p.ExpiredPoints.ToString("N0") : "—")</td>
+                                <td>@(p.ExpiredDate?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                <td>@(p.Remarks ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="pagination-bar">
+                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_plPage <= 1)" OnClick="() => TabPage(0, _plPage - 1)">
+                        <FluentIcon Value="@(new Icons.Regular.Size16.ChevronLeft())" />
+                    </FluentButton>
+                    <span style="font-size:.875rem">Page @_plPage of @_plResult.TotalPages</span>
+                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_plPage >= _plResult.TotalPages)" OnClick="() => TabPage(0, _plPage + 1)">
+                        <FluentIcon Value="@(new Icons.Regular.Size16.ChevronRight())" />
+                    </FluentButton>
+                </div>
+            }
+        }
+
+        <!-- Coupons tab -->
+        @if (_activeTab == 1)
+        {
+            @if (_cpResult is null || !_cpResult.Items.Any())
+            { <FluentMessageBar Intent="MessageIntent.Info">No coupons found.</FluentMessageBar> }
+            else
+            {
+                <table class="qtable">
+                    <thead><tr>
+                        <th>Code</th><th>Set</th><th>Given</th><th>Used Date</th><th>Status</th>
+                    </tr></thead>
+                    <tbody>
+                        @foreach (var c in _cpResult.Items)
+                        {
+                            <tr>
+                                <td><strong>@c.CouponCode</strong></td>
+                                <td>@(c.CouponSetTitle ?? "—")</td>
+                                <td>@c.CouponGivenDate.ToString("dd/MM/yyyy")</td>
+                                <td>@(c.CouponUsedDate?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                <td><span class="@(c.IsUsed ? "qused" : "qunused")">@(c.IsUsed ? "Used" : "Available")</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="pagination-bar">
+                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_cpPage <= 1)" OnClick="() => TabPage(1, _cpPage - 1)">
+                        <FluentIcon Value="@(new Icons.Regular.Size16.ChevronLeft())" />
+                    </FluentButton>
+                    <span style="font-size:.875rem">Page @_cpPage of @_cpResult.TotalPages</span>
+                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_cpPage >= _cpResult.TotalPages)" OnClick="() => TabPage(1, _cpPage + 1)">
+                        <FluentIcon Value="@(new Icons.Regular.Size16.ChevronRight())" />
+                    </FluentButton>
+                </div>
+            }
+        }
+
+        <!-- Transactions tab -->
+        @if (_activeTab == 2)
+        {
+            @if (_txResult is null || !_txResult.Items.Any())
+            { <FluentMessageBar Intent="MessageIntent.Info">No transactions found.</FluentMessageBar> }
+            else
+            {
+                <table class="qtable">
+                    <thead><tr>
+                        <th>Invoice</th><th>Invoice Date</th><th>Scan Date</th>
+                        <th style="text-align:right">Cash</th><th style="text-align:right">Total</th>
+                        <th>Store</th><th>Fuel Code</th>
+                    </tr></thead>
+                    <tbody>
+                        @foreach (var t in _txResult.Items)
+                        {
+                            <tr>
+                                <td><code style="font-size:.8rem">@t.ScanInvoiceId</code></td>
+                                <td>@(t.InvoiceDate?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                <td>@t.ScanDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td style="text-align:right">@(t.CashAmount?.ToString("N2") ?? "—")</td>
+                                <td style="text-align:right"><strong>@(t.GrandTotal?.ToString("N2") ?? "—")</strong></td>
+                                <td>@(t.StoreCode) — @(t.TransactionStore)</td>
+                                <td>@(t.FuelCode ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="pagination-bar">
+                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_txPage <= 1)" OnClick="() => TabPage(2, _txPage - 1)">
+                        <FluentIcon Value="@(new Icons.Regular.Size16.ChevronLeft())" />
+                    </FluentButton>
+                    <span style="font-size:.875rem">Page @_txPage of @_txResult.TotalPages</span>
+                    <FluentButton Appearance="Appearance.Stealth" Disabled="@(_txPage >= _txResult.TotalPages)" OnClick="() => TabPage(2, _txPage + 1)">
+                        <FluentIcon Value="@(new Icons.Regular.Size16.ChevronRight())" />
+                    </FluentButton>
+                </div>
+            }
+        }
+    }
+}
+
+@code {
+    [Parameter] public Guid MemberQid { get; set; }
+
+    private const int PageSize = 50;
+    private bool _loading = true;
+    private bool _tabLoading;
+    private int _activeTab;
+
+    private QivosMemberInfo? _member;
+
+    private QivosPagedResult<QivosPointLogRow>?   _plResult;
+    private QivosPagedResult<QivosCouponRow>?      _cpResult;
+    private QivosPagedResult<QivosTransactionRow>? _txResult;
+
+    private int _plPage = 1, _cpPage = 1, _txPage = 1;
+
+    private string Initials => _member is null ? "?"
+        : (!string.IsNullOrWhiteSpace(_member.FirstName) && !string.IsNullOrWhiteSpace(_member.LastName)
+            ? $"{_member.FirstName[0]}{_member.LastName[0]}".ToUpper()
+            : (_member.FirstName ?? _member.LastName ?? "?")[..1].ToUpper());
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        await LoadMemberAsync();
+        await LoadTabAsync(0);
+        StateHasChanged();
+    }
+
+    private async Task LoadMemberAsync()
+    {
+        _loading = true;
+        try
+        {
+            var resp = await ApiClient.GetQivosMemberAsync(MemberQid);
+            if (resp.IsSuccessStatusCode)
+            {
+                var w = await resp.Content.ReadFromJsonAsync<ApiResult<QivosMemberInfo>>();
+                _member = w?.Data;
+            }
+        }
+        finally { _loading = false; }
+    }
+
+    private async Task SwitchTab(int tab)
+    {
+        _activeTab = tab;
+        await LoadTabAsync(tab);
+    }
+
+    private async Task TabPage(int tab, int page)
+    {
+        if (tab == 0) _plPage = page;
+        else if (tab == 1) _cpPage = page;
+        else _txPage = page;
+        await LoadTabAsync(tab);
+    }
+
+    private async Task LoadTabAsync(int tab)
+    {
+        _tabLoading = true;
+        StateHasChanged();
+        try
+        {
+            if (tab == 0)
+            {
+                var resp = await ApiClient.GetQivosPointLogsAsync(MemberQid, _plPage, PageSize);
+                if (resp.IsSuccessStatusCode)
+                {
+                    var w = await resp.Content.ReadFromJsonAsync<ApiResult<QivosPagedResult<QivosPointLogRow>>>();
+                    _plResult = w?.Data;
+                }
+            }
+            else if (tab == 1)
+            {
+                var resp = await ApiClient.GetQivosCouponsAsync(MemberQid, _cpPage, PageSize);
+                if (resp.IsSuccessStatusCode)
+                {
+                    var w = await resp.Content.ReadFromJsonAsync<ApiResult<QivosPagedResult<QivosCouponRow>>>();
+                    _cpResult = w?.Data;
+                }
+            }
+            else
+            {
+                var resp = await ApiClient.GetQivosTransactionsAsync(MemberQid, _txPage, PageSize);
+                if (resp.IsSuccessStatusCode)
+                {
+                    var w = await resp.Content.ReadFromJsonAsync<ApiResult<QivosPagedResult<QivosTransactionRow>>>();
+                    _txResult = w?.Data;
+                }
+            }
+        }
+        finally { _tabLoading = false; }
+    }
+
+    // ── Local DTO mirrors ────────────────────────────────────────────────────
+    private record QivosMemberInfo(
+        Guid MemberQid, string? FirstName, string? LastName, string? Gender,
+        string? TelephoneNumber, string? Email, string? CardNumber,
+        DateOnly? DateOfBirth, string? City, string? Region,
+        DateOnly? RegistrationDate, string? RegistrationStore,
+        string? MemberCategory, int? PointBalance, int? LifetimePoints,
+        string? SmsOptOut, DateTime? SmsOptOutDate,
+        string? ViberOptOut, DateTime? ViberOptOutDate,
+        string? EmailOptOut, DateTime? EmailOptOutDate);
+
+    private record QivosPagedResult<T>(IEnumerable<T> Items, int TotalCount, int Page, int PageSize)
+    {
+        public int TotalPages => (int)Math.Ceiling(TotalCount / (double)PageSize);
+    }
+
+    private record QivosPointLogRow(
+        int LoyaltyMemberId, DateTime LogDate, int Points, string? PointSource,
+        DateOnly? ExpirationDate, int ExpiredPoints, DateTime? ExpiredDate,
+        string? Remarks, string? InvoiceNumber, DateTime? InvoiceDate,
+        string? StoreCode, string? TransactionStore);
+
+    private record QivosCouponRow(
+        int CouponId, string CouponCode, string? CouponSetTitle,
+        DateOnly CouponGivenDate, DateOnly? CouponUsedDate, bool IsUsed);
+
+    private record QivosTransactionRow(
+        int Id, string? ScanInvoiceId, DateTime? InvoiceDate, DateTime ScanDate,
+        decimal? CashAmount, decimal? GrandTotal,
+        string? StoreCode, string? TransactionStore, string? FuelCode, string? QrCodeUrl);
+
+    private record ApiResult<T>(bool Success, T? Data, string? ErrorMessage);
+}

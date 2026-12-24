@@ -1,0 +1,327 @@
+@page "/test/scan"
+@layout DashboardLayout
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.TestScan> L
+
+<PageTitle>@string.Format("{0} — udo", L["TestReceiptScan"])</PageTitle>
+
+<div style="max-width:660px; margin:2rem auto;">
+
+    @* ── Step 1: Company + Mobile ── *@
+    <FluentCard style="margin-bottom:1rem;">
+        <h3 style="margin-top:0">@L["Step1MemberLookup"]</h3>
+        <FluentGrid Spacing="3" AdaptiveRendering="true">
+
+            <FluentGridItem xs="12">
+                <FluentSelect TOption="CompanyOption"
+                              Label="@L["Company"]"
+                              Items="@_companies"
+                              OptionText="@(c => c.Name)"
+                              OptionValue="@(c => c.Id.ToString())"
+                              @bind-SelectedOption="_selectedCompany"
+                              style="width:100%" />
+            </FluentGridItem>
+
+            <FluentGridItem xs="12" sm="8">
+                <FluentTextField @bind-Value="_mobile"
+                                 Label="@L["MemberMobileLabel"]"
+                                 Placeholder="@L["MemberMobilePlaceholder"]"
+                                 style="width:100%" />
+            </FluentGridItem>
+
+            <FluentGridItem xs="12" sm="4" style="display:flex; align-items:flex-end;">
+                    <FluentButton Appearance="Appearance.Accent"
+                              Loading="@_checkingMember"
+                              OnClick="CheckMemberAsync"
+                              style="width:100%">
+                    @L["Check"]
+                </FluentButton>
+            </FluentGridItem>
+
+            @if (_memberStatus == "found")
+            {
+                <FluentGridItem xs="12">
+                    <FluentMessageBar Intent="MessageIntent.Success">
+                        @L["MemberFound"] — <b>@_memberName</b>
+                    </FluentMessageBar>
+                </FluentGridItem>
+            }
+            else if (_memberStatus == "not-found")
+            {
+                <FluentGridItem xs="12">
+                    <FluentMessageBar Intent="MessageIntent.Warning">
+                        @L["NotRegisteredCompleteStep2"]
+                    </FluentMessageBar>
+                </FluentGridItem>
+            }
+
+        </FluentGrid>
+    </FluentCard>
+
+    @* ── Step 2: Quick register (shown when member not found) ── *@
+    @if (_memberStatus == "not-found")
+    {
+        <FluentCard style="margin-bottom:1rem;">
+            <h3 style="margin-top:0">@L["Step2QuickRegister"]</h3>
+            <EditForm Model="_regForm" OnValidSubmit="RegisterMemberAsync" FormName="quick_register">
+                <DataAnnotationsValidator />
+                <FluentGrid Spacing="3" AdaptiveRendering="true">
+
+                    <FluentGridItem xs="12" sm="6">
+                        <FluentTextField @bind-Value="_regForm.FirstName" Label="First Name" style="width:100%" />
+                    </FluentGridItem>
+                    <FluentGridItem xs="12" sm="6">
+                        <FluentTextField @bind-Value="_regForm.LastName" Label="@L["LastName"]" style="width:100%" />
+                    </FluentGridItem>
+                    <FluentGridItem xs="12" sm="6">
+                        <FluentTextField @bind-Value="_regForm.Email" Label="@L["Email"]" style="width:100%" />
+                    </FluentGridItem>
+
+                    @if (_regError is not null)
+                    {
+                        <FluentGridItem xs="12">
+                            <FluentMessageBar Intent="MessageIntent.Error">@_regError</FluentMessageBar>
+                        </FluentGridItem>
+                    }
+
+                    <FluentGridItem xs="12">
+                            <FluentButton Type="ButtonType.Submit"
+                                      Appearance="Appearance.Accent"
+                                      Loading="@_registering"
+                                      style="width:100%">
+                        @L["RegisterAndContinue"]
+                    </FluentButton>
+                    </FluentGridItem>
+
+                </FluentGrid>
+            </EditForm>
+        </FluentCard>
+    }
+
+    @* ── Step 3: Scan (shown when member exists) ── *@
+    @if (_memberStatus == "found")
+    {
+        <FluentCard>
+            <h3 style="margin-top:0">@L["Step3SubmitReceipt"]</h3>
+            <EditForm Model="_scanForm" OnValidSubmit="SubmitScanAsync" FormName="test_scan">
+                <DataAnnotationsValidator />
+                <FluentGrid Spacing="3" AdaptiveRendering="true">
+
+                    <FluentGridItem xs="12">
+                        <FluentTextField @bind-Value="_scanForm.QrUrl"
+                                         Label="@L["QRUrl"]"
+                                         Placeholder="@L["QRUrlPlaceholder"]"
+                                         style="width:100%" />
+                        <FluentValidationMessage For="@(() => _scanForm.QrUrl)" />
+                    </FluentGridItem>
+
+                    @if (_scanError is not null)
+                    {
+                        <FluentGridItem xs="12">
+                        <FluentMessageBar Intent="MessageIntent.Error" Title="@L["Error"]">@_scanError</FluentMessageBar>
+                        </FluentGridItem>
+                    }
+
+                    @if (_scanResult is not null)
+                    {
+                        <FluentGridItem xs="12">
+                            <FluentMessageBar Intent="MessageIntent.Success" Title="@L["ReceiptScanned"]">
+                                <b>@string.Format(L["PointsAwarded"], _scanResult.PointsAwarded)</b><br />
+                                @L["Provider"]: @_scanResult.Provider |
+                                @L["Value"]: @_scanResult.TotalValue.ToString("N2") |
+                                @L["Litres"]: @_scanResult.Litres.ToString("N2")<br />
+                                @L["Fuel"]: @_scanResult.FuelCode | @L["By"]: @_scanResult.ScannedBy<br />
+                                @L["Date"]: @_scanResult.ReceiptDateTime.ToString("dd/MM/yyyy HH:mm")
+                            </FluentMessageBar>
+                        </FluentGridItem>
+                    }
+
+                    <FluentGridItem xs="12">
+                            <FluentButton Type="ButtonType.Submit"
+                                      Appearance="Appearance.Accent"
+                                      Loading="@_scanning"
+                                      style="width:100%">
+                            @L["SubmitReceipt"]
+                        </FluentButton>
+                    </FluentGridItem>
+
+                </FluentGrid>
+            </EditForm>
+        </FluentCard>
+    }
+
+</div>
+
+@code {
+    [Inject] private UdoWclApiClient ApiClient { get; set; } = default!;
+    [Inject] private JwtAuthStateProvider AuthProvider { get; set; } = default!;
+
+    // ── State ─────────────────────────────────────────────────────────────────
+    private List<CompanyOption> _companies = [];
+    private CompanyOption? _selectedCompany;
+    private string _mobile = string.Empty;
+
+    // member check
+    private string? _memberStatus;   // null | "found" | "not-found"
+    private string? _memberName;
+    private bool _checkingMember;
+
+    // register
+    private RegForm _regForm = new();
+    private bool _registering;
+    private string? _regError;
+
+    // scan
+    private ScanForm _scanForm = new();
+    private bool _scanning;
+    private string? _scanError;
+    private ReceiptResult? _scanResult;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        await LoadCompaniesAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadCompaniesAsync()
+    {
+        var resp = await ApiClient.GetCompaniesAsync();
+        if (!resp.IsSuccessStatusCode) return;
+        var wrapper = await resp.Content.ReadFromJsonAsync<ApiResult<List<CompanyOption>>>(
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        _companies = wrapper?.Data ?? [];
+        _selectedCompany = _companies.FirstOrDefault();
+    }
+
+    private async Task CheckMemberAsync()
+    {
+        if (_selectedCompany is null || string.IsNullOrWhiteSpace(_mobile)) return;
+        _memberStatus = null;
+        _scanResult   = null;
+        _checkingMember = true;
+        StateHasChanged();
+        try
+        {
+            var resp = await ApiClient.GetMemberByMobileAsync(_selectedCompany.Id, _mobile);
+            if (resp.IsSuccessStatusCode)
+            {
+                var wrapper = await resp.Content.ReadFromJsonAsync<ApiResult<MemberDetail>>(
+                    new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                _memberName   = $"{wrapper?.Data?.FirstName} {wrapper?.Data?.LastName}".Trim();
+                _memberStatus = "found";
+            }
+            else
+            {
+                _memberStatus = "not-found";
+                _regForm = new RegForm();
+            }
+        }
+        finally { _checkingMember = false; StateHasChanged(); }
+    }
+
+    private async Task RegisterMemberAsync()
+    {
+        if (_selectedCompany is null) return;
+        _regError    = null;
+        _registering = true;
+        try
+        {
+            var resp = await ApiClient.RegisterMemberAsync(_selectedCompany.Id, new
+            {
+                MobileNumber = _mobile,
+                _regForm.FirstName,
+                _regForm.LastName,
+                _regForm.Email,
+                RegSource = "TestPage"
+            });
+            if (!resp.IsSuccessStatusCode)
+            {
+                var wrapper = await resp.Content.ReadFromJsonAsync<ApiResult<object>>(
+                    new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                _regError = wrapper?.ErrorMessage switch
+                {
+                    "MobileAlreadyRegistered" => L["MobileAlreadyRegistered"],
+                    var code => string.Format(L["RegisterFailedGeneric"], code ?? $"HTTP {(int)resp.StatusCode}")
+                };
+                return;
+            }
+            // Re-check to confirm and switch to Step 3
+            await CheckMemberAsync();
+        }
+        finally { _registering = false; }
+    }
+
+    private async Task SubmitScanAsync()
+    {
+        if (_selectedCompany is null) return;
+        _scanError  = null;
+        _scanResult = null;
+        _scanning   = true;
+        try
+        {
+            // Generate idempotency key for this scan action so client retries replay safely
+            var idempotencyKey = Guid.NewGuid().ToString();
+            var resp = await ApiClient.ScanReceiptAsync(_selectedCompany.Id, new
+            {
+                QrUrl = _scanForm.QrUrl,
+                MobileNumber = _mobile,
+                ScanSource = 3, // WebOperator
+                IdempotencyKey = idempotencyKey
+            });
+
+            if (!resp.IsSuccessStatusCode)
+            {
+                var errWrapper = await resp.Content.ReadFromJsonAsync<ApiResult<ReceiptResult>>(
+                    new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                _scanError = errWrapper?.ErrorMessage switch
+                {
+                    "DailyReceiptLimitReached"  => L["DailyReceiptLimitReached"],
+                    "ReceiptAlreadyExists"      => L["ReceiptAlreadyExists"],
+                    "MemberNotFound"            => L["MemberNotFound"],
+                    "StoreNotMember"            => L["StoreNotMember"],
+                    "TaxMachineNotRegistered"   => L["TaxMachineNotRegistered"],
+                    "NewTaxMachine"             => L["NewTaxMachine"],
+                    "ProviderNotSupported"      => L["ProviderNotSupported"],
+                    "QrParseError"              => L["QrParseError"],
+                    "AadeUnavailable"           => L["AadeUnavailable"],
+                    "ReceiptNotSent"            => L["ReceiptNotSent"],
+                    var code                    => string.Format(L["ScanFailed"], code ?? "unknown error")
+                };
+                return;
+            }
+
+            var wrapper = await resp.Content.ReadFromJsonAsync<ApiResult<ReceiptResult>>(
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            _scanResult = wrapper?.Data;
+        }
+        catch (Exception ex) { _scanError = $"Exception: {ex.Message}"; }
+        finally { _scanning = false; }
+    }
+
+    // ── Local models ──────────────────────────────────────────────────────────
+
+    private class RegForm
+    {
+        public string? FirstName { get; set; }
+        public string? LastName  { get; set; }
+        public string? Email     { get; set; }
+    }
+
+    private class ScanForm
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "QR URL is required")]
+        public string QrUrl { get; set; } = string.Empty;
+    }
+
+    private record CompanyOption(int Id, string Name, string VatNumber, string Email,
+        string Phone, string? LogoUrl, string? ProgramName, bool IsActive, int StoreCount);
+    private record MemberDetail(int Id, string? FirstName, string? LastName, string MobileNumber);
+    private record ReceiptResult(string Id, int MemberId, string? MemberMobile,
+        string TaxMachineSerial, string? ProductCategoryName, decimal TotalValue,
+        double Litres, string? FuelCode, string? Provider, int PointsAwarded,
+        string ScannedBy, DateTime ReceiptDateTime);
+    private record ApiResult<T>(bool Success, T? Data, string? ErrorMessage);
+}

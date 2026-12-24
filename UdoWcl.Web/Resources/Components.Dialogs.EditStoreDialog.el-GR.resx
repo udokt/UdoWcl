@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="EditStoreTitle" xml:space="preserve"><value>Επεξεργασία Καταστήματος</value></data>
+  <data name="NewStoreTitle" xml:space="preserve"><value>Νέο Κατάστημα</value></data>
+  <data name="Create" xml:space="preserve"><value>Δημιουργία καταστήματος</value></data>
+  <data name="BusinessName" xml:space="preserve"><value>Επωνυμία Επιχείρησης</value></data>
+  <data name="VatNumber" xml:space="preserve"><value>ΑΦΜ</value></data>
+  <data name="OwnerFirstName" xml:space="preserve"><value>Όνομα Ιδιοκτήτη</value></data>
+  <data name="OwnerLastName" xml:space="preserve"><value>Επώνυμο Ιδιοκτήτη</value></data>
+  <data name="Address" xml:space="preserve"><value>Διεύθυνση</value></data>
+  <data name="City" xml:space="preserve"><value>Πόλη</value></data>
+  <data name="Region" xml:space="preserve"><value>Περιοχή</value></data>
+  <data name="ZipCode" xml:space="preserve"><value>Τ.Κ.</value></data>
+  <data name="Phone" xml:space="preserve"><value>Τηλέφωνο</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Description" xml:space="preserve"><value>Περιγραφή</value></data>
+  <data name="Latitude" xml:space="preserve"><value>Γεωγραφικό Πλάτος</value></data>
+  <data name="LatitudePlaceholder" xml:space="preserve"><value>π.χ. 36.952076</value></data>
+  <data name="Longitude" xml:space="preserve"><value>Γεωγραφικό Μήκος</value></data>
+  <data name="LongitudePlaceholder" xml:space="preserve"><value>π.χ. 26.980950</value></data>
+  <data name="Save" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Άκυρο</value></data>
+</root>

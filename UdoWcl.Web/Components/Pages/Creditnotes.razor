@@ -1,0 +1,431 @@
+@page "/creditnotes"
+@layout AccountsLayout
+@using System.Globalization
+@using System.Net.Http.Json
+@using System.Security.Claims
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+
+<PageTitle>Πιστωτικά σημειώματα</PageTitle>
+
+<style>
+    .cn-page { max-width: 1000px; margin: 0 auto; padding: 1rem 0 2rem; }
+
+    /* ── Filter toolbar ─────────────────────────────────────────── */
+    .cn-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: .75rem 1rem;
+        margin-bottom: 1.5rem;
+        padding: 1rem 1.25rem;
+        background: var(--neutral-layer-2);
+        border: 1px solid var(--neutral-stroke-rest);
+        border-radius: 10px;
+    }
+    .cn-filter { display: flex; flex-direction: column; min-width: 180px; }
+    .cn-filter--store { min-width: 240px; flex: 1 1 240px; }
+    .cn-filter fluent-select { width: 100%; }
+    .cn-print { margin-left: auto; align-self: flex-end; }
+
+    /* ── Printable document ─────────────────────────────────────── */
+    .cn-sheet {
+        background: #fff;
+        color: #1a1a1a;
+        padding: 2rem 2.25rem;
+        border: 1px solid #e3e3e3;
+        border-radius: 8px;
+        box-shadow: 0 2px 14px rgba(0,0,0,.06);
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+    .cn-doc-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 2.5px solid #1a1a1a;
+        padding-bottom: .9rem;
+        margin-bottom: 1.25rem;
+    }
+    .cn-doc-title { margin: 0; font-size: 1.4rem; letter-spacing: .06em; font-weight: 700; }
+    .cn-doc-subtitle { margin: .2rem 0 0; font-size: .82rem; letter-spacing: .14em; color: #666; text-transform: uppercase; }
+    .cn-doc-issue { text-align: right; font-size: .82rem; color: #555; line-height: 1.5; }
+    .cn-doc-brand { display: flex; align-items: center; gap: 1rem; }
+    .cn-logo { height: 46px; width: auto; border-radius: 4px; }
+
+    .cn-info {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .4rem 2.5rem;
+        margin-bottom: 1.75rem;
+        font-size: .9rem;
+    }
+    .cn-info div { display: flex; gap: .5rem; }
+    .cn-info .cn-info-label { color: #777; min-width: 92px; }
+    .cn-info .cn-info-value { font-weight: 600; }
+
+    .cn-section-title {
+        font-size: .82rem;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: #1a1a1a;
+        margin: 1.5rem 0 .55rem;
+        padding-bottom: .3rem;
+        border-bottom: 1px solid #d0d0d0;
+    }
+
+    .cn-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    .cn-table thead th {
+        background: #1f508a;
+        color: #fff;
+        font-weight: 600;
+        text-align: left;
+        padding: .5rem .65rem;
+        border: 1px solid #1f508a;
+    }
+    .cn-table tbody td { padding: .44rem .65rem; border: 1px solid #d9d9d9; }
+    .cn-table tbody tr:nth-child(even) td { background: #f6f7f9; }
+    .cn-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cn-table .cn-total td {
+        background: #e9ecf1 !important;
+        font-weight: 700;
+        border-top: 2px solid #2b2b2b;
+    }
+    .cn-code { font-family: "Consolas", "Courier New", monospace; font-size: .84rem; }
+
+    .cn-empty { padding: 1.5rem 0; color: #666; }
+
+    @@media print {
+        .no-print { display: none !important; }
+        .cn-page { max-width: none; padding: 0; }
+        .cn-sheet { border: none; border-radius: 0; box-shadow: none; padding: 0; }
+        .cn-table { font-size: 10.5pt; }
+        .cn-table thead { display: table-header-group; }
+        .cn-table tr, .cn-table td, .cn-table th { page-break-inside: avoid; }
+        .cn-sheet, .cn-table thead th, .cn-table .cn-total td, .cn-table tbody tr:nth-child(even) td {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        @@page { size: A4; margin: 14mm 12mm; }
+    }
+</style>
+
+<div class="cn-page">
+    <div class="cn-toolbar no-print">
+        <div class="cn-filter">
+            <FluentSelect TOption="CreditNoteGroupOptionDto"
+                          Items="@_groups"
+                          Label="Περιοχή"
+                          OptionValue="@(g => g.Id.ToString())"
+                          OptionText="@(g => g.Name)"
+                          Value="@(_groupId?.ToString() ?? string.Empty)"
+                          ValueChanged="OnGroupChangedAsync"
+                          Disabled="@_busy" />
+        </div>
+        <div class="cn-filter">
+            <FluentSelect TOption="int"
+                          Items="@_years"
+                          Label="Έτος"
+                          OptionValue="@(y => y.ToString(Greek))"
+                          OptionText="@(y => y.ToString(Greek))"
+                          Value="@_year.ToString(Greek)"
+                          ValueChanged="OnYearChangedAsync"
+                          Disabled="@_busy" />
+        </div>
+        <div class="cn-filter">
+            <FluentSelect TOption="int"
+                          Items="@_months"
+                          Label="Μήνας"
+                          OptionValue="@(m => m.ToString(Greek))"
+                          OptionText="@(m => MonthName(m))"
+                          Value="@_month.ToString(Greek)"
+                          ValueChanged="OnMonthChangedAsync"
+                          Disabled="@_busy" />
+        </div>
+        <div class="cn-filter cn-filter--store">
+            <FluentSelect TOption="CreditNoteStoreOptionDto"
+                          Items="@_stores"
+                          Label="Πρατήριο"
+                          OptionValue="@(s => s.Id.ToString())"
+                          OptionText="@(s => s.Name)"
+                          Value="@(_storeId?.ToString() ?? string.Empty)"
+                          ValueChanged="OnStoreChangedAsync"
+                          Disabled="@(_busy || _stores.Count == 0)" />
+        </div>
+        <FluentButton Class="cn-print" Appearance="Appearance.Accent"
+                      IconStart="@(new Icons.Regular.Size20.Print())"
+                      Disabled="@(_report is null)" OnClick="PrintAsync">
+            Εκτύπωση
+        </FluentButton>
+    </div>
+
+    @if (!string.IsNullOrEmpty(_error))
+    {
+        <FluentMessageBar Class="no-print" Intent="MessageIntent.Error">@_error</FluentMessageBar>
+    }
+    else if (_loading)
+    {
+        <FluentProgressRing Class="no-print" />
+    }
+    else if (_report is null)
+    {
+        <p class="cn-empty no-print">Επιλέξτε περιοχή και πρατήριο με εξαργυρώσεις για την περίοδο.</p>
+    }
+    else
+    {
+        <article class="cn-sheet">
+            <header class="cn-doc-head">
+                <div class="cn-doc-brand">
+                    <img src="udo_logo.svg" alt="udo" class="cn-logo" />
+                    <div>
+                        <h1 class="cn-doc-title">ΠΙΣΤΩΤΙΚΟ ΣΗΜΕΙΩΜΑ</h1>
+                        <p class="cn-doc-subtitle">Εξαργυρωμενα κουπονια επιβραβευσης</p>
+                    </div>
+                </div>
+                <div class="cn-doc-issue">
+                    Ημ/νία έκδοσης<br />
+                    <strong>@Today</strong>
+                </div>
+            </header>
+
+            <section class="cn-info">
+                <div><span class="cn-info-label">Πρατήριο</span><span class="cn-info-value">@_report.StoreName</span></div>
+                <div><span class="cn-info-label">Περιοχή</span><span class="cn-info-value">@_report.GroupName</span></div>
+                <div><span class="cn-info-label">Περίοδος</span><span class="cn-info-value">@MonthName(_report.Month) @_report.Year.ToString(Greek)</span></div>
+                <div><span class="cn-info-label">Σύνολο κουπονιών</span><span class="cn-info-value">@_report.TotalCount.ToString("N0", Greek)</span></div>
+            </section>
+
+            <h2 class="cn-section-title">Πινακας Συγκεντρωτικων</h2>
+            <table class="cn-table">
+                <thead>
+                    <tr>
+                        <th>Περιγραφή κουπονιού</th>
+                        <th class="cn-num">Πλήθος</th>
+                        <th class="cn-num">Αξία κουπονιών</th>
+                        <th class="cn-num">Αξία πιστωτικού</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in _report.Summary)
+                    {
+                        <tr>
+                            <td>@row.CouponName</td>
+                            <td class="cn-num">@row.Count.ToString("N0", Greek)</td>
+                            <td class="cn-num">@Money(row.TotalValue)</td>
+                            <td class="cn-num">@Money(row.CreditValue)</td>
+                        </tr>
+                    }
+                    <tr class="cn-total">
+                        <td>ΣΥΝΟΛΟ</td>
+                        <td class="cn-num">@_report.TotalCount.ToString("N0", Greek)</td>
+                        <td class="cn-num">@Money(_report.TotalValue)</td>
+                        <td class="cn-num">@Money(_report.TotalCredit)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2 class="cn-section-title">Αναλυτικη Κατασταση</h2>
+            <table class="cn-table">
+                <thead>
+                    <tr>
+                        <th class="cn-num">Α/Α</th>
+                        <th>Περιγραφή κουπονιού</th>
+                        <th>Κωδικός κουπονιού</th>
+                        <th>Ημ/νία εξαργύρωσης</th>
+                        <th class="cn-num">Αξία</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in _report.Details)
+                    {
+                        <tr>
+                            <td class="cn-num">@row.Sequence</td>
+                            <td>@row.CouponName</td>
+                            <td class="cn-code">@row.CouponCode</td>
+                            <td>@FormatDate(row.RedeemedAt)</td>
+                            <td class="cn-num">@Money(row.Value)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </article>
+    }
+</div>
+
+@code {
+    private static readonly CultureInfo Greek = CultureInfo.GetCultureInfo("el-GR");
+    private static readonly TimeZoneInfo Athens = ResolveAthens();
+
+    private int _companyId;
+    private int _year;
+    private int _month = 1;
+    private int? _groupId;
+    private int? _storeId;
+    private bool _loading = true;
+    private bool _busy;
+    private string? _error;
+    private List<CreditNoteGroupOptionDto> _groups = [];
+    private List<CreditNoteStoreOptionDto> _stores = [];
+    private List<int> _years = [];
+    private readonly List<int> _months = Enumerable.Range(1, 12).ToList();
+    private CreditNoteReportDto? _report;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        if (state.User.Identity?.IsAuthenticated != true)
+            return;
+        if (!state.User.IsInRole("Accounts") && !state.User.IsInRole("PlatformAdmin"))
+            return;
+
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+
+        var claim = state.User.FindFirst("companyId")?.Value;
+        if (!int.TryParse(claim, out _companyId) || _companyId <= 0)
+            _companyId = 1;
+
+        await LoadGroupsAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadGroupsAsync()
+    {
+        _loading = true;
+        _error = null;
+        var response = await ApiClient.GetCreditNoteGroupsAsync(_companyId);
+        if (!response.IsSuccessStatusCode)
+        {
+            _error = "Δεν ήταν δυνατή η φόρτωση των περιοχών.";
+            _loading = false;
+            return;
+        }
+
+        var body = await response.Content.ReadFromJsonAsync<ApiWrapper<CreditNoteGroupsDto>>();
+        var data = body?.Data;
+        _groups = data?.Groups?.ToList() ?? [];
+        _year = data?.DefaultYear ?? DateTime.UtcNow.Year;
+        _month = data?.DefaultMonth ?? 1;
+        var current = data?.CurrentYear ?? _year;
+        _years = Enumerable.Range(current - 4, 5).ToList();
+        if (!_years.Contains(_year))
+            _years.Insert(0, _year);
+
+        if (_groups.Count > 0)
+        {
+            _groupId = _groups[0].Id;
+            await LoadStoresAsync();
+        }
+        else
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task LoadStoresAsync()
+    {
+        _stores = [];
+        _storeId = null;
+        _report = null;
+        if (_groupId is null)
+        {
+            _loading = false;
+            return;
+        }
+
+        _busy = true;
+        var response = await ApiClient.GetCreditNoteStoresAsync(_companyId, _groupId.Value, _year, _month);
+        _busy = false;
+        _loading = false;
+        if (!response.IsSuccessStatusCode)
+        {
+            _error = "Δεν ήταν δυνατή η φόρτωση των πρατηρίων.";
+            return;
+        }
+
+        var body = await response.Content.ReadFromJsonAsync<ApiWrapper<List<CreditNoteStoreOptionDto>>>();
+        _stores = body?.Data ?? [];
+        if (_stores.Count > 0)
+            await OnStoreChangedAsync(_stores[0].Id.ToString());
+    }
+
+    private async Task OnGroupChangedAsync(string? value)
+    {
+        _groupId = int.TryParse(value, out var id) ? id : null;
+        _error = null;
+        await LoadStoresAsync();
+    }
+
+    private async Task OnYearChangedAsync(string? value)
+    {
+        if (int.TryParse(value, NumberStyles.Integer, Greek, out var year))
+            _year = year;
+        _error = null;
+        await LoadStoresAsync();
+    }
+
+    private async Task OnMonthChangedAsync(string? value)
+    {
+        if (int.TryParse(value, NumberStyles.Integer, Greek, out var month))
+            _month = month;
+        _error = null;
+        await LoadStoresAsync();
+    }
+
+    private async Task OnStoreChangedAsync(string? value)
+    {
+        _report = null;
+        _error = null;
+        if (!int.TryParse(value, out var storeId) || _groupId is null)
+        {
+            _storeId = null;
+            return;
+        }
+
+        _storeId = storeId;
+        _busy = true;
+        var response = await ApiClient.GetCreditNoteReportAsync(_companyId, _groupId.Value, storeId, _year, _month);
+        _busy = false;
+        if (!response.IsSuccessStatusCode)
+        {
+            _error = "Δεν βρέθηκαν εξαργυρώσεις για το πρατήριο.";
+            return;
+        }
+
+        var body = await response.Content.ReadFromJsonAsync<ApiWrapper<CreditNoteReportDto>>();
+        _report = body?.Data;
+    }
+
+    private async Task PrintAsync() => await JS.InvokeVoidAsync("print");
+
+    private static string MonthName(int month) => Greek.DateTimeFormat.GetMonthName(month);
+
+    private static string Today =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Athens).ToString("dd/MM/yyyy", Greek);
+
+    private static string Money(decimal value) => value.ToString("N2", Greek) + " €";
+
+    private static string FormatDate(DateTime utc)
+    {
+        var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Athens);
+        return local.ToString("dd/MM/yyyy", Greek);
+    }
+
+    private static TimeZoneInfo ResolveAthens()
+    {
+        foreach (var id in new[] { "Europe/Athens", "GTB Standard Time" })
+        {
+            try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
+            catch (TimeZoneNotFoundException) { }
+            catch (InvalidTimeZoneException) { }
+        }
+
+        return TimeZoneInfo.Utc;
+    }
+
+    private record ApiWrapper<T>(bool Success, T? Data, string? ErrorMessage);
+}

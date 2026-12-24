@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Redemptions" xml:space="preserve">
+    <value>Εξαργυρώσεις</value>
+  </data>
+  <data name="PageSubtitle" xml:space="preserve">
+    <value>Παρακολουθήστε τις εξαργυρώσεις κουπονιών και τη χρήση ανταμοιβών σε όλα τα καταστήματα</value>
+  </data>
+  <data name="Step1SelectRewardType" xml:space="preserve">
+    <value>Επιλεξτε τυπο ανταμοιβης</value>
+  </data>
+  <data name="Tier" xml:space="preserve">
+    <value>Κατηγορία:</value>
+  </data>
+  <data name="ForAll" xml:space="preserve">
+    <value>Για όλους</value>
+  </data>
+  <data name="ShowUniversalTier" xml:space="preserve">
+    <value>Εμφάνιση καθολικών τύπων ανταμοιβής</value>
+  </data>
+  <data name="ShowTierFormat" xml:space="preserve">
+    <value>Εμφάνιση κατηγορίας {0}</value>
+  </data>
+  <data name="KpiTotal" xml:space="preserve">
+    <value>Συνολο</value>
+  </data>
+  <data name="KpiIssued" xml:space="preserve">
+    <value>Εκδοθηκαν</value>
+  </data>
+  <data name="KpiUsed" xml:space="preserve">
+    <value>Χρησιμοποιηθηκαν</value>
+  </data>
+  <data name="KpiExpiredCancelled" xml:space="preserve">
+    <value>Ληγμενα / Ακυρωμενα</value>
+  </data>
+  <data name="FilterSearch" xml:space="preserve">
+    <value>Αναζητηση</value>
+  </data>
+  <data name="FilterSearchPlaceholder" xml:space="preserve">
+    <value>Κατάστημα, μέλος, κουπόνι...</value>
+  </data>
+  <data name="FilterStore" xml:space="preserve">
+    <value>Καταστημα</value>
+  </data>
+  <data name="FilterAllStores" xml:space="preserve">
+    <value>Όλα τα καταστήματα</value>
+  </data>
+  <data name="FilterReward" xml:space="preserve">
+    <value>Ανταμοιβη</value>
+  </data>
+  <data name="FilterAllRewards" xml:space="preserve">
+    <value>Όλες οι ανταμοιβές</value>
+  </data>
+  <data name="FilterFrom" xml:space="preserve">
+    <value>Απο</value>
+  </data>
+  <data name="FilterTo" xml:space="preserve">
+    <value>Εως</value>
+  </data>
+  <data name="FilterStatus" xml:space="preserve">
+    <value>Κατάσταση</value>
+  </data>
+  <data name="FilterAllStatuses" xml:space="preserve">
+    <value>Όλες οι καταστάσεις</value>
+  </data>
+  <data name="ClearAllFilters" xml:space="preserve">
+    <value>Καθαρισμός φίλτρων</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Καθαρισμός</value>
+  </data>
+  <data name="SearchRedemptions" xml:space="preserve">
+    <value>Αναζήτηση εξαργυρώσεων</value>
+  </data>
+  <data name="FilterByStore" xml:space="preserve">
+    <value>Φιλτράρισμα ανά κατάστημα</value>
+  </data>
+  <data name="FilterByRewardName" xml:space="preserve">
+    <value>Φιλτράρισμα ανά όνομα ανταμοιβής</value>
+  </data>
+  <data name="FilterFromDate" xml:space="preserve">
+    <value>Φιλτράρισμα από ημερομηνία</value>
+  </data>
+  <data name="FilterToDate" xml:space="preserve">
+    <value>Φιλτράρισμα έως ημερομηνία</value>
+  </data>
+  <data name="FilterByStatus" xml:space="preserve">
+    <value>Φιλτράρισμα ανά κατάσταση</value>
+  </data>
+  <data name="NoRedemptionsFound" xml:space="preserve">
+    <value>Δεν βρέθηκαν εξαργυρώσεις</value>
+  </data>
+  <data name="TryAdjustingFilters" xml:space="preserve">
+    <value>Δοκιμάστε να προσαρμόσετε την αναζήτηση ή τα φίλτρα ημερομηνίας, ή ελέγξτε αν έχουν εκδοθεί κουπόνια για αυτήν την ανταμοιβή.</value>
+  </data>
+  <data name="NoTierCoupons" xml:space="preserve">
+    <value>Δεν έχουν εκδοθεί κουπόνια για αυτήν την ανταμοιβή κατηγορίας ακόμα.</value>
+  </data>
+  <data name="RedemptionList" xml:space="preserve">
+    <value>Λίστα Εξαργυρώσεων</value>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>αποτέλεσμα</value>
+  </data>
+  <data name="Results" xml:space="preserve">
+    <value>αποτελέσματα</value>
+  </data>
+  <data name="IssuedCoupons" xml:space="preserve">
+    <value>Εκδοθέντα Κουπόνια</value>
+  </data>
+  <data name="Coupon" xml:space="preserve">
+    <value>κουπόνι</value>
+  </data>
+  <data name="Coupons" xml:space="preserve">
+    <value>κουπόνια</value>
+  </data>
+  <data name="CouponCode" xml:space="preserve">
+    <value>Κωδικός Κουπονιού</value>
+  </data>
+  <data name="MemberPhone" xml:space="preserve">
+    <value>Τηλέφωνο Μέλους</value>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Μέλος</value>
+  </data>
+  <data name="Store" xml:space="preserve">
+    <value>Κατάστημα</value>
+  </data>
+  <data name="Reward" xml:space="preserve">
+    <value>Ανταμοιβή</value>
+  </data>
+  <data name="DateUsed" xml:space="preserve">
+    <value>Ημ/νια Χρήσης</value>
+  </data>
+  <data name="ValueEuro" xml:space="preserve">
+    <value>Αξία €</value>
+  </data>
+  <data name="Points" xml:space="preserve">
+    <value>Πόντοι</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Κατάσταση</value>
+  </data>
+  <data name="DateIssued" xml:space="preserve">
+    <value>Ημ/νια Έκδοσης</value>
+  </data>
+  <data name="RewardName" xml:space="preserve">
+    <value>Όνομα Ανταμοιβής</value>
+  </data>
+  <data name="Dash" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="MarkUsed" xml:space="preserve">
+    <value>Σήμανση ως Χρησιμοποιημένο</value>
+  </data>
+  <data name="MarkAsUsed" xml:space="preserve">
+    <value>Σήμανση ως χρησιμοποιημένο</value>
+  </data>
+  <data name="PrintAuditReport" xml:space="preserve">
+    <value>Εκτύπωση αναφοράς ελέγχου</value>
+  </data>
+  <data name="RegistrationStore" xml:space="preserve">
+    <value>Κατάστημα εγγραφής</value>
+  </data>
+  <data name="FilterUsage" xml:space="preserve">
+    <value>Χρήση</value>
+  </data>
+  <data name="UsageUsed" xml:space="preserve">
+    <value>Χρησιμοποιημένα</value>
+  </data>
+  <data name="UsageNotUsed" xml:space="preserve">
+    <value>Μη χρησιμοποιημένα</value>
+  </data>
+  <data name="FilterAllCoupons" xml:space="preserve">
+    <value>Όλα τα κουπόνια</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Ακύρωση</value>
+  </data>
+  <data name="CancelRedemption" xml:space="preserve">
+    <value>Ακύρωση εξαργύρωσης</value>
+  </data>
+  <data name="SelectRewardTypeTitle" xml:space="preserve">
+    <value>Επιλέξτε τύπο ανταμοιβής για να συνεχίσετε</value>
+  </data>
+  <data name="SelectRewardTypeSub" xml:space="preserve">
+    <value>Επιλέξτε έναν τύπο ανταμοιβής από τον παραπάνω επιλογέα για να δείτε το ιστορικό εξαργυρώσεων και τα στατιστικά.</value>
+  </data>
+  <data name="FailedToLoadRedemptions" xml:space="preserve">
+    <value>Αποτυχία φόρτωσης εξαργυρώσεων.</value>
+  </data>
+  <data name="MarkedAsUsed" xml:space="preserve">
+    <value>Σημάνθηκε ως χρησιμοποιημένο.</value>
+  </data>
+  <data name="MarkUsedNoStore" xml:space="preserve">
+    <value>Δεν είναι δυνατή η σήμανση: δεν έχει οριστεί κατάστημα για αυτό το κουπόνι. Ανοίξτε την παρακολούθηση παραγγελίας και ορίστε κατάστημα πρώτα.</value>
+  </data>
+  <data name="CouldNotMarkAsUsed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η σήμανση ως χρησιμοποιημένο.</value>
+  </data>
+  <data name="CancelThisRedemption" xml:space="preserve">
+    <value>Ακύρωση αυτής της εξαργύρωσης; Οι πόντοι δεν επιστρέφονται.</value>
+  </data>
+  <data name="CancelRedemptionTitle" xml:space="preserve">
+    <value>Ακύρωση Εξαργύρωσης</value>
+  </data>
+  <data name="Keep" xml:space="preserve">
+    <value>Διατήρηση</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Επιβεβαίωση</value>
+  </data>
+  <data name="RedemptionCancelled" xml:space="preserve">
+    <value>Η εξαργύρωση ακυρώθηκε.</value>
+  </data>
+  <data name="CouldNotCancelRedemption" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ακύρωση της εξαργύρωσης.</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>Εκκρεμεί</value>
+  </data>
+  <data name="Issued" xml:space="preserve">
+    <value>Εκδόθηκε</value>
+  </data>
+  <data name="Used" xml:space="preserve">
+    <value>Χρησιμοποιήθηκε</value>
+  </data>
+  <data name="Expired" xml:space="preserve">
+    <value>Ληγμένο</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Ακυρωμένο</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Αναφορα Ελεγχου Εξαργυρωσης</value>
+  </data>
+  <data name="Vat" xml:space="preserve">
+    <value>ΑΦΜ</value>
+  </data>
+  <data name="ConfirmationId" xml:space="preserve">
+    <value>Επιβεβαίωση</value>
+  </data>
+  <data name="SectionMember" xml:space="preserve">
+    <value>Μελος</value>
+  </data>
+  <data name="MemberFullName" xml:space="preserve">
+    <value>Ονοματεπώνυμο</value>
+  </data>
+  <data name="SectionCoupon" xml:space="preserve">
+    <value>Κουπονι</value>
+  </data>
+  <data name="SectionOtpEvidence" xml:space="preserve">
+    <value>Στοιχεια Επιβεβαιωσης OTP</value>
+  </data>
+  <data name="SmsSentAt" xml:space="preserve">
+    <value>Αποστολή SMS</value>
+  </data>
+  <data name="ConfirmedAt" xml:space="preserve">
+    <value>Επιβεβαιώθηκε</value>
+  </data>
+  <data name="ProviderMessageId" xml:space="preserve">
+    <value>ID Μηνύματος Παρόχου</value>
+  </data>
+  <data name="SectionPointsLedger" xml:space="preserve">
+    <value>Ισοζυγιο Ποντων</value>
+  </data>
+  <data name="PointsBefore" xml:space="preserve">
+    <value>Πόντοι Πριν</value>
+  </data>
+  <data name="PointsAfter" xml:space="preserve">
+    <value>Πόντοι Μετά</value>
+  </data>
+  <data name="SectionRedemptionLifecycle" xml:space="preserve">
+    <value>Κυκλος Ζωης Εξαργυρωσης</value>
+  </data>
+  <data name="IssuedAt" xml:space="preserve">
+    <value>Εκδόθηκε</value>
+  </data>
+  <data name="UsedAt" xml:space="preserve">
+    <value>Χρησιμοποιήθηκε</value>
+  </data>
+  <data name="ExpiresAt" xml:space="preserve">
+    <value>Λήγει</value>
+  </data>
+  <data name="FootnoteText" xml:space="preserve">
+    <value>Το παρόν έγγραφο δημιουργείται από ένα αμετάβλητο αρχείο τεκμηρίωσης φορολογικού ελέγχου, το οποίο δημιουργήθηκε τη στιγμή αποστολής και επιβεβαίωσης του κωδικού OTP του μέλους, σύμφωνα με τις απαιτήσεις τήρησης αρχείων του προγράμματος επιβράβευσης.</value>
+  </data>
+  <data name="PdfFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η δημιουργία του PDF.</value>
+  </data>
+  <data name="DownloadPdf" xml:space="preserve">
+    <value>Λήψη PDF</value>
+  </data>
+</root>

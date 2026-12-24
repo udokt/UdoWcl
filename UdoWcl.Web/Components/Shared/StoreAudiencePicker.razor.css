@@ -1,0 +1,254 @@
+.sap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.sap-rule {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.sap-hint {
+    font-size: 0.8rem;
+    color: var(--neutral-foreground-hint-rest);
+}
+
+.sap-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.sap-tabs {
+    display: inline-flex;
+    border: 1px solid var(--neutral-stroke-rest);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.sap-tab {
+    border: none;
+    background: transparent;
+    color: var(--neutral-foreground-rest);
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.sap-tab + .sap-tab {
+    border-left: 1px solid var(--neutral-stroke-rest);
+}
+
+.sap-tab:hover {
+    background: var(--neutral-fill-stealth-hover);
+}
+
+.sap-tab.active {
+    background: var(--accent-fill-rest);
+    color: var(--foreground-on-accent-rest);
+}
+
+.sap-counter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: var(--neutral-foreground-hint-rest);
+}
+
+.sap-count-inc {
+    color: var(--success, #107c10);
+    font-weight: 600;
+}
+
+.sap-count-exc {
+    color: var(--error, #c50f1f);
+    font-weight: 600;
+}
+
+.sap-list {
+    max-height: 350px;
+    overflow-y: auto;
+    border: 1px solid var(--neutral-stroke-rest);
+    border-radius: 6px;
+    background: var(--neutral-layer-1);
+}
+
+.sap-empty {
+    padding: 16px;
+    text-align: center;
+    color: var(--neutral-foreground-hint-rest);
+}
+
+.sap-group-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: var(--neutral-layer-2);
+    border-bottom: 1px solid var(--neutral-stroke-rest);
+    font-size: 0.85rem;
+}
+
+.sap-group-name {
+    font-weight: 600;
+}
+
+.sap-group-count {
+    color: var(--neutral-foreground-hint-rest);
+}
+
+.sap-group-actions {
+    margin-left: auto;
+    display: inline-flex;
+    gap: 4px;
+}
+
+.sap-link {
+    border: none;
+    background: transparent;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font: inherit;
+    font-size: 0.8rem;
+    color: var(--neutral-foreground-rest);
+    cursor: pointer;
+}
+
+.sap-link:hover {
+    background: var(--neutral-fill-stealth-hover);
+}
+
+.sap-link-inc {
+    color: var(--success, #107c10);
+}
+
+.sap-link-exc {
+    color: var(--error, #c50f1f);
+}
+
+.sap-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 6px;
+    padding: 8px;
+}
+
+.sap-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 1px solid var(--neutral-stroke-rest);
+    border-left: 4px solid transparent;
+    border-radius: 6px;
+    min-width: 0;
+}
+
+.sap-row.sap-state-inc {
+    border-left-color: var(--success, #107c10);
+    background: rgba(16, 124, 16, 0.08);
+}
+
+.sap-row.sap-state-exc {
+    border-left-color: var(--error, #c50f1f);
+    background: rgba(197, 15, 31, 0.07);
+}
+
+.sap-row.sap-inactive .sap-store {
+    opacity: 0.6;
+}
+
+.sap-store {
+    flex: 1;
+    min-width: 0;
+}
+
+.sap-store-name {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sap-store-meta {
+    font-size: 0.8rem;
+    color: var(--neutral-foreground-hint-rest);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sap-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    font-weight: 400;
+    background: var(--neutral-fill-secondary-rest);
+    color: var(--neutral-foreground-hint-rest);
+}
+
+.sap-seg {
+    display: inline-flex;
+    flex-shrink: 0;
+    border: 1px solid var(--neutral-stroke-rest);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.sap-seg-btn {
+    width: 32px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: var(--neutral-foreground-hint-rest);
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.sap-seg-btn + .sap-seg-btn {
+    border-left: 1px solid var(--neutral-stroke-rest);
+}
+
+.sap-seg-btn:hover {
+    background: var(--neutral-fill-stealth-hover);
+}
+
+.sap-seg-btn:focus-visible {
+    outline: 2px solid var(--accent-fill-rest);
+    outline-offset: -2px;
+}
+
+.sap-seg-inc[aria-pressed="true"] {
+    background: var(--success, #107c10);
+    color: #fff;
+}
+
+.sap-seg-none[aria-pressed="true"] {
+    background: var(--neutral-fill-secondary-rest);
+    color: var(--neutral-foreground-rest);
+}
+
+.sap-seg-exc[aria-pressed="true"] {
+    background: var(--error, #c50f1f);
+    color: #fff;
+}
+
+@media (max-width: 768px) {
+    .sap-rows {
+        grid-template-columns: 1fr;
+    }
+}

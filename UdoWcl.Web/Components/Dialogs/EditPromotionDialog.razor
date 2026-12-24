@@ -1,0 +1,253 @@
+@using Microsoft.FluentUI.AspNetCore.Components
+@using System.Net.Http.Json
+@using UdoWcl.Web.Models
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@implements IDialogContentComponent<PromotionDialogRow>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="14">
+
+    <FluentTextField @bind-Value="_title" Label="Title" Style="width:100%" />
+    <FluentTextField @bind-Value="_subtitle" Label="Subtitle" Style="width:100%" />
+    <FluentTextField @bind-Value="_badgeLabel" Label="Badge label" Style="width:100%" Placeholder="e.g. ΝΕΟ, -20%" />
+
+    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12" Style="width:100%">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="8" Style="flex:1;min-width:0">
+            <FluentTextField @bind-Value="_thumbnailUrl" Label="Thumbnail URL (Home card)" Style="width:100%"
+                             Placeholder="https://... small card image" />
+            <FluentTextField @bind-Value="_imageUrl" Label="Image URL (detail popup)" Style="width:100%"
+                             Placeholder="https://... large hero image" />
+            <span style="font-size:12px;color:var(--neutral-foreground-hint)">
+                Public https URLs only. Thumbnail is used on Home; Image is the large popup hero.
+                If thumbnail is empty, Image is used for both.
+            </span>
+        </FluentStack>
+        <div style="width:140px;flex-shrink:0">
+            @{
+                var preview = string.IsNullOrWhiteSpace(_thumbnailUrl) ? _imageUrl : _thumbnailUrl;
+            }
+            @if (!string.IsNullOrWhiteSpace(preview))
+            {
+                <img src="@preview" alt="Preview"
+                     style="width:140px;height:140px;object-fit:cover;border-radius:12px;border:1px solid var(--neutral-stroke-rest);display:block;background:var(--neutral-layer-2)" />
+            }
+            else
+            {
+                <div style="width:140px;height:140px;border-radius:12px;border:1px dashed var(--neutral-stroke-rest);display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:12px;color:var(--neutral-foreground-hint);background:linear-gradient(135deg,var(--accent-fill-rest),var(--accent-fill-active));color:white;opacity:.7">
+                    Text card<br />(no image)
+                </div>
+            }
+        </div>
+    </FluentStack>
+
+    <FluentSelect TOption="string" @bind-Value="_memberCategoryStr"
+                  Label="Tier restriction" Style="width:100%">
+        <FluentOption TOption="string" Value="">All tiers</FluentOption>
+        @foreach (var cat in _memberCategories)
+        {
+            <FluentOption TOption="string" Value="@cat.Id.ToString()">@cat.Name</FluentOption>
+        }
+    </FluentSelect>
+
+    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12">
+        <FluentDatePicker @bind-Value="_startsAt" Label="Starts" Style="flex:1" />
+        <FluentDatePicker @bind-Value="_endsAt" Label="Ends" Style="flex:1" />
+        <FluentNumberField @bind-Value="_sortOrder" Label="Sort order" Style="width:120px" />
+    </FluentStack>
+
+    <FluentSelect TOption="string" @bind-Value="_actionType" Label="Tap action" Style="width:100%">
+        <FluentOption TOption="string" Value="None">None (display only)</FluentOption>
+        <FluentOption TOption="string" Value="OpenReward">Open reward / coupon</FluentOption>
+        <FluentOption TOption="string" Value="OpenRewards">Open rewards catalog</FluentOption>
+        <FluentOption TOption="string" Value="OpenStores">Open stores / map</FluentOption>
+        <FluentOption TOption="string" Value="OpenUrl">Open URL</FluentOption>
+    </FluentSelect>
+
+    @if (_actionType == "OpenReward")
+    {
+        <FluentSelect TOption="string" @bind-Value="_rewardIdStr"
+                      Label="Reward / coupon" Style="width:100%">
+            <FluentOption TOption="string" Value="">— select —</FluentOption>
+            @foreach (var r in _rewards)
+            {
+                <FluentOption TOption="string" Value="@r.Id.ToString()">
+                    @r.Name (@r.RewardKind, @r.PointsCost pts)@(r.IsActive ? "" : " [inactive]")
+                </FluentOption>
+            }
+        </FluentSelect>
+    }
+
+    @if (_actionType == "OpenUrl")
+    {
+        <FluentTextField @bind-Value="_actionUrl" Label="Action URL" Style="width:100%" Placeholder="https://..." />
+    }
+
+    <FluentCheckbox @bind-Value="_isActive" Label="Active" />
+</FluentStack>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" OnClick="SaveAsync">Save</FluentButton>
+    <FluentButton Appearance="Appearance.Neutral" OnClick="@(() => Dialog.CancelAsync())">Cancel</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public PromotionDialogRow Content { get; set; } = default!;
+
+    private string _title = string.Empty;
+    private string? _subtitle;
+    private string? _badgeLabel;
+    private string? _imageUrl;
+    private string? _thumbnailUrl;
+    private string? _memberCategoryStr;
+    private bool _isActive = true;
+    private DateTime? _startsAt = DateTime.Today;
+    private DateTime? _endsAt;
+    private int _sortOrder;
+    private string _actionType = "None";
+    private string? _rewardIdStr;
+    private string? _actionUrl;
+
+    private List<CatItem> _memberCategories = [];
+    private List<RewardItem> _rewards = [];
+
+    private record CatItem(int Id, string Name);
+    private record RewardItem(int Id, string Name, string RewardKind, int PointsCost, bool IsActive);
+    private record ApiEnv<T>(T? Data);
+
+    protected override void OnParametersSet()
+    {
+        if (Content is { } p)
+        {
+            _title = p.Title;
+            _subtitle = p.Subtitle;
+            _badgeLabel = p.BadgeLabel;
+            _imageUrl = p.ImageUrl;
+            _thumbnailUrl = p.ThumbnailUrl;
+            _memberCategoryStr = p.MemberCategoryId?.ToString();
+            _isActive = p.IsActive;
+            // Keep calendar dates as UTC date-only values (same pattern as RewardTypes).
+            // Postgres timestamptz rejects Kind=Unspecified/Local mismatches.
+            _startsAt = DateTime.SpecifyKind(p.StartsAt.Date, DateTimeKind.Utc);
+            _endsAt = p.EndsAt.HasValue
+                ? DateTime.SpecifyKind(p.EndsAt.Value.Date, DateTimeKind.Utc)
+                : null;
+            _sortOrder = p.SortOrder;
+            _actionType = string.IsNullOrWhiteSpace(p.ActionType) ? "None" : p.ActionType;
+            _rewardIdStr = p.ActionRewardTypeId?.ToString();
+            _actionUrl = p.ActionUrl;
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+
+        var catRes = await ApiClient.GetMemberCategoriesAsync(Content.CompanyId);
+        if (catRes.IsSuccessStatusCode)
+        {
+            var env = await catRes.Content.ReadFromJsonAsync<ApiEnv<List<CatItem>>>();
+            _memberCategories = env?.Data ?? [];
+        }
+
+        var rewardRes = await ApiClient.GetRewardTypesAsync(Content.CompanyId);
+        if (rewardRes.IsSuccessStatusCode)
+        {
+            var env = await rewardRes.Content.ReadFromJsonAsync<ApiEnv<List<RewardItem>>>();
+            _rewards = (env?.Data ?? [])
+                .OrderByDescending(r => r.RewardKind == "Coupon")
+                .ThenBy(r => r.Name)
+                .ToList();
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_title))
+        {
+            ToastService.ShowWarning("Title is required.");
+            return;
+        }
+
+        if (_actionType == "OpenReward" && !int.TryParse(_rewardIdStr, out _))
+        {
+            ToastService.ShowWarning("Select a reward / coupon for this action.");
+            return;
+        }
+
+        if (_actionType == "OpenUrl" && string.IsNullOrWhiteSpace(_actionUrl))
+        {
+            ToastService.ShowWarning("Action URL is required.");
+            return;
+        }
+
+        // Send date-only values with Kind=Utc, matching RewardTypes / PointsRules.
+                // Do NOT convert Local->UTC here; that can produce Invalid DateTime for Npgsql timestamptz.
+                var startsUtc = _startsAt.HasValue
+                    ? DateTime.SpecifyKind(_startsAt.Value.Date, DateTimeKind.Utc)
+                    : DateTime.UtcNow.Date;
+                DateTime? endsUtc = _endsAt.HasValue
+                    ? DateTime.SpecifyKind(_endsAt.Value.Date, DateTimeKind.Utc)
+                    : null;
+
+                var body = new
+                {
+                    Title = _title.Trim(),
+                    Subtitle = _subtitle,
+                    BadgeLabel = _badgeLabel,
+                    ImageUrl = _imageUrl,
+                    ThumbnailUrl = _thumbnailUrl,
+                    MemberCategoryId = int.TryParse(_memberCategoryStr, out var mcid) ? mcid : (int?)null,
+                    IsActive = _isActive,
+                    StartsAt = startsUtc,
+                    EndsAt = endsUtc,
+                    SortOrder = _sortOrder,
+                    ActionType = _actionType,
+                    ActionRewardTypeId = int.TryParse(_rewardIdStr, out var rid) ? rid : (int?)null,
+                    ActionUrl = _actionUrl
+                };
+
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+
+        HttpResponseMessage res = Content.Id == 0
+            ? await ApiClient.CreatePromotionAsync(Content.CompanyId, body)
+            : await ApiClient.UpdatePromotionAsync(Content.CompanyId, Content.Id, body);
+
+        if (res.IsSuccessStatusCode)
+        {
+            ToastService.ShowSuccess("Promotion saved.");
+            await Dialog.CloseAsync();
+            return;
+        }
+
+        var raw = await res.Content.ReadAsStringAsync();
+        ToastService.ShowError(ExtractErrorMessage(raw));
+    }
+
+    private static string ExtractErrorMessage(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+            return "Failed to save promotion.";
+
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("errorMessage", out var msg)
+                && msg.ValueKind == System.Text.Json.JsonValueKind.String)
+            {
+                var text = msg.GetString();
+                if (!string.IsNullOrWhiteSpace(text))
+                    return text!;
+            }
+        }
+        catch
+        {
+            // non-JSON body
+        }
+
+        return "Failed to save promotion.";
+    }
+}

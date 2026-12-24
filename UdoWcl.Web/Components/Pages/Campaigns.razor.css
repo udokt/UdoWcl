@@ -1,0 +1,83 @@
+.campaigns-page {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.page-header {
+    margin-bottom: 24px;
+}
+
+.page-header h2 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--neutral-foreground-rest);
+}
+
+.campaign-builder {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 1200px;
+}
+
+.campaign-section {
+    padding: 20px;
+}
+
+.campaign-section h3 {
+    margin: 0 0 16px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--neutral-foreground-rest);
+}
+
+/* Cards are siblings that each paint over the previous one; lift the card that holds the
+   open dropdown/calendar so its popup isn't hidden behind the next card. */
+.campaign-builder ::deep fluent-card:focus-within {
+    position: relative;
+    z-index: 10;
+}
+
+/* FluentAutocomplete's popup has no height limit, so long store lists ran off-screen. */
+.campaign-builder ::deep .fluent-autocomplete-multiselect [role="listbox"] {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.campaign-history {
+    padding: 20px 0;
+}
+
+.campaign-history-grid {
+    overflow-x: auto;
+    max-width: 100%;
+    border: 1px solid var(--neutral-stroke-rest);
+    border-radius: var(--layer-corner-radius);
+}
+
+fluent-accordion {
+    width: 100%;
+}
+
+fluent-accordion-item {
+    margin-bottom: 8px;
+}
+
+fluent-number-field,
+fluent-text-field,
+fluent-text-area,
+fluent-select {
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    .campaigns-page {
+        padding: 16px;
+    }
+
+    .campaign-section {
+        padding: 16px;
+    }
+}

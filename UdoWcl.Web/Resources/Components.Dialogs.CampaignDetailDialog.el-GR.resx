@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="CampaignDetailsTitle" xml:space="preserve"><value>Λεπτομέρειες καμπάνιας: {0}</value></data>
+  <data name="Loading" xml:space="preserve"><value>Φόρτωση...</value></data>
+  <data name="Channel" xml:space="preserve"><value>Κανάλι</value></data>
+  <data name="Sms" xml:space="preserve"><value>SMS</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Subject" xml:space="preserve"><value>Θέμα</value></data>
+  <data name="Status" xml:space="preserve"><value>Κατάσταση</value></data>
+  <data name="Recipients" xml:space="preserve"><value>Παραλήπτες</value></data>
+  <data name="Delivery" xml:space="preserve"><value>Αποδεκτά / Απορρίφθηκαν / Απέτυχαν</value></data>
+  <data name="DeliverySplitHint" xml:space="preserve"><value>Αποδεκτά από τον πάροχο / απορρίφθηκαν από τον πάροχο / αποτυχία αποστολής</value></data>
+  <data name="HandsetDelivery" xml:space="preserve"><value>Παραδόθηκαν / Απέτυχαν</value></data>
+  <data name="HandsetDeliveryHint" xml:space="preserve"><value>Αναφορές παράδοσης EasySMS (μόνο για λειτουργία· δεν αλλάζει την απόδοση)</value></data>
+  <data name="HandsetStatus" xml:space="preserve"><value>Παράδοση</value></data>
+  <data name="DeliveredStatus" xml:space="preserve"><value>Παραδόθηκε</value></data>
+  <data name="DeliveryFailedStatus" xml:space="preserve"><value>Δεν παραδόθηκε</value></data>
+  <data name="DeliveryPendingStatus" xml:space="preserve"><value>Αναμονή DLR</value></data>
+  <data name="Created" xml:space="preserve"><value>Δημιουργήθηκε</value></data>
+  <data name="Scheduled" xml:space="preserve"><value>Προγραμματισμένη</value></data>
+  <data name="Sent" xml:space="preserve"><value>Στάλθηκε</value></data>
+  <data name="Content" xml:space="preserve"><value>Περιεχόμενο</value></data>
+  <data name="RecipientsHeading" xml:space="preserve"><value>Παραλήπτες ({0})</value></data>
+  <data name="NoRecipientsFound" xml:space="preserve"><value>Δεν βρέθηκαν παραλήπτες για αυτή την καμπάνια.</value></data>
+  <data name="Member" xml:space="preserve"><value>Μέλος</value></data>
+  <data name="Recipient" xml:space="preserve"><value>Παραλήπτης</value></data>
+  <data name="RecipientStatus" xml:space="preserve"><value>Κατάσταση</value></data>
+  <data name="SentAt" xml:space="preserve"><value>Στάλθηκε στις</value></data>
+  <data name="Error" xml:space="preserve"><value>Σφάλμα</value></data>
+  <data name="FailedToLoadCampaignDetails" xml:space="preserve"><value>Αποτυχία φόρτωσης λεπτομερειών καμπάνιας.</value></data>
+  <data name="Close" xml:space="preserve"><value>Κλείσιμο</value></data>
+  <data name="SentStatus" xml:space="preserve"><value>Στάλθηκε</value></data>
+  <data name="FailedStatus" xml:space="preserve"><value>Απέτυχε</value></data>
+  <data name="PendingStatus" xml:space="preserve"><value>Σε εκκρεμότητα</value></data>
+  <data name="ProviderMessageId" xml:space="preserve"><value>ID Μηνύματος</value></data>
+  <data name="Kind" xml:space="preserve"><value>Τύπος</value></data>
+  <data name="KindOffer" xml:space="preserve"><value>Καμπάνια προσφοράς</value></data>
+  <data name="KindAnnouncement" xml:space="preserve"><value>Ανακοίνωση</value></data>
+  <data name="Offer" xml:space="preserve"><value>Προσφορά</value></data>
+  <data name="ControlPercent" xml:space="preserve"><value>Holdout ελέγχου</value></data>
+  <data name="SendPlan" xml:space="preserve"><value>Επικοινωνία / holdout</value></data>
+  <data name="SendPlanCounts" xml:space="preserve"><value>{0} επικοινωνήθηκαν / {1} holdout</value></data>
+  <data name="ControlHoldoutStatus" xml:space="preserve"><value>Holdout</value></data>
+</root>

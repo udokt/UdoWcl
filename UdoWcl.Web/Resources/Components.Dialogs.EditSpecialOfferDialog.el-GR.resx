@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="SectionOffer" xml:space="preserve"><value>Προσφορά</value></data>
+  <data name="Active" xml:space="preserve"><value>Ενεργή</value></data>
+  <data name="OfferName" xml:space="preserve"><value>Όνομα προσφοράς</value></data>
+  <data name="Description" xml:space="preserve"><value>Περιγραφή</value></data>
+  <data name="DescriptionHint" xml:space="preserve"><value>Σύντομο κείμενο που εμφανίζεται με την προσφορά στην εφαρμογή.</value></data>
+  <data name="SectionProduct" xml:space="preserve"><value>Προϊόν</value></data>
+  <data name="ProductName" xml:space="preserve"><value>Όνομα προϊόντος</value></data>
+  <data name="CashPrice" xml:space="preserve"><value>Τιμή με κουπόνι (€)</value></data>
+  <data name="CashPriceHint" xml:space="preserve"><value>Το ποσό που πληρώνει το μέλος στο ταμείο για το προϊόν με το κουπόνι (0 = δωρεάν).</value></data>
+  <data name="ProductDescription" xml:space="preserve"><value>Περιγραφή προϊόντος</value></data>
+  <data name="SectionTrigger" xml:space="preserve"><value>Προϋπόθεση</value></data>
+  <data name="Trigger" xml:space="preserve"><value>Προϋπόθεση</value></data>
+  <data name="TriggerMinLitres" xml:space="preserve"><value>Ελάχιστα λίτρα</value></data>
+  <data name="TriggerMinSpend" xml:space="preserve"><value>Ελάχιστη αγορά (€)</value></data>
+  <data name="ThresholdLitres" xml:space="preserve"><value>Όριο (λίτρα)</value></data>
+  <data name="ThresholdEuro" xml:space="preserve"><value>Όριο (€)</value></data>
+  <data name="Priority" xml:space="preserve"><value>Προτεραιότητα</value></data>
+  <data name="PriorityHint" xml:space="preserve"><value>Όταν ένας ανεφοδιασμός καλύπτει πολλές προσφορές, εμφανίζονται πρώτα αυτές με υψηλότερη προτεραιότητα.</value></data>
+  <data name="FuelCodes" xml:space="preserve"><value>Κωδικοί καυσίμων</value></data>
+  <data name="FuelCodesAllHint" xml:space="preserve"><value>καμία επιλογή = όλα τα καύσιμα</value></data>
+  <data name="CustomCode" xml:space="preserve"><value>προσαρμοσμένος</value></data>
+  <data name="FuelCodePlaceholder" xml:space="preserve"><value>Άλλος κωδικός, π.χ. 10</value></data>
+  <data name="AddCode" xml:space="preserve"><value>Προσθήκη</value></data>
+  <data name="SectionLimits" xml:space="preserve"><value>Όρια ανά μέλος</value></data>
+  <data name="MaxUsesEver" xml:space="preserve"><value>Μέγ. χρήσεις ανά μέλος (συνολικά)</value></data>
+  <data name="MaxIssuesEver" xml:space="preserve"><value>Μέγ. κουπόνια ανά μέλος (συνολικά)</value></data>
+  <data name="UsesPerWindow" xml:space="preserve"><value>Χρήσεις ανά περίοδο</value></data>
+  <data name="WindowDays" xml:space="preserve"><value>Περίοδος (ημέρες)</value></data>
+  <data name="LimitsHint" xml:space="preserve"><value>Κενό = χωρίς όριο. Οι «Χρήσεις ανά περίοδο» και η «Περίοδος» ορίζονται μαζί, π.χ. 1 χρήση κάθε 7 ημέρες.</value></data>
+  <data name="TierRestriction" xml:space="preserve"><value>Περιορισμός βαθμίδας</value></data>
+  <data name="AllTiers" xml:space="preserve"><value>Όλες οι βαθμίδες</value></data>
+  <data name="SectionValidity" xml:space="preserve"><value>Ισχύς</value></data>
+  <data name="ValidFrom" xml:space="preserve"><value>Ισχύει από</value></data>
+  <data name="ValidTo" xml:space="preserve"><value>Ισχύει έως</value></data>
+  <data name="ValidityHint" xml:space="preserve"><value>Κενό = χωρίς ημερομηνία έναρξης ή λήξης.</value></data>
+  <data name="CouponValidHours" xml:space="preserve"><value>Ισχύς κουπονιού (ώρες)</value></data>
+  <data name="CouponValidHoursHint" xml:space="preserve"><value>Κενό = τα κουπόνια ισχύουν έως την ημερομηνία λήξης. Π.χ. 24: ένα αχρησιμοποίητο κουπόνι λήγει 24 ώρες μετά την έκδοσή του (ποτέ μετά τη λήξη της προσφοράς), το απόθεμα αποδεσμεύεται και η επόμενη αγορά του μέλους που πληροί τα κριτήρια μπορεί να ξεκλειδώσει νέο. Τα κουπόνια που έχουν ήδη εκδοθεί κρατούν τη λήξη τους.</value></data>
+  <data name="CouponValidHoursRange" xml:space="preserve"><value>Η ισχύς κουπονιού πρέπει να είναι από 1 έως 720 ώρες ή κενή.</value></data>
+  <data name="SectionAppContent" xml:space="preserve"><value>Περιεχόμενο εφαρμογής</value></data>
+  <data name="ThumbnailUrl" xml:space="preserve"><value>URL μικρογραφίας (λίστα)</value></data>
+  <data name="ImageUrl" xml:space="preserve"><value>URL εικόνας (αναδυόμενο)</value></data>
+  <data name="Terms" xml:space="preserve"><value>Όροι και προϋποθέσεις</value></data>
+  <data name="TermsHint" xml:space="preserve"><value>Εμφανίζονται στην εφαρμογή ως αναδιπλούμενοι όροι· αφήστε κενό για να μην εμφανίζονται.</value></data>
+  <data name="Save" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="OfferNameRequired" xml:space="preserve"><value>Το όνομα προσφοράς είναι υποχρεωτικό.</value></data>
+  <data name="ProductNameRequired" xml:space="preserve"><value>Το όνομα προϊόντος είναι υποχρεωτικό.</value></data>
+  <data name="CashPriceNegative" xml:space="preserve"><value>Η τιμή δεν μπορεί να είναι αρνητική.</value></data>
+  <data name="ThresholdRequired" xml:space="preserve"><value>Το όριο πρέπει να είναι μεγαλύτερο από το μηδέν.</value></data>
+  <data name="WindowPairRequired" xml:space="preserve"><value>Οι «Χρήσεις ανά περίοδο» και η «Περίοδος (ημέρες)» πρέπει να ορίζονται μαζί.</value></data>
+  <data name="LimitsPositive" xml:space="preserve"><value>Τα όρια πρέπει να είναι μεγαλύτερα από το μηδέν ή κενά.</value></data>
+  <data name="ValidToBeforeFrom" xml:space="preserve"><value>Η ημερομηνία «Ισχύει έως» δεν μπορεί να είναι πριν από την «Ισχύει από».</value></data>
+  <data name="Saved" xml:space="preserve"><value>Η προσφορά αποθηκεύτηκε.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Αποτυχία αποθήκευσης της προσφοράς.</value></data>
+  <data name="ManagedByPackage" xml:space="preserve"><value>Η επιλογή ανήκει στο πακέτο «{0}». Ο κανόνας, οι κωδικοί καυσίμου, τα όρια, η βαθμίδα, οι ημερομηνίες και οι σταθμοί ορίζονται στο πακέτο.</value></data>
+  <data name="UnitCost" xml:space="preserve"><value>Κόστος μονάδας (€)</value></data>
+  <data name="UnitCostHint" xml:space="preserve"><value>Πόσο σας κοστίζει μία μονάδα. Προαιρετικό — χρησιμοποιείται μόνο στις αναφορές κόστους· τα μέλη δεν το βλέπουν.</value></data>
+  <data name="PackagePriorityHint" xml:space="preserve"><value>Η προτεραιότητα ορίζει τη σειρά της επιλογής στα κουπόνια του μέλους. Όλα τα υπόλοιπα είναι κοινά στο πακέτο.</value></data>
+  <data name="UnitCostNegative" xml:space="preserve"><value>Το κόστος μονάδας δεν μπορεί να είναι αρνητικό.</value></data>
+</root>

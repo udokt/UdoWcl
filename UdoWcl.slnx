@@ -1,0 +1,12 @@
+<Solution>
+  <Project Path="UdoWcl.Site/UdoWcl.Site.csproj" />
+  <Project Path="UdoWcl.ApiService/UdoWcl.ApiService.csproj" />
+  <Project Path="UdoWcl.AppHost/UdoWcl.AppHost.csproj" />
+  <Project Path="UdoWcl.MobileApp/UdoWcl.MobileApp.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="UdoWcl.Models/UdoWcl.Models.csproj" />
+  <Project Path="UdoWcl.ServiceDefaults/UdoWcl.ServiceDefaults.csproj" />
+  <Project Path="UdoWcl.Tests/UdoWcl.Tests.csproj" />
+  <Project Path="UdoWcl.Web/UdoWcl.Web.csproj" />
+</Solution>

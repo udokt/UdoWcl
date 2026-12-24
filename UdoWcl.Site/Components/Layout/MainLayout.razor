@@ -1,0 +1,72 @@
+﻿@inherits LayoutComponentBase
+@inject IOptions<SiteBrandOptions> BrandOptions
+
+<nav class="ant-navbar" id="ant-navbar">
+    <div class="ant-navbar-inner container-fluid">
+        <a class="ant-brand" href="/">
+            <img src="@Brand.LogoUrl" alt="@Brand.Name" class="ant-brand-logo" />
+        </a>
+        <button class="ant-burger" onclick="document.getElementById('ant-nav-links').classList.toggle('open')" aria-label="Μενού">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="ant-nav-links" id="ant-nav-links">
+            <a href="/#how-it-works">Πώς Λειτουργεί</a>
+            <a href="/#benefits">Πλεονεκτήματα</a>
+            <a href="/#tiers">Επίπεδα</a>
+            <a href="/#rewards">Δώρα</a>
+            <a href="/#faq">FAQ</a>
+            <a href="/Home/EmailForm">Επικοινωνία</a>
+            <a href="/Home/Terms">Όροι Χρήσης</a>
+        </div>
+    </div>
+</nav>
+
+<main class="ant-main">
+    @Body
+</main>
+
+<footer class="ant-footer">
+    <div class="container">
+        <div class="ant-footer-grid">
+            <div class="ant-footer-brand">
+                <div class="ant-brand">
+                    <img src="@Brand.LogoUrl" alt="@Brand.Name" class="ant-brand-logo" />
+                </div>
+                <p>@Brand.Tagline</p>
+            </div>
+            <div class="ant-footer-links">
+                <h4>Σύνδεσμοι</h4>
+                <a href="/#how-it-works">Πώς Λειτουργεί</a>
+                <a href="/#benefits">Πλεονεκτήματα</a>
+                <a href="/#faq">FAQ</a>
+                <a href="/Home/EmailForm">Επικοινωνία</a>
+            </div>
+            <div class="ant-footer-links">
+                <h4>Νομικά</h4>
+                <a href="/Home/Terms">Όροι Χρήσης & Πολιτική Απορρήτου</a>
+                <a href="/Home/DeleteAccount">Διαγραφή Λογαριασμού</a>
+            </div>
+            @if (Brand.HasStoreLinks)
+            {
+                <div class="ant-footer-links">
+                    <h4>Κατεβάστε</h4>
+                    <StoreBadges LinkClass="ant-footer-store-badge" />
+                </div>
+            }
+        </div>
+        <div class="ant-footer-bottom">
+            <span>&copy; @DateTime.Now.Year @Brand.Name. Με επιφύλαξη παντός δικαιώματος.</span>
+        </div>
+    </div>
+</footer>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Παρουσιάστηκε μη αναμενόμενο σφάλμα.
+    <a href="." class="reload">Ανανέωση</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private SiteBrandOptions Brand => BrandOptions.Value;
+}
+

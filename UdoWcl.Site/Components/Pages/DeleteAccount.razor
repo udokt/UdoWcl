@@ -1,0 +1,173 @@
+@page "/Home/DeleteAccount"
+@rendermode InteractiveServer
+
+@inject UdoWcl.Site.Services.IEmailSender EmailSender
+@inject IConfiguration Configuration
+@inject ILogger<DeleteAccount> Logger
+@inject IOptions<SiteBrandOptions> BrandOptions
+
+<PageTitle>Διαγραφή Λογαριασμού — @BrandOptions.Value.Name</PageTitle>
+
+<div class="ant-page-hero" style="background:linear-gradient(135deg,#7f1d1d,#991b1b,#b91c1c)">
+    <span class="ant-section-tag" style="background:rgba(255,255,255,.15);color:rgba(255,255,255,.9)">Διαχείριση Λογαριασμού</span>
+    <h1>Διαγραφή Λογαριασμού</h1>
+    <p>Κατανοούμε την απόφασή σας. Παρακαλούμε διαβάστε τις παρακάτω πληροφορίες πριν προχωρήσετε.</p>
+</div>
+
+<div class="ant-content-page">
+    @if (!_submitted)
+    {
+        <div class="ant-delete-card">
+            <div class="ant-delete-warn">
+                <span class="ant-delete-warn-icon msr">warning</span>
+                <p>
+                    <strong>Η διαγραφή του λογαριασμού σας είναι οριστική.</strong><br />
+                    Ο λογαριασμός σας θα απενεργοποιηθεί άμεσα και θα διαγραφεί οριστικά σε 20 ημέρες.
+                </p>
+            </div>
+
+            <h3 style="font-size:1rem;font-weight:700;margin:0 0 .5rem;color:var(--neutral-800)">Τι θα διαγραφεί:</h3>
+            <ul style="font-size:.88rem;color:var(--neutral-500);padding-left:1.25rem;margin:0 0 1.5rem;line-height:1.8">
+                <li>Προφίλ και στοιχεία επικοινωνίας</li>
+                <li>Συσσωρευμένοι πόντοι (δεν μπορούν να χρησιμοποιηθούν μετά την υποβολή)</li>
+                <li>Ιστορικό αποδείξεων και συναλλαγών</li>
+                <li>Εκδοθέντα κουπόνια και δώρα που δεν έχουν εξαργυρωθεί</li>
+                <li>Προτιμήσεις και ρυθμίσεις</li>
+            </ul>
+
+            <h3 style="font-size:1rem;font-weight:700;margin:0 0 .75rem;color:var(--neutral-800)">Βήματα διαγραφής:</h3>
+            <div class="ant-delete-steps">
+                <div class="ant-delete-step">
+                    <div class="ant-delete-step-num">1</div>
+                    <p>Ανοίξτε την εφαρμογή @BrandOptions.Value.Name στο κινητό σας.</p>
+                </div>
+                <div class="ant-delete-step">
+                    <div class="ant-delete-step-num">2</div>
+                    <p>Μεταβείτε στο <strong>Προφίλ</strong> (κάτω δεξιά).</p>
+                </div>
+                <div class="ant-delete-step">
+                    <div class="ant-delete-step-num">3</div>
+                    <p>Επιλέξτε <strong>«Διαγραφή Λογαριασμού»</strong>.</p>
+                </div>
+            </div>
+
+            <div style="border-top:1px solid var(--neutral-100);margin:1.5rem 0;padding-top:1.5rem">
+                <p style="font-size:.88rem;color:var(--neutral-500);margin:0 0 1rem">
+                    Εναλλακτικά, μπορείτε να ζητήσετε διαγραφή μέσω ηλεκτρονικού ταχυδρομείου.
+                    Συμπληρώστε τη φόρμα και θα σας απαντήσουμε εντός <strong>2 εργάσιμων ημερών</strong>.
+                </p>
+
+                <div style="display:flex;flex-direction:column;gap:.75rem">
+                    <div>
+                        <label style="font-size:.82rem;font-weight:600;color:var(--neutral-700);display:block;margin-bottom:.35rem">
+                            Αριθμός Κινητού
+                        </label>
+                        <input @bind="_mobile" type="tel" placeholder="69XXXXXXXX"
+                               style="width:100%;padding:.65rem 1rem;border:1.5px solid var(--neutral-300);border-radius:var(--radius-md);font-size:.9rem;font-family:inherit;outline:none;transition:border-color var(--transition)"
+                               @onfocus='e => _mobileFocus = true' @onblur='e => _mobileFocus = false'
+                               class="@(_mobileFocus ? "input-focused" : "")" />
+                    </div>
+                    <div>
+                        <label style="font-size:.82rem;font-weight:600;color:var(--neutral-700);display:block;margin-bottom:.35rem">
+                            Λόγος Διαγραφής (προαιρετικό)
+                        </label>
+                        <select @bind="_reason"
+                                style="width:100%;padding:.65rem 1rem;border:1.5px solid var(--neutral-300);border-radius:var(--radius-md);font-size:.9rem;font-family:inherit;background:var(--white);outline:none">
+                            <option value="">-- Επιλέξτε λόγο --</option>
+                            <option value="no_use">Δεν το χρησιμοποιώ πλέον</option>
+                            <option value="privacy">Ανησυχία για το απόρρητο</option>
+                            <option value="bad_exp">Κακή εμπειρία</option>
+                            <option value="other">Άλλο</option>
+                        </select>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(_error))
+                    {
+                        <div style="background:rgba(199,23,18,.08);border:1px solid rgba(199,23,18,.2);border-radius:var(--radius-md);padding:.75rem 1rem;font-size:.85rem;color:var(--error-dark)">
+                            @_error
+                        </div>
+                    }
+
+                    <button class="ant-btn ant-btn-danger" style="align-self:flex-start" @onclick="Submit" disabled="@_busy">
+                        @if (_busy)
+                        { <span>Αποστολή...</span> }
+                        else
+                        { <span><span class="msr">delete_forever</span> Υποβολή Αιτήματος Διαγραφής</span> }
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="ant-delete-card" style="text-align:center">
+            <div style="font-size:3rem;margin-bottom:1rem"><span class="msr" style="font-size:3rem;color:var(--accent)">check_circle</span></div>
+            <h2 style="font-size:1.4rem;font-weight:800;margin:0 0 .75rem;color:var(--neutral-800)">Το Αίτημά σας Παρελήφθη</h2>
+            <p style="font-size:.95rem;color:var(--neutral-500);margin:0 0 1.5rem;line-height:1.7">
+                Λάβαμε το αίτημα διαγραφής για τον αριθμό <strong>@_mobile</strong>.<br />
+                Θα επικοινωνήσουμε μαζί σας εντός 2 εργάσιμων ημερών για επιβεβαίωση.
+            </p>
+            <p style="font-size:.82rem;color:var(--neutral-500);margin:0">
+                Τα δεδομένα σας θα διαγραφούν οριστικά εντός 20 ημερών.
+            </p>
+            <a href="/" class="ant-btn ant-btn-primary" style="margin-top:1.5rem;display:inline-flex">
+                ← Επιστροφή στην Αρχική
+            </a>
+        </div>
+    }
+</div>
+
+@code {
+    private string _mobile = string.Empty;
+    private string _reason = string.Empty;
+    private string _error = string.Empty;
+    private bool _busy;
+    private bool _submitted;
+    private bool _mobileFocus;
+
+    private async Task Submit()
+    {
+        _error = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(_mobile))
+        {
+            _error = "Παρακαλούμε εισάγετε τον αριθμό κινητού σας.";
+            return;
+        }
+
+        var clean = _mobile.Trim();
+        if (!System.Text.RegularExpressions.Regex.IsMatch(clean, @"^69\d{8}$"))
+        {
+            _error = "Ο αριθμός κινητού πρέπει να είναι σε μορφή 69XXXXXXXX (10 ψηφία).";
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var mobileClean = _mobile.Trim();
+            var reasonText = string.IsNullOrWhiteSpace(_reason) ? "Not provided" : _reason;
+
+            var subject = "ACCOUNT DELETION REQUEST";
+            var body = $"""
+                <p>Deletion request received via the website form.</p>
+                <ul>
+                  <li>Mobile: {System.Net.WebUtility.HtmlEncode(mobileClean)}</li>
+                  <li>Reason: {System.Net.WebUtility.HtmlEncode(reasonText)}</li>
+                  <li>Timestamp (UTC): {DateTime.UtcNow:O}</li>
+                </ul>
+                """;
+
+            await EmailSender.SendAsync(Configuration["Notifications:ContactTo"]!, subject, body);
+        }
+        catch (Exception ex)
+        {
+            Logger?.LogError(ex, "Failed to send account deletion notification for {Mobile}", _mobile);
+        }
+        finally
+        {
+            _busy = false;
+            _submitted = true;
+        }
+    }
+}

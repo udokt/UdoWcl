@@ -1,0 +1,30 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["UdoWcl.Web.styles.css"]" />
+    <ImportMap />
+    <link rel="icon" type="image/x-icon" href="~/favicon.png" />
+    <HeadOutlet />
+</head>
+
+<body>
+    <CascadingAuthenticationState>
+        <Routes @rendermode="InteractiveServer" />
+    </CascadingAuthenticationState>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/jspdf.umd.min.js"></script>
+    <script src="js/jspdf.plugin.autotable.min.js"></script>
+    <script src="js/audit-pdf.js"></script>
+    @* Scanner: native BarcodeDetector when available, else zxing-wasm (self-hosted); html5-qrcode stays as last-resort fallback. *@
+    <script src="@Assets["lib/zxing-wasm/3.1.5/zxing-reader.iife.js"]"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="@Assets["js/qrscanner.js"]" data-zxing-wasm="@Assets["lib/zxing-wasm/3.1.5/zxing_reader.wasm"]"></script>
+</body>
+
+</html>

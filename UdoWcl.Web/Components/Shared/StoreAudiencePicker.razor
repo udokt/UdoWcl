@@ -1,0 +1,361 @@
+@using System.Globalization
+@using System.Text
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.Campaigns> L
+
+@* Receipt-store audience picker. State lives in Filters (ReceiptStoreIds / ExcludeReceiptStoreIds
+   and the rule fields), so the parent's preview fingerprint and save path see every change. *@
+<div class="sap">
+    <div class="sap-rule">
+        <span>@L["ReceiptStoresRulePrefix"]</span>
+        <FluentNumberField TValue="int?"
+                           @bind-Value="MinReceipts"
+                           @bind-Value:after="NotifyChangedAsync"
+                           Min="1"
+                           Step="1"
+                           AriaLabel='@L["ReceiptStoresMinAria"]'
+                           Style="width:90px" />
+        <span>@L["ReceiptStoresRuleMiddle"]</span>
+        <FluentSelect TOption="SapOption"
+                      Items="_scopeOptions"
+                      OptionText="@(o => o.Text)"
+                      OptionValue="@(o => o.Value)"
+                      @bind-Value="ScopeValue"
+                      @bind-Value:after="NotifyChangedAsync"
+                      AriaLabel='@L["ReceiptStoresScopeAria"]'
+                      Style="min-width:230px" />
+        <FluentSelect TOption="SapOption"
+                      Items="PeriodOptions"
+                      OptionText="@(o => o.Text)"
+                      OptionValue="@(o => o.Value)"
+                      @bind-Value="PeriodValue"
+                      @bind-Value:after="NotifyChangedAsync"
+                      AriaLabel='@L["ReceiptStoresPeriodAria"]'
+                      Height="250px"
+                      Style="min-width:170px" />
+    </div>
+    <FluentCheckbox @bind-Value="IncludeRegistered"
+                    @bind-Value:after="NotifyChangedAsync"
+                    Label='@L["IncludeRegisteredAtStores"]' />
+    <div class="sap-hint">@L["ReceiptStoresHint"]</div>
+
+    <div class="sap-toolbar">
+        <FluentSearch @bind-Value="_search"
+                      Immediate="true"
+                      ImmediateDelay="150"
+                      Placeholder='@L["SearchStores"]'
+                      Style="flex:1;min-width:200px" />
+        <div class="sap-tabs" role="tablist" aria-label='@L["StoreFilters"]'>
+            <button type="button" role="tab" class="sap-tab @(_tab == SapTab.All ? "active" : "")"
+                    aria-selected="@(_tab == SapTab.All ? "true" : "false")" @onclick="() => SetTab(SapTab.All)">
+                @L["StoreTabAll"] (@Stores.Count)
+            </button>
+            <button type="button" role="tab" class="sap-tab @(_tab == SapTab.Included ? "active" : "")"
+                    aria-selected="@(_tab == SapTab.Included ? "true" : "false")" @onclick="() => SetTab(SapTab.Included)">
+                @L["StoreTabIncluded"] (@IncludedCount)
+            </button>
+            <button type="button" role="tab" class="sap-tab @(_tab == SapTab.Excluded ? "active" : "")"
+                    aria-selected="@(_tab == SapTab.Excluded ? "true" : "false")" @onclick="() => SetTab(SapTab.Excluded)">
+                @L["StoreTabExcluded"] (@ExcludedCount)
+            </button>
+        </div>
+    </div>
+
+    <div class="sap-counter" aria-live="polite">
+        <span class="sap-count-inc">@string.Format(L["StoresIncludedCount"], IncludedCount)</span>
+        <span>·</span>
+        <span class="sap-count-exc">@string.Format(L["StoresExcludedCount"], ExcludedCount)</span>
+        <span>·</span>
+        <span>@string.Format(L["StoresNotUsedCount"], Stores.Count - IncludedCount - ExcludedCount)</span>
+        <FluentButton Appearance="Appearance.Stealth"
+                      Disabled="@(IncludedCount + ExcludedCount == 0)"
+                      OnClick="ClearAllAsync"
+                      Style="margin-left:auto">
+            @L["ClearAll"]
+        </FluentButton>
+    </div>
+
+    <div class="sap-list" role="list">
+        @{
+            var sections = VisibleSections().ToList();
+        }
+        @if (Stores.Count == 0)
+        {
+            <div class="sap-empty">@L["NoStoresAvailable"]</div>
+        }
+        else if (sections.Count == 0)
+        {
+            <div class="sap-empty">@L["NoStoresMatch"]</div>
+        }
+        else
+        {
+            @foreach (var section in sections)
+            {
+                <div class="sap-group" @key="section.Key">
+                    <div class="sap-group-header">
+                        <span class="sap-group-name">@section.Name</span>
+                        <span class="sap-group-count">(@section.Stores.Count)</span>
+                        <span class="sap-group-actions">
+                            <button type="button" class="sap-link sap-link-inc"
+                                    @onclick="() => SetManyAsync(section.Stores, SapState.Include)">
+                                @L["IncludeAll"]
+                            </button>
+                            <button type="button" class="sap-link sap-link-exc"
+                                    @onclick="() => SetManyAsync(section.Stores, SapState.Exclude)">
+                                @L["ExcludeAll"]
+                            </button>
+                            <button type="button" class="sap-link"
+                                    @onclick="() => SetManyAsync(section.Stores, SapState.None)">
+                                @L["Clear"]
+                            </button>
+                        </span>
+                    </div>
+                    <div class="sap-rows">
+                        @foreach (var store in section.Stores)
+                        {
+                            var state = GetState(store.Id);
+                            <div class="sap-row @StateClass(state) @(store.IsActive ? "" : "sap-inactive")" role="listitem" @key="store.Id">
+                                <div class="sap-store">
+                                    <div class="sap-store-name" title="@store.BusinessName">
+                                        @store.BusinessName
+                                        @if (!store.IsActive)
+                                        {
+                                            <span class="sap-tag">@L["Inactive"]</span>
+                                        }
+                                    </div>
+                                    <div class="sap-store-meta">@StoreMeta(store)</div>
+                                </div>
+                                <div class="sap-seg" role="group" aria-label="@store.BusinessName">
+                                    <button type="button" class="sap-seg-btn sap-seg-inc"
+                                            aria-pressed="@(state == SapState.Include ? "true" : "false")"
+                                            title='@L["IncludeStore"]' aria-label='@L["IncludeStore"]'
+                                            @onclick="() => SetStateAsync(store.Id, SapState.Include)">✓</button>
+                                    <button type="button" class="sap-seg-btn sap-seg-none"
+                                            aria-pressed="@(state == SapState.None ? "true" : "false")"
+                                            title='@L["NotUsedStore"]' aria-label='@L["NotUsedStore"]'
+                                            @onclick="() => SetStateAsync(store.Id, SapState.None)">–</button>
+                                    <button type="button" class="sap-seg-btn sap-seg-exc"
+                                            aria-pressed="@(state == SapState.Exclude ? "true" : "false")"
+                                            title='@L["ExcludeStore"]' aria-label='@L["ExcludeStore"]'
+                                            @onclick="() => SetStateAsync(store.Id, SapState.Exclude)">✕</button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public CampaignFilterDto Filters { get; set; } = new();
+    [Parameter] public List<StoreDto> Stores { get; set; } = [];
+    /// <summary>StoreId → distinct members who ever scanned there; null while not loaded.</summary>
+    [Parameter] public IReadOnlyDictionary<int, int>? MemberCounts { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private enum SapState { None, Include, Exclude }
+    private enum SapTab { All, Included, Excluded }
+    private sealed record SapOption(string Value, string Text);
+    private sealed record SapSection(string Key, string Name, List<StoreDto> Stores);
+
+    private static readonly int[] StandardPeriods = [30, 60, 90, 180, 365];
+    private const string ScopeAny = "any";
+    private const string ScopeEach = "each";
+
+    private string? _search;
+    private SapTab _tab = SapTab.All;
+    private List<SapOption> _scopeOptions = [];
+    private List<SapSection> _sections = [];
+    private List<StoreDto>? _sectionsBuiltFor;
+
+    protected override void OnParametersSet()
+    {
+        _scopeOptions =
+        [
+            new(ScopeAny, L["ReceiptStoresScopeAny"]),
+            new(ScopeEach, L["ReceiptStoresScopeEach"])
+        ];
+
+        if (!ReferenceEquals(_sectionsBuiltFor, Stores))
+        {
+            _sections = BuildSections(Stores);
+            _sectionsBuiltFor = Stores;
+        }
+    }
+
+    private int? MinReceipts
+    {
+        get => Filters.MinReceiptsAtStores ?? 1;
+        set => Filters.MinReceiptsAtStores = value is > 1 ? value : null;
+    }
+
+    private string? ScopeValue
+    {
+        get => Filters.RequireAllReceiptStores == true ? ScopeEach : ScopeAny;
+        set => Filters.RequireAllReceiptStores = value == ScopeEach ? true : null;
+    }
+
+    private string? PeriodValue
+    {
+        get => (Filters.ReceiptStoresLastDays ?? 0).ToString(CultureInfo.InvariantCulture);
+        set => Filters.ReceiptStoresLastDays =
+            int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var days) && days > 0 ? days : null;
+    }
+
+    private bool IncludeRegistered
+    {
+        get => Filters.IncludeRegisteredAtStores == true;
+        set => Filters.IncludeRegisteredAtStores = value ? true : null;
+    }
+
+    // Keeps a non-standard saved period selectable instead of silently showing "Any time".
+    private List<SapOption> PeriodOptions
+    {
+        get
+        {
+            var days = StandardPeriods.ToList();
+            if (Filters.ReceiptStoresLastDays is > 0 and var custom && !days.Contains(custom))
+                days.Add(custom);
+            var options = new List<SapOption> { new("0", L["ReceiptStoresAnyTime"]) };
+            options.AddRange(days.Order().Select(d =>
+                new SapOption(d.ToString(CultureInfo.InvariantCulture), string.Format(L["ReceiptStoresLastDays"], d))));
+            return options;
+        }
+    }
+
+    private int IncludedCount => Filters.ReceiptStoreIds?.Count ?? 0;
+    private int ExcludedCount => Filters.ExcludeReceiptStoreIds?.Count ?? 0;
+
+    private SapState GetState(int storeId) =>
+        Filters.ReceiptStoreIds?.Contains(storeId) == true ? SapState.Include
+        : Filters.ExcludeReceiptStoreIds?.Contains(storeId) == true ? SapState.Exclude
+        : SapState.None;
+
+    private static string StateClass(SapState state) => state switch
+    {
+        SapState.Include => "sap-state-inc",
+        SapState.Exclude => "sap-state-exc",
+        _ => string.Empty
+    };
+
+    private string StoreMeta(StoreDto store)
+    {
+        var parts = new List<string>();
+        if (!string.IsNullOrWhiteSpace(store.City))
+            parts.Add(store.City);
+        if (MemberCounts is not null)
+            parts.Add(string.Format(L["StoreMemberCount"], MemberCounts.GetValueOrDefault(store.Id)));
+        return string.Join(" · ", parts);
+    }
+
+    private List<SapSection> BuildSections(List<StoreDto> stores)
+    {
+        var ordered = stores
+            .OrderByDescending(s => s.IsActive)
+            .ThenBy(s => s.BusinessName, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        var groups = ordered
+            .SelectMany(s => s.Groups ?? [])
+            .GroupBy(g => g.Id)
+            .Select(g => g.First())
+            .OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        if (groups.Count == 0)
+            return [new SapSection("all", L["AllStores"], ordered)];
+
+        var sections = groups
+            .Select(g => new SapSection(
+                $"g{g.Id}",
+                g.Name,
+                ordered.Where(s => s.Groups?.Any(x => x.Id == g.Id) == true).ToList()))
+            .ToList();
+
+        var ungrouped = ordered.Where(s => s.Groups is not { Count: > 0 }).ToList();
+        if (ungrouped.Count > 0)
+            sections.Add(new SapSection("none", L["NotInAGroup"], ungrouped));
+
+        return sections;
+    }
+
+    private IEnumerable<SapSection> VisibleSections()
+    {
+        var term = Fold(_search);
+        foreach (var section in _sections)
+        {
+            var stores = section.Stores.Where(s =>
+                    _tab switch
+                    {
+                        SapTab.Included => GetState(s.Id) == SapState.Include,
+                        SapTab.Excluded => GetState(s.Id) == SapState.Exclude,
+                        _ => true
+                    } &&
+                    (term.Length == 0 || Fold(s.BusinessName).Contains(term) || Fold(s.City).Contains(term)))
+                .ToList();
+            if (stores.Count > 0)
+                yield return section with { Stores = stores };
+        }
+    }
+
+    // Case- and accent-insensitive search so "αθηνα" finds "Αθήνα".
+    private static string Fold(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return string.Empty;
+        var decomposed = value.Trim().Normalize(NormalizationForm.FormD);
+        var sb = new StringBuilder(decomposed.Length);
+        foreach (var c in decomposed)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                sb.Append(char.ToLowerInvariant(c));
+        }
+        return sb.ToString();
+    }
+
+    private Task SetStateAsync(int storeId, SapState state)
+    {
+        ApplyState(storeId, state);
+        Commit();
+        return NotifyChangedAsync();
+    }
+
+    private Task SetManyAsync(IEnumerable<StoreDto> stores, SapState state)
+    {
+        foreach (var store in stores)
+            ApplyState(store.Id, state);
+        Commit();
+        return NotifyChangedAsync();
+    }
+
+    private Task ClearAllAsync()
+    {
+        Filters.ReceiptStoreIds = null;
+        Filters.ExcludeReceiptStoreIds = null;
+        return NotifyChangedAsync();
+    }
+
+    private void ApplyState(int storeId, SapState state)
+    {
+        Filters.ReceiptStoreIds ??= [];
+        Filters.ExcludeReceiptStoreIds ??= [];
+        Filters.ReceiptStoreIds.Remove(storeId);
+        Filters.ExcludeReceiptStoreIds.Remove(storeId);
+        if (state == SapState.Include)
+            Filters.ReceiptStoreIds.Add(storeId);
+        else if (state == SapState.Exclude)
+            Filters.ExcludeReceiptStoreIds.Add(storeId);
+    }
+
+    // Sorted + null-when-empty keeps the saved JSON and the preview fingerprint stable.
+    private void Commit()
+    {
+        Filters.ReceiptStoreIds = Filters.ReceiptStoreIds is { Count: > 0 } inc ? inc.Distinct().Order().ToList() : null;
+        Filters.ExcludeReceiptStoreIds = Filters.ExcludeReceiptStoreIds is { Count: > 0 } exc ? exc.Distinct().Order().ToList() : null;
+    }
+
+    private void SetTab(SapTab tab) => _tab = tab;
+
+    private Task NotifyChangedAsync() => OnChanged.InvokeAsync();
+}

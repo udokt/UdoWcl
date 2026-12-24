@@ -1,0 +1,198 @@
+/* ═══ Page header ═══════════════════════════════════════════════════════════ */
+
+.rdm-header {
+    padding: 1rem 0 1.25rem;
+    border-bottom: 1px solid var(--neutral-stroke-rest);
+    margin-bottom: 1.25rem;
+}
+
+.rdm-page-title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--neutral-foreground-rest);
+    line-height: 1.2;
+}
+
+.rdm-page-subtitle {
+    margin: 3px 0 0;
+    font-size: var(--type-ramp-minus1-font-size);
+    color: var(--neutral-foreground-hint-rest);
+}
+
+/* ═══ Card base — replaces FluentCard ════════════════════════════════════════ */
+
+.rdm-card {
+    background: var(--neutral-layer-card-rest);
+    border: 1px solid var(--neutral-stroke-rest);
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .05);
+    margin-bottom: 1rem;
+    padding: 1.25rem;
+}
+
+/* ═══ Section header ════════════════════════════════════════════════════════ */
+
+.rdm-section-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--neutral-foreground-hint-rest);
+    margin-bottom: 0.25rem;
+}
+
+/* ═══ Tier filter pills ══════════════════════════════════════════════════════ */
+
+.rdm-pill-label {
+    font-size: var(--type-ramp-minus1-font-size);
+    color: var(--neutral-foreground-hint-rest);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* ═══ KPI grid ═══════════════════════════════════════════════════════════════ */
+
+.rdm-kpi-grid {
+    margin-bottom: 1rem;
+}
+
+.rdm-kpi {
+    background: var(--neutral-layer-card-rest);
+    border: 1px solid var(--neutral-stroke-rest);
+    border-left: 4px solid transparent;
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .05);
+    padding: 1.1rem 1.25rem;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.rdm-kpi--total    { border-left-color: var(--neutral-stroke-strong-rest); }
+.rdm-kpi--issued   { border-left-color: var(--accent-fill-rest); }
+.rdm-kpi--used     { border-left-color: #107c10; }
+.rdm-kpi--inactive { border-left-color: #c55a11; }
+
+.rdm-kpi-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: var(--neutral-fill-secondary-rest);
+    flex-shrink: 0;
+}
+
+.rdm-kpi-num {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--neutral-foreground-rest);
+}
+
+.rdm-kpi-lbl {
+    font-size: var(--type-ramp-minus2-font-size);
+    color: var(--neutral-foreground-hint-rest);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-top: 1px;
+}
+
+/* ═══ Filter bar ═════════════════════════════════════════════════════════════ */
+
+.rdm-filter-bar {
+    padding: 0.9rem 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.rdm-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.rdm-filter-label {
+    font-size: var(--type-ramp-minus2-font-size);
+    font-weight: 700;
+    color: var(--neutral-foreground-hint-rest);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* ═══ Data grid card ═════════════════════════════════════════════════════════ */
+
+.rdm-grid-card {
+    padding: 1rem 1.25rem 1.25rem;
+}
+
+.rdm-grid-topbar {
+    margin-bottom: 0.75rem;
+}
+
+.rdm-grid-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--neutral-foreground-rest);
+}
+
+.rdm-grid-count {
+    font-size: var(--type-ramp-minus1-font-size);
+    color: var(--neutral-foreground-hint-rest);
+}
+
+.rdm-grid-wrap {
+    border: 1px solid var(--neutral-stroke-rest);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* ═══ Empty / initial state ══════════════════════════════════════════════════ */
+
+.rdm-empty {
+    padding: 0.5rem;
+}
+
+.rdm-empty-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3.5rem 1rem;
+    text-align: center;
+    gap: 0.5rem;
+}
+
+.rdm-empty-title {
+    margin: 0.5rem 0 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--neutral-foreground-rest);
+}
+
+.rdm-empty-sub {
+    margin: 0;
+    font-size: var(--type-ramp-minus1-font-size);
+    color: var(--neutral-foreground-hint-rest);
+    max-width: 400px;
+    line-height: 1.55;
+}
+
+/* ═══ Responsive tweaks ══════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+    .rdm-page-title {
+        font-size: 1.1rem;
+    }
+
+    .rdm-kpi-num {
+        font-size: 1.4rem;
+    }
+
+    .rdm-filter-bar > * {
+        flex: 1 1 calc(50% - 6px);
+    }
+}

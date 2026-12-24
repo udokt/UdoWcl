@@ -1,0 +1,34 @@
+@using System.Globalization
+@inject NavigationManager Navigation
+
+<div class="lang-switcher">
+    <FluentButton Appearance="@(_currentCulture == "el-GR" ? Appearance.Accent : Appearance.Stealth)"
+                  title="Ελληνικά"
+                  style="min-width:36px;height:28px;padding:0 8px;font-size:.78rem;font-weight:700"
+                  OnClick="@(() => SwitchTo("el-GR"))">ΕΛ</FluentButton>
+    <FluentButton Appearance="@(_currentCulture != "el-GR" ? Appearance.Accent : Appearance.Stealth)"
+                  title="English"
+                  style="min-width:36px;height:28px;padding:0 8px;font-size:.78rem;font-weight:700"
+                  OnClick="@(() => SwitchTo("en-US"))">EN</FluentButton>
+</div>
+
+<style>
+    .lang-switcher {
+        display: inline-flex;
+        gap: 2px;
+        align-items: center;
+        margin-right: 8px;
+    }
+</style>
+
+@code {
+    private string _currentCulture = CultureInfo.CurrentUICulture.Name;
+
+    private void SwitchTo(string culture)
+    {
+        if (culture == _currentCulture) return;
+        var uri        = Navigation.ToAbsoluteUri(Navigation.Uri);
+        var returnPath = Uri.EscapeDataString(uri.PathAndQuery);
+        Navigation.NavigateTo($"/api/culture?culture={culture}&redirectUri={returnPath}", forceLoad: true);
+    }
+}

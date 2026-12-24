@@ -1,0 +1,105 @@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UdoWcl.Web.Components.Dialogs.EditStoreDialog> L
+@implements IDialogContentComponent<StoreFormModel>
+
+<FluentDialogHeader ShowDismiss="true">
+    <FluentLabel Typo="Typography.Body"><strong>@(Content.IsNew ? L["NewStoreTitle"] : L["EditStoreTitle"])</strong></FluentLabel>
+</FluentDialogHeader>
+
+<FluentDialogBody>
+    <EditForm EditContext="@_editContext" OnValidSubmit="SaveValidated">
+        <DataAnnotationsValidator />
+        <FluentGrid Spacing="2" AdaptiveRendering="true">
+
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.BusinessName" Label="@L["BusinessName"]" style="width:100%" />
+                <FluentValidationMessage For="@(() => Content.BusinessName)" />
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.VatNumber" Label="@L["VatNumber"]" style="width:100%" />
+                <FluentValidationMessage For="@(() => Content.VatNumber)" />
+            </FluentGridItem>
+
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.OwnerFirstName" Label="@L["OwnerFirstName"]" style="width:100%" />
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.OwnerLastName" Label="@L["OwnerLastName"]" style="width:100%" />
+            </FluentGridItem>
+
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.Address" Label="@L["Address"]" style="width:100%" />
+                <FluentValidationMessage For="@(() => Content.Address)" />
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.City" Label="@L["City"]" style="width:100%" />
+                <FluentValidationMessage For="@(() => Content.City)" />
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.Region" Label="@L["Region"]" style="width:100%" />
+                <FluentValidationMessage For="@(() => Content.Region)" />
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.ZipCode" Label="@L["ZipCode"]" style="width:100%" />
+                <FluentValidationMessage For="@(() => Content.ZipCode)" />
+            </FluentGridItem>
+
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.Phone" Label="@L["Phone"]" style="width:100%" />
+                <FluentValidationMessage For="@(() => Content.Phone)" />
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.Email" Label="@L["Email"]" style="width:100%" />
+                <FluentValidationMessage For="@(() => Content.Email)" />
+            </FluentGridItem>
+
+            <FluentGridItem xs="12">
+                <FluentTextField @bind-Value="Content.Description" Label="@L["Description"]" style="width:100%" />
+            </FluentGridItem>
+
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.LatitudeText"
+                                   Label="@L["Latitude"]" Placeholder="@L["LatitudePlaceholder"]"
+                                   style="width:100%" InputMode="InputMode.Decimal" />
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.LongitudeText"
+                                   Label="@L["Longitude"]" Placeholder="@L["LongitudePlaceholder"]"
+                                   style="width:100%" InputMode="InputMode.Decimal" />
+            </FluentGridItem>
+
+        </FluentGrid>
+    </EditForm>
+</FluentDialogBody>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" OnClick="@TrySave">@(Content.IsNew ? L["Create"] : L["Save"])</FluentButton>
+    <FluentButton Appearance="Appearance.Outline" OnClick="@CancelDialog">@L["Cancel"]</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [Parameter] public StoreFormModel Content { get; set; } = new();
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private EditContext _editContext = default!;
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(Content);
+    }
+
+    // Called by footer Save button — manually triggers validation then closes
+    private async Task TrySave()
+    {
+        if (_editContext.Validate())
+            await Dialog.CloseAsync(Content);
+    }
+
+    // Called by EditForm OnValidSubmit (form submit path, kept for completeness)
+    private async Task SaveValidated()
+    {
+        await Dialog.CloseAsync(Content);
+    }
+
+    private async Task CancelDialog() => await Dialog.CancelAsync();
+}

@@ -1,0 +1,67 @@
+@inherits LayoutComponentBase
+@inject JwtAuthStateProvider AuthProvider
+@inject NavigationManager Navigation
+
+@if (_ready)
+{
+    <FluentLayout Class="admin-shell">
+        <FluentHeader Class="app-header no-print">
+            <img src="udo_logo.svg" alt="udo" style="border-radius: 3px;" height="43" />
+            <FluentSpacer />
+            <span class="header-user">@_userName</span>
+            <FluentButton Appearance="Appearance.Stealth" OnClick="LogoutAsync" title="Έξοδος">
+                <FluentIcon Value="@(new Icons.Regular.Size20.SignOut())" />
+            </FluentButton>
+        </FluentHeader>
+        <FluentBodyContent>
+            <div class="content">
+                @Body
+            </div>
+        </FluentBodyContent>
+    </FluentLayout>
+}
+else
+{
+    <div class="auth-loading">
+        <FluentProgressRing />
+    </div>
+}
+
+<div id="blazor-error-ui" class="no-print" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private bool _ready;
+    private string? _userName;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        if (state.User.Identity?.IsAuthenticated != true)
+        {
+            Navigation.NavigateTo("/login", forceLoad: true);
+            return;
+        }
+
+        if (!state.User.IsInRole("Accounts") && !state.User.IsInRole("PlatformAdmin"))
+        {
+            Navigation.NavigateTo("/dashboard", forceLoad: true);
+            return;
+        }
+
+        _userName = state.User.Identity?.Name;
+        _ready = true;
+        StateHasChanged();
+    }
+
+    private async Task LogoutAsync()
+    {
+        await AuthProvider.MarkLoggedOutAsync();
+        Navigation.NavigateTo("/login", forceLoad: true);
+    }
+}

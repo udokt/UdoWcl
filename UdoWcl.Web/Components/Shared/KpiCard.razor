@@ -1,0 +1,27 @@
+<FluentCard Class="kpi-card">
+    <div class="kpi-icon">
+        <FluentIcon Value="@Icon" Color="Color.Accent" Width="32px" />
+    </div>
+    <div class="kpi-body">
+        <div class="kpi-value">@Value</div>
+        <div class="kpi-label">@Label</div>
+        @if (!string.IsNullOrWhiteSpace(Hint))
+        {
+            <div class="kpi-hint">@Hint</div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Delta))
+        {
+            <div class="kpi-delta @Tone">@Delta</div>
+        }
+    </div>
+</FluentCard>
+
+@code {
+    [Parameter, EditorRequired] public Icon Icon { get; set; } = default!;
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Value { get; set; } = string.Empty;
+    [Parameter] public string? Hint { get; set; }
+    [Parameter] public string? Delta { get; set; }
+    /// <summary>up, down, or flat. Rejection rate passes the inverted tone.</summary>
+    [Parameter] public string? Tone { get; set; }
+}

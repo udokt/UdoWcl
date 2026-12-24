@@ -1,0 +1,98 @@
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@using UdoWcl.Web.Models
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.Home> L
+@implements IDialogContentComponent<RejectionDetailsPanel.Model>
+
+<div class="rej-panel">
+    <section class="rej-summary">
+        <div class="dash-meta">@Content.RangeText</div>
+        <div class="dash-figure">
+            <span class="dash-value dash-value--xl">@Content.RateText</span>
+            <DeltaBadge Value="@Content.Delta" />
+        </div>
+        @if (Rate.Attempts > 0)
+        {
+            <div class="dash-caption">@string.Format(L["RejectedOf"], Rate.Rejected.ToString("N0"), Rate.Attempts.ToString("N0"))</div>
+        }
+    </section>
+
+    @if (Rate.Rejected == 0)
+    {
+        <p class="rej-empty">@L["NoRejections"]</p>
+    }
+    else
+    {
+        var rows = ReasonRows();
+        var top = rows.Count == 0 ? 1 : rows.Max(r => r.Count);
+        <section>
+            <h3 class="rej-heading">@L["ReasonsTitle"]</h3>
+            <ul class="rej-list">
+                @foreach (var row in rows)
+                {
+                    <li class="rej-row" title="@row.Code">
+                        <span class="rej-label">@row.Label</span>
+                        <span class="rej-count">@row.Count.ToString("N0")</span>
+                        <span class="rej-share">@((row.Count * 100m / Rate.Rejected).ToString("0", Culture))%</span>
+                        <span class="rej-bar" aria-hidden="true">
+                            <span style="width:@((row.Count * 100m / top).ToString("0.#", CultureInfo.InvariantCulture))%"></span>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    @if (Rate.Repeats > 0 || Rate.QueuedForAade.Scans > 0)
+    {
+        <section class="rej-notes">
+            @if (Rate.Repeats > 0)
+            {
+                <p>@string.Format(L["RepeatScansNotCounted"], Rate.Repeats.ToString("N0"))</p>
+            }
+            @if (Rate.QueuedForAade.Scans > 0)
+            {
+                var q = Rate.QueuedForAade;
+                <p>@string.Format(L["QueuedForAade"], q.Scans.ToString("N0"), q.Accepted.ToString("N0"), q.Waiting.ToString("N0"), q.GivenUp.ToString("N0"))</p>
+            }
+        </section>
+    }
+</div>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Neutral" OnClick="@(() => Dialog.CloseAsync())">@L["Close"]</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    /// <summary>Display strings are pre-formatted by the dashboard so the panel always matches its card.</summary>
+    public sealed record Model(DashboardRateMetric Rate, string RangeText, string RateText, DashboardDelta? Delta);
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public Model Content { get; set; } = default!;
+
+    private DashboardRateMetric Rate => Content.Rate;
+    private static CultureInfo Culture => CultureInfo.CurrentUICulture;
+
+    private sealed record ReasonRow(string Code, string Label, int Count);
+
+    private const int MaxReasonRows = 7;
+
+    /// <summary>Largest reasons first; the tail is folded into one "other" row so the list stays short.</summary>
+    private List<ReasonRow> ReasonRows()
+    {
+        var reasons = Rate.Reasons;
+        var rows = reasons.Take(reasons.Count > MaxReasonRows ? MaxReasonRows - 1 : MaxReasonRows)
+            .Select(r => new ReasonRow(r.ReasonCode, ReasonLabel(r.ReasonCode), r.Count))
+            .ToList();
+        var rest = reasons.Skip(rows.Count).ToList();
+        if (rest.Count > 0)
+            rows.Add(new ReasonRow(string.Join(", ", rest.Select(r => r.ReasonCode)), L["Reason_Other"], rest.Sum(r => r.Count)));
+        return rows;
+    }
+
+    private string ReasonLabel(string code)
+    {
+        var text = L["Reason_" + code];
+        return text.ResourceNotFound ? code : text.Value;
+    }
+}

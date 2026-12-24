@@ -1,0 +1,104 @@
+@using Microsoft.FluentUI.AspNetCore.Components
+@using Microsoft.Extensions.Localization
+@using System.Net.Http.Json
+@using UdoWcl.Web.Models
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@inject IStringLocalizer<UdoWcl.Web.Components.Dialogs.EditFuelCodeDialog> L
+@implements IDialogContentComponent<FuelCodeDialogRow>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="14">
+    <FluentTextField @bind-Value="_fuelCode" Label="@L["Code"]" Style="width:100%" />
+    <FluentTextField @bind-Value="_description" Label="@L["Description"]" Style="width:100%" />
+    <FluentSelect TOption="StoreSelectItem"
+                  Items="_storeOptions"
+                  OptionText="@(s => s.Name)"
+                  OptionValue="@(s => s.Value)"
+                  @bind-Value="_selectedStoreValue"
+                  Label="@L["Store"]"
+                  Disabled="@(Content.Id != 0 || _storeLocked)"
+                  Height="250px"
+                  Style="width:100%" />
+</FluentStack>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" OnClick="SaveAsync">@L["Save"]</FluentButton>
+    <FluentButton Appearance="Appearance.Neutral" OnClick="@(() => Dialog.CancelAsync())">@L["Cancel"]</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public FuelCodeDialogRow Content { get; set; } = default!;
+
+    private string  _fuelCode    = string.Empty;
+    private string? _description;
+    private string  _selectedStoreValue = string.Empty;
+    private bool    _storeLocked;
+    private List<StoreSelectItem> _storeOptions = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+
+        _storeOptions = new List<StoreSelectItem> { new(string.Empty, L["GenericAllStores"]) };
+
+        var res = await ApiClient.GetStoresAsync(Content.CompanyId);
+        if (res.IsSuccessStatusCode)
+        {
+            var wrapper = await res.Content.ReadFromJsonAsync<ApiWrapper<List<StoreRow>>>();
+            foreach (var s in wrapper?.Data ?? [])
+                _storeOptions.Add(new StoreSelectItem(s.Id.ToString(), s.BusinessName));
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (Content is { } r)
+        {
+            _fuelCode    = r.FuelCode;
+            _description = r.Description;
+            _selectedStoreValue = r.StoreId?.ToString() ?? string.Empty;
+            // When the dialog is opened pre-scoped to a store (from the store editor), lock the scope.
+            _storeLocked = r.Id == 0 && r.StoreId is not null;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_fuelCode))
+        {
+            ToastService.ShowWarning(L["FuelCodeRequired"]);
+            return;
+        }
+
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+
+        int? storeId = int.TryParse(_selectedStoreValue, out var sid) ? sid : null;
+
+        var body = new { FuelCode = _fuelCode.Trim(), Description = _description?.Trim(), StoreId = storeId };
+
+        var res = Content.Id == 0
+            ? await ApiClient.CreateFuelCodeAsync(Content.CompanyId, body)
+            : await ApiClient.UpdateFuelCodeAsync(Content.CompanyId, Content.Id, body);
+
+        if (res.IsSuccessStatusCode)
+        {
+            ToastService.ShowSuccess(L["FuelCodeSaved"]);
+            await Dialog.CloseAsync();
+        }
+        else
+        {
+            var msg = res.StatusCode == System.Net.HttpStatusCode.Conflict
+                ? L["FuelCodeAlreadyExists"]
+                : L["FuelCodeSaveFailed"];
+            ToastService.ShowError(msg);
+        }
+    }
+
+    private record StoreSelectItem(string Value, string Name);
+    private record StoreRow(int Id, string BusinessName);
+    private record ApiWrapper<T>(T? Data);
+}

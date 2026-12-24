@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+           xmlns:loc="clr-namespace:UdoWcl.MobileApp.Helpers"
+             xmlns:vm="clr-namespace:UdoWcl.MobileApp.ViewModels"
+             xmlns:services="clr-namespace:UdoWcl.MobileApp.Services"
+             xmlns:res="clr-namespace:UdoWcl.MobileApp.Resources.Strings"
+             xmlns:controls="clr-namespace:UdoWcl.MobileApp.Controls"
+             x:Class="UdoWcl.MobileApp.Pages.TransactionsPage"
+             x:DataType="vm:TransactionsViewModel"
+             Shell.NavBarIsVisible="True"
+             Title="{loc:Translate Tab_Transactions}">
+
+    <Grid RowDefinitions="*">
+        <RefreshView Grid.Row="0" Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}">
+            <CollectionView ItemsSource="{Binding Transactions}"
+                            IsVisible="{Binding IsBusy, Converter={StaticResource BoolNegConverter}}"
+                            Margin="16,4"
+                            RemainingItemsThreshold="3"
+                            RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}">
+            <CollectionView.Header>
+                <VerticalStackLayout>
+                    <!-- Receipts AADE had not received yet (hidden when none or the call fails) -->
+                    <VerticalStackLayout IsVisible="{Binding HasPendingReceipts}" Margin="0,32,0,0" Spacing="4">
+                        <Label Text="{loc:Translate Transactions_PendingHeader}" Style="{StaticResource H1}" FontSize="20" Margin="0,0,0,8"/>
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding PendingReceipts}" Spacing="0">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="services:PendingReceiptResult">
+                                    <Border Style="{StaticResource Card}" Margin="0,4" Padding="12">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                            <Border Grid.Column="0"
+                                                    StrokeShape="RoundRectangle 8"
+                                                    StrokeThickness="0"
+                                                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                                                    WidthRequest="40" HeightRequest="40"
+                                                    VerticalOptions="Center">
+                                                <Label Text="{Binding StatusIcon}" FontSize="16" HorizontalOptions="Center" VerticalOptions="Center"/>
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                                <Label Text="{Binding StatusText}" FontSize="13" FontAttributes="Bold"
+                                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"/>
+                                                <Label Text="{Binding StoreName}" Style="{StaticResource MutedText}"
+                                                       IsVisible="{Binding HasStoreName}"
+                                                       LineBreakMode="TailTruncation" MaxLines="1" FontSize="11"/>
+                                                <Label Text="{Binding ScannedAtLocal, StringFormat='{0:dd/MM/yyyy HH:mm}'}"
+                                                       Style="{StaticResource MutedText}" FontSize="10"/>
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                    <Label Text="{loc:Translate Transactions_Title}" Style="{StaticResource H1}" FontSize="20" Margin="0,32,0,12"/>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+            <CollectionView.EmptyView>
+                <controls:EmptyStateView Icon="&#x1F4B3;"
+                                          Message="{loc:Translate Transactions_NoTransactions}"
+                                          Hint="{loc:Translate Transactions_NoTransactionsHint}"/>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="services:TransactionResult">
+                    <Border Style="{StaticResource Card}" Margin="0,4" Padding="12">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <!-- Icon -->
+                            <Border Grid.Column="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    StrokeThickness="0"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                                    WidthRequest="40" HeightRequest="40"
+                                    VerticalOptions="Center">
+                                <Label Text="✦" FontSize="16" TextColor="{StaticResource Accent}" HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Border>
+                            <!-- Info -->
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <Label Text="{Binding TransactionKind, Converter={StaticResource TransactionKindConverter}}" FontSize="13" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"/>
+                                <Label Text="{Binding Notes}" Style="{StaticResource MutedText}"
+                                       LineBreakMode="TailTruncation" MaxLines="1" FontSize="11"/>
+                                <Label Text="{Binding CreatedAtLocal, StringFormat='{0:dd/MM/yyyy HH:mm}'}"
+                                       Style="{StaticResource MutedText}" FontSize="10"/>
+                                <Label Text="{Binding ExpiryDisplay}"
+                                       Style="{StaticResource MutedText}" FontSize="10"
+                                       TextColor="{StaticResource Warning}"
+                                       IsVisible="{Binding HasExpiry}"/>
+                            </VerticalStackLayout>
+                            <!-- Points Tag -->
+                            <Border Grid.Column="2"
+                                    StrokeShape="RoundRectangle 6"
+                                    StrokeThickness="0"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                                    Padding="10,6"
+                                    VerticalOptions="Center"
+                                    HorizontalOptions="End">
+                                <Label FontSize="13"
+                                       FontAttributes="Bold"
+                                       Text="{Binding Points, StringFormat='{0:+0;-0;0}'}"
+                                       TextColor="{Binding Points, Converter={StaticResource PointsColorConverter}}"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.Footer>
+                <ActivityIndicator IsRunning="{Binding IsLoadingMore}"
+                                   IsVisible="{Binding IsLoadingMore}"
+                                   Color="{StaticResource Accent}"
+                                   Margin="0,8,0,16"
+                                   HorizontalOptions="Center"/>
+            </CollectionView.Footer>
+        </CollectionView>
+        </RefreshView>
+        <!-- Cold-start skeletons: shown only for the initial load, not for pull-to-refresh -->
+        <VerticalStackLayout Grid.Row="0" IsVisible="{Binding IsBusy}" Spacing="6" Padding="16,8">
+            <controls:TransactionRowSkeleton />
+            <controls:TransactionRowSkeleton />
+            <controls:TransactionRowSkeleton />
+            <controls:TransactionRowSkeleton />
+            <controls:TransactionRowSkeleton />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

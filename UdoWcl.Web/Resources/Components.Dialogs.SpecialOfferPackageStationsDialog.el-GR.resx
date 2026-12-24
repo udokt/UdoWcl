@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Intro" xml:space="preserve"><value>Κάθε σταθμός του πακέτου έχει όλες τις επιλογές. Απενεργοποιήστε μία επιλογή σε έναν σταθμό ή αλλάξτε το απόθεμά της χωρίς να επηρεάσετε τις υπόλοιπες.</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των σταθμών του πακέτου.</value></data>
+  <data name="NoOptions" xml:space="preserve"><value>Προσθέστε πρώτα επιλογές στο πακέτο.</value></data>
+  <data name="AddStationTitle" xml:space="preserve"><value>Προσθήκη σταθμού</value></data>
+  <data name="AllStationsAdded" xml:space="preserve"><value>Όλοι οι σταθμοί είναι ήδη στο πακέτο.</value></data>
+  <data name="Station" xml:space="preserve"><value>Σταθμός</value></data>
+  <data name="SelectStation" xml:space="preserve"><value>Επιλέξτε σταθμό</value></data>
+  <data name="StockPerOption" xml:space="preserve"><value>Απόθεμα ανά επιλογή</value></data>
+  <data name="Add" xml:space="preserve"><value>Προσθήκη</value></data>
+  <data name="AddStationHint" xml:space="preserve"><value>Προσθέτει τον σταθμό σε κάθε επιλογή με αυτό το απόθεμα, όλες ενεργές. Προσαρμόστε ανά επιλογή μετά.</value></data>
+  <data name="StationsTitle" xml:space="preserve"><value>Σταθμοί</value></data>
+  <data name="NoStations" xml:space="preserve"><value>Δεν υπάρχουν ακόμη σταθμοί.</value></data>
+  <data name="FullChoice" xml:space="preserve"><value>Πλήρης επιλογή</value></data>
+  <data name="ReducedChoice" xml:space="preserve"><value>Μειωμένη επιλογή</value></data>
+  <data name="ReducedChoiceHint" xml:space="preserve"><value>Τουλάχιστον μία επιλογή είναι απενεργοποιημένη ή χωρίς απόθεμα εδώ, οπότε τα μέλη βλέπουν λιγότερες επιλογές.</value></data>
+  <data name="Unsaved" xml:space="preserve"><value>Μη αποθηκευμένο</value></data>
+  <data name="OptionSwitchHint" xml:space="preserve"><value>Προσφορά της επιλογής σε αυτόν τον σταθμό</value></data>
+  <data name="Stock" xml:space="preserve"><value>Απόθεμα</value></data>
+  <data name="CellStock" xml:space="preserve"><value>{0} εξαργυρώθηκαν, {1} απομένουν</value></data>
+  <data name="RemoveStation" xml:space="preserve"><value>Αφαίρεση σταθμού</value></data>
+  <data name="GridHint" xml:space="preserve"><value>Το απόθεμα είναι η συνολική κατανομή του σταθμού· δεν μπορεί να είναι κάτω από όσα έχουν ήδη εξαργυρωθεί.</value></data>
+  <data name="SaveChanges" xml:space="preserve"><value>Αποθήκευση αλλαγών</value></data>
+  <data name="SaveChangesCount" xml:space="preserve"><value>Αποθήκευση αλλαγών ({0})</value></data>
+  <data name="Close" xml:space="preserve"><value>Κλείσιμο</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="NegativeStock" xml:space="preserve"><value>Το απόθεμα δεν μπορεί να είναι αρνητικό.</value></data>
+  <data name="StationAdded" xml:space="preserve"><value>Ο σταθμός προστέθηκε</value></data>
+  <data name="AllocationBelowRedeemed" xml:space="preserve"><value>{0}: το απόθεμα δεν μπορεί να είναι κάτω από τα {1} που έχουν ήδη εξαργυρωθεί.</value></data>
+  <data name="ChangesSaved" xml:space="preserve"><value>Οι αλλαγές αποθηκεύτηκαν</value></data>
+  <data name="SaveFailedFor" xml:space="preserve"><value>Δεν αποθηκεύτηκαν: {0}</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποθήκευση των αλλαγών</value></data>
+  <data name="RemoveStationBody" xml:space="preserve"><value>Αφαίρεση «{0}» από όλες τις επιλογές του πακέτου; Το πακέτο δεν θα προσφέρεται πλέον σε αυτόν τον σταθμό.</value></data>
+  <data name="RemoveStationTitle" xml:space="preserve"><value>Αφαίρεση σταθμού</value></data>
+  <data name="RemoveFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αφαίρεση του σταθμού</value></data>
+  <data name="StationRemoved" xml:space="preserve"><value>Ο «{0}» αφαιρέθηκε</value></data>
+  <data name="DiscardConfirmBody" xml:space="preserve"><value>Έχετε {0} μη αποθηκευμένες αλλαγές σταθμών. Να απορριφθούν;</value></data>
+  <data name="Discard" xml:space="preserve"><value>Απόρριψη</value></data>
+  <data name="KeepEditing" xml:space="preserve"><value>Συνέχεια επεξεργασίας</value></data>
+  <data name="DiscardConfirmTitle" xml:space="preserve"><value>Μη αποθηκευμένες αλλαγές</value></data>
+</root>

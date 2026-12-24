@@ -1,0 +1,110 @@
+@page "/companies/{CompanyId:int}/member-categories"
+@layout DashboardLayout
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@using System.Net.Http.Json
+@using Microsoft.Extensions.Localization
+@using UdoWcl.Web.Models
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.MemberCategories> L
+
+<PageTitle>@string.Format("{0} — udo", L["MemberCategories"])</PageTitle>
+
+
+<FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center"
+             Style="margin-bottom:1rem">
+    <h2 style="margin:0;flex:1">
+        <FluentIcon Value="@(new Icons.Regular.Size24.TagMultiple())" Style="vertical-align:middle;margin-right:6px" />
+        @L["MemberCategories"]
+    </h2>
+
+        <FluentButton Appearance="Appearance.Accent"
+                      IconStart="@(new Icons.Regular.Size16.Add())"
+                      OnClick="@(() => OpenEditAsync(null))">@L["NewCategory"]</FluentButton>
+
+</FluentStack>
+
+<div style="border:1px solid var(--neutral-stroke-rest);border-radius:var(--layer-corner-radius);overflow:hidden">
+    <FluentDataGrid Items="_categories" ResizableColumns="true"
+                    GridTemplateColumns="2fr 2fr 1fr 1fr auto"
+                    Loading="@(_categories == null)">
+        <PropertyColumn Property="@(c => c.Name)"              Title="@L["Name"]"               Sortable="true" />
+        <PropertyColumn Property="@(c => c.Description)"       Title="@L["Description"]"        Sortable="true" />
+        <PropertyColumn Property="@(c => c.MinLifeTimePoints)" Title="@L["MinLifetimePoints"]"   Sortable="true" />
+        <PropertyColumn Property="@(c => c.MemberCount)"       Title="@L["Members"]"            Sortable="true" />
+        <TemplateColumn Title="@L["Actions"]" Align="Align.End">
+
+                <FluentButton IconEnd="@(new Icons.Regular.Size16.Edit())" title="Edit"
+                              OnClick="@(() => OpenEditAsync(context))" />
+                <FluentButton IconEnd="@(new Icons.Regular.Size16.Delete())" title="Delete"
+                              OnClick="@(() => DeleteAsync(context.Id))" />
+
+        </TemplateColumn>
+    </FluentDataGrid>
+</div>
+
+@code {
+    [Parameter] public int CompanyId { get; set; }
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private IQueryable<MemberCategoryRow>? _categories;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        var res = await ApiClient.GetMemberCategoriesAsync(CompanyId);
+        if (res.IsSuccessStatusCode)
+        {
+            var wrapper = await res.Content.ReadFromJsonAsync<ApiWrapper<List<MemberCategoryRow>>>();
+            _categories = (wrapper?.Data ?? []).AsQueryable();
+        }
+    }
+
+    private async Task OpenEditAsync(MemberCategoryRow? row)
+    {
+        var dialog = await DialogService.ShowDialogAsync<EditMemberCategoryDialog>(
+            row is null
+                ? new MemberCategoryDialogRow(0, CompanyId, string.Empty, null, null, 0, 0, 0, false)
+                : new MemberCategoryDialogRow(row.Id, CompanyId, row.Name, row.Description,
+                                              row.BadgeIconUrl, row.MinLifeTimePoints, row.ValidationWindowMonths, row.MemberCount, row.SendSmsOnTierUpgrade),
+            new DialogParameters { Title = row is null ? L["NewCategory"] : L["EditCategory"], Width = "480px" });
+
+        var result = await dialog.Result;
+        if (!result.Cancelled) await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        var confirm = await DialogService.ShowConfirmationAsync(
+            L["DeleteCategoryConfirm"], L["Delete"], L["Cancel"], L["ConfirmDelete"]);
+        var r = await confirm.Result;
+        if (r.Cancelled) return;
+
+        var res = await ApiClient.DeleteMemberCategoryAsync(CompanyId, id);
+        if (res.IsSuccessStatusCode)
+        {
+            await LoadAsync();
+            StateHasChanged();
+        }
+        else if (res.StatusCode == System.Net.HttpStatusCode.Conflict)
+            ToastService.ShowError(L["DeleteCategoryConflict"]);
+        else
+            ToastService.ShowError(L["DeleteCategoryFailed"]);
+    }
+
+    private record MemberCategoryRow(
+        int Id, int CompanyId, string Name, string? Description,
+        string? BadgeIconUrl, int MinLifeTimePoints, int ValidationWindowMonths, int MemberCount,
+        bool SendSmsOnTierUpgrade);
+    private record ApiWrapper<T>(T? Data);
+}

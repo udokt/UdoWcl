@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="TestReceiptScan" xml:space="preserve"><value>Δοκιμαστική σάρωση απόδειξης</value></data>
+  <data name="Step1MemberLookup" xml:space="preserve"><value>Βήμα 1 — Αναζήτηση μέλους</value></data>
+  <data name="Company" xml:space="preserve"><value>Εταιρεία</value></data>
+  <data name="MemberMobileLabel" xml:space="preserve"><value>Κινητό μέλους (69XXXXXXXX)</value></data>
+  <data name="MemberMobilePlaceholder" xml:space="preserve"><value>6912345678</value></data>
+  <data name="Check" xml:space="preserve"><value>Έλεγχος</value></data>
+  <data name="MemberFound" xml:space="preserve"><value>Βρέθηκε μέλος</value></data>
+  <data name="NotRegisteredCompleteStep2" xml:space="preserve"><value>Μη εγγεγραμμένο. Συμπληρώστε το Βήμα 2 για εγγραφή.</value></data>
+  <data name="Step2QuickRegister" xml:space="preserve"><value>Βήμα 2 — Γρήγορη εγγραφή</value></data>
+  <data name="FirstName" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="LastName" xml:space="preserve"><value>Επώνυμο</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="RegisterAndContinue" xml:space="preserve"><value>Εγγραφή και συνέχεια</value></data>
+  <data name="Step3SubmitReceipt" xml:space="preserve"><value>Βήμα 3 — Υποβολή απόδειξης</value></data>
+  <data name="QRUrl" xml:space="preserve"><value>URL QR</value></data>
+  <data name="QRUrlPlaceholder" xml:space="preserve"><value>https://...</value></data>
+  <data name="Error" xml:space="preserve"><value>Σφάλμα</value></data>
+  <data name="ReceiptScanned" xml:space="preserve"><value>Απόδειξη σαρώθηκε!</value></data>
+  <data name="PointsAwarded" xml:space="preserve"><value>Πόντοι που απονεμήθηκαν: {0}</value></data>
+  <data name="Provider" xml:space="preserve"><value>Πάροχος</value></data>
+  <data name="Value" xml:space="preserve"><value>Αξία</value></data>
+  <data name="Litres" xml:space="preserve"><value>Λίτρα</value></data>
+  <data name="Fuel" xml:space="preserve"><value>Καύσιμο</value></data>
+  <data name="By" xml:space="preserve"><value>Σαρώθηκε από</value></data>
+  <data name="Date" xml:space="preserve"><value>Ημερομηνία</value></data>
+  <data name="SubmitReceipt" xml:space="preserve"><value>Υποβολή απόδειξης</value></data>
+  <data name="QrParseError" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάλυση του QR URL.</value></data>
+  <data name="AadeUnavailable" xml:space="preserve"><value>Η ΑΑΔΕ δεν είναι διαθέσιμη (λήξη χρόνου ή αποτυχία σύνδεσης). Δοκιμάστε ξανά αργότερα.</value></data>
+  <data name="DailyReceiptLimitReached" xml:space="preserve"><value>Ο ημερήσιος περιορισμός αποδείξεων έχει επιτευχθεί για αυτό το μέλος στην ημερομηνία απόδειξης.</value></data>
+  <data name="ReceiptAlreadyExists" xml:space="preserve"><value>Αυτή η απόδειξη έχει ήδη υποβληθεί.</value></data>
+  <data name="MemberNotFound" xml:space="preserve"><value>Το μέλος δεν βρέθηκε ή είναι ανενεργό.</value></data>
+  <data name="StoreNotMember" xml:space="preserve"><value>Το κατάστημα δεν ανήκει στο δίκτυο της εταιρείας.</value></data>
+  <data name="TaxMachineNotRegistered" xml:space="preserve"><value>Το φορολογικό μηχάνημα δεν είναι καταχωρημένο για αυτή την εταιρεία.</value></data>
+  <data name="NewTaxMachine" xml:space="preserve"><value>Άγνωστο φορολογικό μηχάνημα — παρακαλώ καταχωρήστε το πρώτα.</value></data>
+  <data name="ProviderNotSupported" xml:space="preserve"><value>Ο πάροχος απόδειξης δεν υποστηρίζεται.</value></data>
+  <data name="ReceiptNotSent" xml:space="preserve"><value>Η απόδειξη δεν έχει προωθηθεί ακόμα στην AADE — έχει προγραμματιστεί επανπροσπάθεια.</value></data>
+  <data name="ScanFailed" xml:space="preserve"><value>Η σάρωση απέτυχε: {0}</value></data>
+</root>

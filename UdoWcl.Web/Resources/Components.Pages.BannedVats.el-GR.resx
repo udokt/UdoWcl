@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="PageTitle" xml:space="preserve"><value>Αποκλεισμένα ΑΦΜ — udo</value></data>
+  <data name="Heading" xml:space="preserve"><value>Αποκλεισμένα ΑΦΜ</value></data>
+  <data name="Description" xml:space="preserve"><value>Ένα ΑΦΜ αγοραστή που έχει αποκλειστεί σε ένα πρατήριο απορρίπτεται στις αποδείξεις αυτού του πρατηρίου. Δεν απονέμονται πόντοι. Το ίδιο ΑΦΜ σε άλλο πρατήριο είναι ξεχωριστός αποκλεισμός.</value></data>
+  <data name="StoreLabel" xml:space="preserve"><value>Πρατήριο</value></data>
+  <data name="ColStore" xml:space="preserve"><value>Πρατήριο</value></data>
+  <data name="Toast_SelectStore" xml:space="preserve"><value>Επιλέξτε πρατήριο.</value></data>
+  <data name="VatNumberLabel" xml:space="preserve"><value>ΑΦΜ</value></data>
+  <data name="VatNumberPlaceholder" xml:space="preserve"><value>9-ψήφιο ΑΦΜ</value></data>
+  <data name="CommentLabel" xml:space="preserve"><value>Σχόλιο</value></data>
+  <data name="CommentPlaceholder" xml:space="preserve"><value>Προαιρετική σημείωση</value></data>
+  <data name="Add" xml:space="preserve"><value>Προσθήκη</value></data>
+  <data name="NoBannedVats" xml:space="preserve"><value>Δεν υπάρχουν αποκλεισμένα ΑΦΜ.</value></data>
+  <data name="ColVatNumber" xml:space="preserve"><value>ΑΦΜ</value></data>
+  <data name="ColComment" xml:space="preserve"><value>Σχόλιο</value></data>
+  <data name="ColAdded" xml:space="preserve"><value>Προστέθηκε</value></data>
+  <data name="Remove" xml:space="preserve"><value>Αφαίρεση</value></data>
+  <data name="Toast_InvalidVat" xml:space="preserve"><value>Το ΑΦΜ πρέπει να είναι ακριβώς 9 ψηφία.</value></data>
+  <data name="Toast_Added" xml:space="preserve"><value>Το ΑΦΜ {0} προστέθηκε στη λίστα αποκλεισμού.</value></data>
+  <data name="Toast_AddFailed" xml:space="preserve"><value>Αποτυχία προσθήκης.</value></data>
+  <data name="Toast_Removed" xml:space="preserve"><value>Αφαιρέθηκε από τη λίστα αποκλεισμού.</value></data>
+  <data name="Toast_RemoveFailed" xml:space="preserve"><value>Αποτυχία αφαίρεσης.</value></data>
+</root>

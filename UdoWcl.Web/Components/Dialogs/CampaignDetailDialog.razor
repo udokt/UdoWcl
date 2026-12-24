@@ -1,0 +1,402 @@
+@using System.Net.Http.Json
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UdoWcl.Web.Components.Dialogs.CampaignDetailDialog> L
+
+<FluentDialog Hidden="@Hidden"
+              HiddenChanged="@OnHiddenChanged"
+              Modal="true"
+              TrapFocus="true"
+              PreventScroll="true"
+              Style="--dialog-width:1200px">
+    <FluentDialogHeader Title="@string.Format(L["CampaignDetailsTitle"], Campaign?.Name ?? L["Loading"])" />
+    <FluentDialogBody>
+        @if (_loading)
+        {
+            <FluentProgressRing />
+        }
+        else if (Campaign != null)
+        {
+            <div style="display:flex;flex-direction:column;gap:1rem">
+                @* Campaign Metadata *@
+                <FluentCard Style="padding:1rem">
+                    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem">
+                        <div>
+                            <div style="font-size:0.7rem;color:var(--neutral-foreground-hint-rest);margin-bottom:0.25rem">
+                                @L["Channel"]
+                            </div>
+                            <div style="font-weight:600">
+                                @if (Campaign.Channel == "Sms")
+                                {
+                                    <FluentIcon Value="@(new Icons.Regular.Size16.Phone())" Style="margin-right:4px" />
+                                    <text>@L["Sms"]</text>
+                                }
+                                else
+                                {
+                                    <FluentIcon Value="@(new Icons.Regular.Size16.Mail())" Style="margin-right:4px" />
+                                    <text>@L["Email"]</text>
+                                }
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Campaign.Subject))
+                        {
+                            <div>
+                                <div style="font-size:0.7rem;color:var(--neutral-foreground-hint-rest);margin-bottom:0.25rem">
+                                    @L["Subject"]
+                                </div>
+                                <div style="font-weight:600">@Campaign.Subject</div>
+                            </div>
+                        }
+                        <div>
+                            <div style="font-size:0.7rem;color:var(--neutral-foreground-hint-rest);margin-bottom:0.25rem">
+                                @L["Kind"]
+                            </div>
+                            <div style="font-weight:600">@(IsAnnouncement ? L["KindAnnouncement"] : L["KindOffer"])</div>
+                        </div>
+                        <div>
+                            <div style="font-size:0.7rem;color:var(--neutral-foreground-hint-rest);margin-bottom:0.25rem">
+                                @L["Status"]
+                            </div>
+                            <div style="font-weight:600">@Campaign.Status</div>
+                        </div>
+                        <div>
+                            <div style="font-size:0.7rem;color:var(--neutral-foreground-hint-rest);margin-bottom:0.25rem">
+                                @L["Recipients"]
+                            </div>
+                            <div style="font-weight:600">@Campaign.RecipientCount</div>
+                        </div>
+                        @if (!IsAnnouncement)
+                        {
+                            <div>
+                                <div style="font-size:0.7rem;color:var(--neutral-foreground-hint-rest);margin-bottom:0.25rem">
+                                    @L["Offer"]
+                                </div>
+                                <div style="font-weight:600">@(string.IsNullOrEmpty(PointsRuleName) ? "—" : PointsRuleName)</div>
+                            </div>
+                            <div>
+                                <div style="font-size:0.7rem;color:var(--neutral-foreground-hint-rest);margin-bottom:0.25rem">
+                                    @L["ControlPercent"]
+                                </div>
+                                <div style="font-weight:600">@Campaign.ControlPercent%</div>
+                            </div>
+                            <div>
+                                <div style="font-size:0.7rem;color:var(--neutral-foreground-hint-rest);margin-bottom:0.25rem">
+                                    @L["SendPlan"]
+                                </div>
+                                <div style="font-weight:600">
+                                    @string.Format(L["SendPlanCounts"], TreatmentCount, HoldoutCount)
+                                </div>
+                            </div>
+                        }
+                        <div>
+                            <div style="font-size:0.7rem;color:var(--neutral-foreground-hint-rest);margin-bottom:0.25rem">
+                                @L["Delivery"]
+                            </div>
+                            <div style="font-weight:600" title="@L["DeliverySplitHint"]">
+                                @Campaign.AcceptedCount / @Campaign.RejectedCount / @Campaign.SendFailedCount
+                            </div>
+                        </div>
+                        @if (Campaign.Channel == "Sms")
+                        {
+                            <div>
+                                <div style="font-size:0.7rem;color:var(--neutral-foreground-hint-rest);margin-bottom:0.25rem">
+                                    @L["HandsetDelivery"]
+                                </div>
+                                <div style="font-weight:600" title="@L["HandsetDeliveryHint"]">
+                                    @Campaign.DeliveredCount / @Campaign.DeliveryFailedCount
+                                </div>
+                            </div>
+                        }
+                        <div>
+                            <div style="font-size:0.7rem;color:var(--neutral-foreground-hint-rest);margin-bottom:0.25rem">
+                                @L["Created"]
+                            </div>
+                            <div>@Campaign.CreatedAt.ToLocalTime().ToString("g")</div>
+                        </div>
+                        @if (Campaign.ScheduledAt.HasValue && !Campaign.SentAt.HasValue)
+                        {
+                            <div>
+                                <div style="font-size:0.7rem;color:var(--neutral-foreground-hint-rest);margin-bottom:0.25rem">
+                                    @L["Scheduled"]
+                                </div>
+                                <div>@Campaign.ScheduledAt.Value.ToLocalTime().ToString("g")</div>
+                            </div>
+                        }
+                        @if (Campaign.SentAt.HasValue)
+                        {
+                            <div>
+                                <div style="font-size:0.7rem;color:var(--neutral-foreground-hint-rest);margin-bottom:0.25rem">
+                                    @L["Sent"]
+                                </div>
+                                <div>@Campaign.SentAt.Value.ToLocalTime().ToString("g")</div>
+                            </div>
+                        }
+                    </div>
+                    <div style="margin-top:1rem">
+                        <div style="font-size:0.7rem;color:var(--neutral-foreground-hint-rest);margin-bottom:0.25rem">
+                            @L["Content"]
+                        </div>
+                        <div style="white-space:pre-wrap;background:var(--neutral-layer-2);padding:0.75rem;border-radius:6px">
+                            @Campaign.Content
+                        </div>
+                    </div>
+                </FluentCard>
+
+                @* Recipients List *@
+                <div>
+                    <h4 style="margin:0 0 0.75rem 0">@string.Format(L["RecipientsHeading"], _recipients.Count)</h4>
+                    @if (_recipients.Count == 0)
+                    {
+                        <FluentMessageBar Intent="MessageIntent.Info">
+                            @L["NoRecipientsFound"]
+                        </FluentMessageBar>
+                    }
+                    else
+                    {
+                        <div style="max-height:400px;overflow-y:auto;border:1px solid var(--neutral-stroke-divider-rest);border-radius:6px">
+                            <table style="width:100%;border-collapse:collapse">
+                                <thead style="position:sticky;top:0;background:var(--neutral-layer-1);z-index:1">
+                                    <tr style="border-bottom:1px solid var(--neutral-stroke-divider-rest)">
+                                        <th style="text-align:left;padding:0.75rem;font-weight:600;font-size:0.85rem">@L["Member"]</th>
+                                        <th style="text-align:left;padding:0.75rem;font-weight:600;font-size:0.85rem">@L["Recipient"]</th>
+                                        <th style="text-align:left;padding:0.75rem;font-weight:600;font-size:0.85rem">@L["RecipientStatus"]</th>
+                                        @if (Campaign?.Channel == "Sms")
+                                        {
+                                            <th style="text-align:left;padding:0.75rem;font-weight:600;font-size:0.85rem">@L["HandsetStatus"]</th>
+                                        }
+                                        <th style="text-align:left;padding:0.75rem;font-weight:600;font-size:0.85rem">@L["SentAt"]</th>
+                                        <th style="text-align:left;padding:0.75rem;font-weight:600;font-size:0.85rem">@L["Error"]</th>
+                                        @if (Campaign?.Channel == "Sms")
+                                        {
+                                            <th style="text-align:left;padding:0.75rem;font-weight:600;font-size:0.85rem">@L["ProviderMessageId"]</th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var recipient in _recipients)
+                                    {
+                                        <tr style="border-bottom:1px solid var(--neutral-stroke-divider-rest)">
+                                            <td style="padding:0.75rem">
+                                                <div style="font-weight:600">@recipient.MemberMobile</div>
+                                                @if (!string.IsNullOrEmpty(recipient.MemberFirstName) || !string.IsNullOrEmpty(recipient.MemberLastName))
+                                                {
+                                                    <div style="font-size:0.8rem;color:var(--neutral-foreground-hint-rest)">
+                                                        @recipient.MemberFirstName @recipient.MemberLastName
+                                                    </div>
+                                                }
+                                            </td>
+                                            <td style="padding:0.75rem">@recipient.Recipient</td>
+                                            <td style="padding:0.75rem">
+                                                <span class="@GetStatusClass(recipient.Status)">@GetStatusLabel(recipient.Status)</span>
+                                            </td>
+                                            @if (Campaign?.Channel == "Sms")
+                                            {
+                                                <td style="padding:0.75rem">
+                                                    @if (string.IsNullOrEmpty(recipient.DeliveryStatus))
+                                                    {
+                                                        <em>—</em>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="@GetDeliveryStatusClass(recipient.DeliveryStatus)">@GetDeliveryStatusLabel(recipient.DeliveryStatus)</span>
+                                                    }
+                                                </td>
+                                            }
+                                            <td style="padding:0.75rem;white-space:nowrap">
+                                                @if (recipient.SentAt.HasValue)
+                                                {
+                                                    @recipient.SentAt.Value.ToLocalTime().ToString("g")
+                                                }
+                                                else
+                                                {
+                                                    <em>—</em>
+                                                }
+                                            </td>
+                                            <td style="padding:0.75rem">
+                                                @if (!string.IsNullOrEmpty(recipient.ErrorMessage))
+                                                {
+                                                    <span style="color:var(--error-foreground-color);font-size:0.8rem">
+                                                        @recipient.ErrorMessage
+                                                    </span>
+                                                }
+                                            </td>
+                                            @if (Campaign?.Channel == "Sms")
+                                            {
+                                                <td style="padding:0.75rem;font-size:0.8rem;font-family:monospace;color:var(--neutral-foreground-hint-rest)">
+                                                    @if (!string.IsNullOrEmpty(recipient.ProviderMessageId))
+                                                    {
+                                                        @recipient.ProviderMessageId
+                                                    }
+                                                    else
+                                                    {
+                                                        <em>—</em>
+                                                    }
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <FluentMessageBar Intent="MessageIntent.Error">
+                @L["FailedToLoadCampaignDetails"]
+            </FluentMessageBar>
+        }
+    </FluentDialogBody>
+    <FluentDialogFooter>
+        <FluentButton Appearance="Appearance.Stealth" OnClick="@(() => Hidden = true)">
+            @L["Close"]
+        </FluentButton>
+    </FluentDialogFooter>
+</FluentDialog>
+
+@code {
+    [Parameter]
+    public bool Hidden { get; set; } = true;
+
+    [Parameter]
+    public EventCallback<bool> HiddenChanged { get; set; }
+
+    // Only propagate close (Hidden=true) — ignore any reopen signals from FluentDialog internals
+    private async Task OnHiddenChanged(bool value)
+    {
+        if (value)
+            await HiddenChanged.InvokeAsync(true);
+    }
+
+    [Parameter]
+    public int CompanyId { get; set; }
+
+    [Parameter]
+    public int CampaignId { get; set; }
+
+    [Parameter]
+    public CampaignDto? Campaign { get; set; }
+
+    [Parameter]
+    public string? PointsRuleName { get; set; }
+
+    private List<CampaignRecipientDto> _recipients = new();
+    private bool _loading;
+    private int HoldoutCount => _recipients.Count(r => r.Status == "ControlHoldout");
+    private int TreatmentCount => _recipients.Count - HoldoutCount;
+    private bool IsAnnouncement =>
+        string.Equals(Campaign?.Kind, "Announcement", StringComparison.OrdinalIgnoreCase);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Hidden && CampaignId > 0 && (_recipients.Count == 0 || _loadedCampaignId != CampaignId))
+        {
+            await LoadCampaignDetailsAsync();
+        }
+    }
+
+    private int _loadedCampaignId;
+
+    private async Task LoadCampaignDetailsAsync()
+    {
+        _loading = true;
+        if (_loadedCampaignId != CampaignId)
+            _recipients = new();
+        try
+        {
+            var token = await AuthProvider.GetTokenAsync();
+            if (string.IsNullOrEmpty(token))
+                return;
+
+            ApiClient.SetToken(token);
+
+            // Load campaign metadata from the parent or refetch
+            // For simplicity, we'll fetch recipients only; the parent passes Campaign object
+            var response = await ApiClient.GetCampaignRecipientsAsync(CompanyId, CampaignId);
+            if (response.IsSuccessStatusCode)
+            {
+                var apiResponse = await response.Content.ReadFromJsonAsync<ApiResult<List<CampaignRecipientDto>>>();
+                _recipients = apiResponse?.Data ?? new();
+                _loadedCampaignId = CampaignId;
+            }
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private static string GetStatusClass(string status) => status switch
+    {
+        "Sent" => "status-success",
+        "Failed" => "status-error",
+        "Pending" => "status-warning",
+        "ControlHoldout" => "status-holdout",
+        _ => ""
+    };
+
+    private string GetStatusLabel(string status) => status switch
+    {
+        "Sent" => L["SentStatus"],
+        "Failed" => L["FailedStatus"],
+        "Pending" => L["PendingStatus"],
+        "ControlHoldout" => L["ControlHoldoutStatus"],
+        _ => status
+    };
+
+    private static string GetDeliveryStatusClass(string? status) => status switch
+    {
+        "Delivered" => "status-success",
+        "Failed" => "status-error",
+        "Pending" => "status-warning",
+        _ => ""
+    };
+
+    private string GetDeliveryStatusLabel(string? status) => status switch
+    {
+        "Delivered" => L["DeliveredStatus"],
+        "Failed" => L["DeliveryFailedStatus"],
+        "Pending" => L["DeliveryPendingStatus"],
+        _ => status ?? "—"
+    };
+
+    private record ApiResult<T>(bool Success, T? Data, string? ErrorMessage);
+}
+
+<style>
+    .status-success {
+        color: #15803d;
+        background: #dcfce7;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    .status-error {
+        color: #b91c1c;
+        background: #fee2e2;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    .status-warning {
+        color: #a16207;
+        background: #fef9c3;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    .status-holdout {
+        color: #1e40af;
+        background: #dbeafe;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+</style>

@@ -1,0 +1,159 @@
+@page "/qivos/members"
+@layout DashboardLayout
+@attribute [Authorize(Roles = "PlatformAdmin,Operator")]
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject NavigationManager Nav
+
+<PageTitle>Qivos Members — udo</PageTitle>
+
+<style>
+    .qivos-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
+    .qivos-badge  { background:#fef3c7; color:#92400e; padding:.2rem .6rem; border-radius:999px; font-size:.75rem; font-weight:600; }
+    .qivos-filters { display:flex; flex-wrap:wrap; gap:.75rem; align-items:flex-end; margin-bottom:1rem; }
+    .qivos-table  { width:100%; border-collapse:collapse; font-size:.875rem; }
+    .qivos-table th { background:var(--neutral-layer-2); padding:.55rem .8rem; text-align:left; font-weight:600; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; color:var(--neutral-foreground-hint-rest); border-bottom:2px solid var(--neutral-stroke-layer-rest); }
+    .qivos-table td { padding:.55rem .8rem; border-bottom:1px solid var(--neutral-stroke-layer-rest); vertical-align:middle; }
+    .qivos-table tr:hover td { background:var(--neutral-fill-stealth-hover); cursor:pointer; }
+    .qivos-cat  { padding:.15rem .45rem; border-radius:999px; font-size:.72rem; font-weight:600; background:#ede9fe; color:#6d28d9; }
+    .q-pts { font-weight:700; color:#1d4ed8; }
+    .pagination-bar { display:flex; align-items:center; justify-content:center; gap:.75rem; margin-top:1.25rem; }
+</style>
+
+<div class="qivos-header">
+    <div style="display:flex;align-items:center;gap:.75rem">
+        <h2 style="margin:0">Qivos Members</h2>
+        <span class="qivos-badge">Legacy DB</span>
+    </div>
+    @if (_result is not null)
+    {
+        <span style="color:var(--neutral-foreground-hint-rest);font-size:.85rem">
+            @_result.TotalCount members total
+        </span>
+    }
+</div>
+
+<div class="qivos-filters">
+    <FluentTextField @bind-Value="_search"
+                     Placeholder="Name, phone, email or card…"
+                     Label="Search"
+                     style="min-width:260px" />
+    <FluentButton Appearance="Appearance.Accent"
+                  IconStart="@(new Icons.Regular.Size16.Search())"
+                  OnClick="DoSearch">Search</FluentButton>
+    <FluentButton Appearance="Appearance.Stealth"
+                  OnClick="ClearSearch">Clear</FluentButton>
+</div>
+
+@if (_loading)
+{
+    <div style="display:flex;justify-content:center;padding:3rem">
+        <FluentProgressRing />
+    </div>
+}
+else if (_result is null || !_result.Items.Any())
+{
+    <FluentMessageBar Intent="MessageIntent.Info">No members found.</FluentMessageBar>
+}
+else
+{
+    <table class="qivos-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Card</th>
+                <th>Category</th>
+                <th style="text-align:right">Points</th>
+                <th style="text-align:right">Lifetime</th>
+                <th>Registered</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in _result.Items)
+            {
+                <tr @onclick="() => GoToDetail(m.MemberQid)">
+                    <td><strong>@($"{m.FirstName} {m.LastName}".Trim())</strong></td>
+                    <td>@(m.TelephoneNumber ?? "—")</td>
+                    <td>@(m.Email ?? "—")</td>
+                    <td>@(m.CardNumber ?? "—")</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(m.MemberCategory))
+                        { <span class="qivos-cat">@m.MemberCategory</span> }
+                        else { <span style="color:var(--neutral-foreground-hint-rest)">—</span> }
+                    </td>
+                    <td style="text-align:right" class="q-pts">@m.PointBalance?.ToString("N0")</td>
+                    <td style="text-align:right">@m.LifetimePoints?.ToString("N0")</td>
+                    <td>@(m.RegistrationDate?.ToString("dd/MM/yyyy") ?? "—")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="pagination-bar">
+        <FluentButton Appearance="Appearance.Stealth"
+                      Disabled="@(_page <= 1)"
+                      OnClick="() => ChangePage(_page - 1)">
+            <FluentIcon Value="@(new Icons.Regular.Size16.ChevronLeft())" />
+        </FluentButton>
+        <span style="font-size:.875rem">Page @_page of @_result.TotalPages</span>
+        <FluentButton Appearance="Appearance.Stealth"
+                      Disabled="@(_page >= _result.TotalPages)"
+                      OnClick="() => ChangePage(_page + 1)">
+            <FluentIcon Value="@(new Icons.Regular.Size16.ChevronRight())" />
+        </FluentButton>
+    </div>
+}
+
+@code {
+    private const int PageSize = 50;
+
+    private string? _search;
+    private int _page = 1;
+    private bool _loading;
+    private QivosPagedResult? _result;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            var resp = await ApiClient.GetQivosMembersAsync(_search, _page, PageSize);
+            if (resp.IsSuccessStatusCode)
+            {
+                var wrapper = await resp.Content.ReadFromJsonAsync<ApiResult<QivosPagedResult>>();
+                _result = wrapper?.Data;
+            }
+        }
+        finally { _loading = false; }
+    }
+
+    private async Task DoSearch()  { _page = 1; await LoadAsync(); }
+    private async Task ClearSearch() { _search = null; _page = 1; await LoadAsync(); }
+    private async Task ChangePage(int p) { _page = p; await LoadAsync(); }
+
+    private void GoToDetail(Guid qid) => Nav.NavigateTo($"/qivos/members/{qid}");
+
+    // Local DTO mirrors (avoids referencing ApiService assembly from Web)
+    private record QivosPagedResult(
+        IEnumerable<QivosMemberRow> Items, int TotalCount, int Page, int PageSize)
+    {
+        public int TotalPages => (int)Math.Ceiling(TotalCount / (double)PageSize);
+    }
+    private record QivosMemberRow(
+        Guid MemberQid, string? FirstName, string? LastName,
+        string? TelephoneNumber, string? Email, string? CardNumber,
+        string? MemberCategory, int? PointBalance, int? LifetimePoints,
+        DateOnly? RegistrationDate);
+    private record ApiResult<T>(bool Success, T? Data, string? ErrorMessage);
+}

@@ -1,0 +1,455 @@
+@page "/admin/qivos-migration"
+@layout DashboardLayout
+@inject UdoWclApiClient ApiClient
+@inject NavigationManager Navigation
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@using System.Net.Http.Json
+@using UdoWcl.Web.Models
+
+<PageTitle>Qivos Migration — udo</PageTitle>
+
+<style>
+    .mgr-wrap        { max-width: 860px; margin: 0 auto; padding: 1.5rem; }
+    .mgr-card        { background: #fff; border-radius: 8px; padding: 1.75rem; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 1.5rem; }
+    .info-box        { background: #eff6ff; border-left: 4px solid #3b82f6; padding: .9rem 1rem; border-radius: 4px; margin-bottom: 1.25rem; }
+    .warn-box        { background: #fef3c7; border-left: 4px solid #f59e0b; padding: .9rem 1rem; border-radius: 4px; margin-bottom: 1.25rem; }
+    .dryrun-badge    { display:inline-block; background:#7c3aed; color:#fff; font-size:.72rem; font-weight:700; padding:.15rem .5rem; border-radius:999px; margin-left:.5rem; vertical-align:middle; }
+    .btn-row         { display: flex; gap: .75rem; }
+    .stat-grid       { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: .75rem; margin: 1.25rem 0; }
+    .stat-card       { border-radius: 6px; padding: .9rem; text-align: center; background: #f9fafb; }
+    .stat-val        { font-size: 1.9rem; font-weight: 700; color: #111827; }
+    .stat-lbl        { font-size: .8rem; color: #6b7280; margin-top: .2rem; }
+    .summary-table   { width: 100%; border-collapse: collapse; font-size: .875rem; margin-top: .75rem; }
+    .summary-table th { background: #f3f4f6; text-align: left; padding: .5rem .75rem; border-bottom: 2px solid #e5e7eb; }
+    .summary-table td { padding: .45rem .75rem; border-bottom: 1px solid #f3f4f6; }
+    .summary-table tr:last-child td { border-bottom: none; }
+    .count-badge     { display:inline-block; background:#fee2e2; color:#991b1b; font-weight:700; padding:.1rem .5rem; border-radius:999px; }
+    .error-list      { max-height: 380px; overflow-y: auto; background: #fef2f2; border: 1px solid #fca5a5; border-radius: 6px; padding: .9rem 1rem; }
+    .error-item      { padding: .35rem 0; border-bottom: 1px solid #fca5a5; font-size: .82rem; color: #991b1b; font-family: monospace; }
+    .error-item:last-child { border-bottom: none; }
+    .success-box     { background: #d1fae5; border-left: 4px solid #10b981; padding: .9rem 1rem; border-radius: 4px; margin-top: 1.25rem; }
+    @@keyframes spin  { to { transform: rotate(360deg); } }
+    .spin            { animation: spin .9s linear infinite; display:inline-block; }
+</style>
+
+<div class="mgr-wrap">
+    <h2 style="margin-bottom:.35rem">Qivos Member Migration</h2>
+    <p style="color:#6b7280;margin:0 0 1.5rem">Import legacy Qivos members into UdoWcl (CompanyId&nbsp;=&nbsp;1). Re-runs are idempotent.</p>
+
+    <div class="mgr-card">
+        <div class="info-box">
+            <strong>How it works</strong>
+            <ul style="margin:.5rem 0 0 1.5rem;color:#374151;font-size:.875rem">
+                <li>Normalises mobile numbers to <code>69XXXXXXXX</code> — invalid ones are <em>skipped</em></li>
+                <li>Maps RegistrationStore names to UdoWcl store IDs; unmapped stores become <code>null</code> (non-fatal)</li>
+                <li>Creates a <strong>ManualAdjustment</strong> transaction (<em>εκ μεταφοράς</em>) for any non-zero PointBalance</li>
+                <li>Skips records whose mobile or QivosId already exists in the database</li>
+            </ul>
+        </div>
+
+        <div class="warn-box">
+            <strong>⚠️ Before running</strong>
+            <ul style="margin:.5rem 0 0 1.5rem;color:#92400e;font-size:.875rem">
+                <li>Run <strong>Dry Run</strong> first — it validates everything without touching the database</li>
+                <li>Ensure the EF migration <code>AddQivosImportColumnsToMember</code> has been applied</li>
+            </ul>
+        </div>
+
+        <div class="btn-row">
+            <FluentButton Appearance="Appearance.Neutral"
+                          Style="flex:1"
+                          OnClick="@(() => RunAsync(dryRun: true))"
+                          Disabled="@_running">
+                @if (_running && _lastWasDryRun)
+                {
+                    <span class="spin"><FluentIcon Value="@(new Icons.Regular.Size20.ArrowSync())" /></span>
+                    <span style="margin-left:.4rem">Analysing…</span>
+                }
+                else
+                {
+                    <FluentIcon Value="@(new Icons.Regular.Size20.Search())" />
+                    <span style="margin-left:.4rem">Dry Run (diagnose)</span>
+                }
+            </FluentButton>
+
+            <FluentButton Appearance="Appearance.Accent"
+                          Style="flex:1"
+                          OnClick="@(() => RunAsync(dryRun: false))"
+                          Disabled="@_running">
+                @if (_running && !_lastWasDryRun)
+                {
+                    <span class="spin"><FluentIcon Value="@(new Icons.Regular.Size20.ArrowSync())" /></span>
+                    <span style="margin-left:.4rem">Migrating…</span>
+                }
+                else
+                {
+                    <FluentIcon Value="@(new Icons.Regular.Size20.ArrowImport())" />
+                    <span style="margin-left:.4rem">Run Migration</span>
+                }
+            </FluentButton>
+        </div>
+    </div>
+
+    @if (_result != null)
+    {
+        <div class="mgr-card">
+            <h3 style="margin-top:0">
+                Results
+                @if (_result.IsDryRun)
+                {
+                    <span class="dryrun-badge">DRY RUN — no data written</span>
+                }
+            </h3>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-val">@_result.Total</div>
+                    <div class="stat-lbl">Total Records</div>
+                </div>
+                <div class="stat-card" style="background:#d1fae5">
+                    <div class="stat-val" style="color:#065f46">@_result.Inserted</div>
+                    <div class="stat-lbl" style="color:#047857">@(_result.IsDryRun ? "Would Insert" : "Inserted")</div>
+                </div>
+                <div class="stat-card" style="background:#fef3c7">
+                    <div class="stat-val" style="color:#92400e">@_result.Skipped</div>
+                    <div class="stat-lbl" style="color:#b45309">Skipped</div>
+                </div>
+                <div class="stat-card" style="background:#fee2e2">
+                    <div class="stat-val" style="color:#991b1b">@_result.ErrorSummary.Values.Sum()</div>
+                    <div class="stat-lbl" style="color:#b91c1c">Issues Found</div>
+                </div>
+            </div>
+
+            @if (_result.ErrorSummary.Any())
+            {
+                <h4 style="margin:1.5rem 0 .5rem">Issue Summary</h4>
+                <table class="summary-table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th style="width:80px;text-align:right">Count</th>
+                            <th>What it means</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var kv in _result.ErrorSummary.OrderByDescending(x => x.Value))
+                        {
+                            <tr>
+                                <td><code>@kv.Key</code></td>
+                                <td style="text-align:right"><span class="count-badge">@kv.Value</span></td>
+                                <td style="color:#6b7280;font-size:.82rem">@Explain(kv.Key)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                @if (_result.FirstErrors.Any())
+                {
+                    <h4 style="margin:1.5rem 0 .5rem">
+                        Sample Detail
+                        <span style="font-size:.8rem;color:#6b7280;font-weight:400">(first @_result.FirstErrors.Count shown)</span>
+                    </h4>
+                    <div class="error-list">
+                        @foreach (var e in _result.FirstErrors)
+                        {
+                            <div class="error-item">@e</div>
+                        }
+                    </div>
+                }
+            }
+            else if (!_result.IsDryRun && _result.Inserted > 0)
+            {
+                <div class="success-box">
+                    <strong style="color:#065f46">✓ Migration completed successfully</strong>
+                    <p style="margin:.25rem 0 0;color:#047857;font-size:.875rem">
+                        @_result.Inserted members inserted. @_result.Skipped records skipped (duplicates / invalid data).
+                    </p>
+                </div>
+            }
+            else if (_result.IsDryRun && !_result.ErrorSummary.Any())
+            {
+                <div class="success-box">
+                    <strong style="color:#065f46">✓ No issues found</strong>
+                    <p style="margin:.25rem 0 0;color:#047857;font-size:.875rem">
+                        @_result.Inserted records are ready to insert. You can safely run the full migration.
+                    </p>
+                </div>
+            }
+        </div>
+    }
+
+    @* ── Point Expiry Migration ────────────────────────────────────────────────────────── *@
+    <h2 style="margin:2rem 0 .35rem">Qivos Point Expiry Migration</h2>
+    <p style="color:#6b7280;margin:0 0 1.5rem">Import pending future-dated expiry records from <code>qivos.pointlog</code> into <code>points_expiries</code>. Run <strong>Members Migration first</strong>.</p>
+
+    <div class="mgr-card">
+        <div class="info-box">
+            <strong>How it works</strong>
+            <ul style="margin:.5rem 0 0 1.5rem;color:#374151;font-size:.875rem">
+                <li>Reads <code>pointlog</code> rows where <code>ExpirationDate &gt;= today</code>, <code>Points &gt; 0</code>, and <code>ExpiredDate IS NULL</code></li>
+                <li>Resolves <code>member_qid &rarr; members.id</code> via <code>members.qivos_id</code> (imported members only)</li>
+                <li>Skips triples <code>(MemberId, ExpiresAt, Points)</code> already in <code>points_expiries</code> &mdash; safe to rerun</li>
+                <li>Inserted rows have <code>IsExpired = false</code> &mdash; <strong>PointsExpiryJob</strong> will fire them naturally</li>
+            </ul>
+        </div>
+
+        <div class="warn-box">
+            <strong>&#9888;&#65039; Before running</strong>
+            <ul style="margin:.5rem 0 0 1.5rem;color:#92400e;font-size:.875rem">
+                <li>Members migration must be complete &mdash; unresolved <code>member_qid</code> values are skipped with error <code>MemberNotMigrated</code></li>
+                <li>Run <strong>Dry Run</strong> first to see how many rows will be imported</li>
+            </ul>
+        </div>
+
+        <div class="btn-row">
+            <FluentButton Appearance="Appearance.Neutral"
+                          Style="flex:1"
+                          OnClick="@(() => RunExpiryAsync(dryRun: true))"
+                          Disabled="@_expiryRunning">
+                @if (_expiryRunning && _expiryLastWasDryRun)
+                {
+                    <span class="spin"><FluentIcon Value="@(new Icons.Regular.Size20.ArrowSync())" /></span>
+                    <span style="margin-left:.4rem">Analysing&hellip;</span>
+                }
+                else
+                {
+                    <FluentIcon Value="@(new Icons.Regular.Size20.Search())" />
+                    <span style="margin-left:.4rem">Dry Run (diagnose)</span>
+                }
+            </FluentButton>
+
+            <FluentButton Appearance="Appearance.Accent"
+                          Style="flex:1"
+                          OnClick="@(() => RunExpiryAsync(dryRun: false))"
+                          Disabled="@_expiryRunning">
+                @if (_expiryRunning && !_expiryLastWasDryRun)
+                {
+                    <span class="spin"><FluentIcon Value="@(new Icons.Regular.Size20.ArrowSync())" /></span>
+                    <span style="margin-left:.4rem">Importing&hellip;</span>
+                }
+                else
+                {
+                    <FluentIcon Value="@(new Icons.Regular.Size20.ArrowImport())" />
+                    <span style="margin-left:.4rem">Run Expiry Migration</span>
+                }
+            </FluentButton>
+        </div>
+    </div>
+
+    @if (_expiryResult != null)
+    {
+        <div class="mgr-card">
+            <h3 style="margin-top:0">
+                Expiry Results
+                @if (_expiryResult.IsDryRun)
+                {
+                    <span class="dryrun-badge">DRY RUN &mdash; no data written</span>
+                }
+            </h3>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-val">@_expiryResult.Total</div>
+                    <div class="stat-lbl">Source Rows</div>
+                </div>
+                <div class="stat-card" style="background:#d1fae5">
+                    <div class="stat-val" style="color:#065f46">@_expiryResult.Inserted</div>
+                    <div class="stat-lbl" style="color:#047857">@(_expiryResult.IsDryRun ? "Would Insert" : "Inserted")</div>
+                </div>
+                <div class="stat-card" style="background:#fef3c7">
+                    <div class="stat-val" style="color:#92400e">@_expiryResult.Skipped</div>
+                    <div class="stat-lbl" style="color:#b45309">Skipped</div>
+                </div>
+                <div class="stat-card" style="background:#fee2e2">
+                    <div class="stat-val" style="color:#991b1b">@_expiryResult.ErrorSummary.Values.Sum()</div>
+                    <div class="stat-lbl" style="color:#b91c1c">Issues Found</div>
+                </div>
+            </div>
+
+            @if (_expiryResult.ErrorSummary.Any())
+            {
+                <h4 style="margin:1.5rem 0 .5rem">Issue Summary</h4>
+                <table class="summary-table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th style="width:80px;text-align:right">Count</th>
+                            <th>What it means</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var kv in _expiryResult.ErrorSummary.OrderByDescending(x => x.Value))
+                        {
+                            <tr>
+                                <td><code>@kv.Key</code></td>
+                                <td style="text-align:right"><span class="count-badge">@kv.Value</span></td>
+                                <td style="color:#6b7280;font-size:.82rem">@ExplainExpiry(kv.Key)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                @if (_expiryResult.FirstErrors.Any())
+                {
+                    <h4 style="margin:1.5rem 0 .5rem">
+                        Sample Detail
+                        <span style="font-size:.8rem;color:#6b7280;font-weight:400">(first @_expiryResult.FirstErrors.Count shown)</span>
+                    </h4>
+                    <div class="error-list">
+                        @foreach (var e in _expiryResult.FirstErrors)
+                        {
+                            <div class="error-item">@e</div>
+                        }
+                    </div>
+                }
+            }
+            else if (!_expiryResult.IsDryRun && _expiryResult.Inserted > 0)
+            {
+                <div class="success-box">
+                    <strong style="color:#065f46">&#10003; Import completed successfully</strong>
+                    <p style="margin:.25rem 0 0;color:#047857;font-size:.875rem">
+                        @_expiryResult.Inserted expiry records inserted. @_expiryResult.Skipped skipped (duplicates / unresolved members).
+                    </p>
+                </div>
+            }
+            else if (_expiryResult.IsDryRun && !_expiryResult.ErrorSummary.Any())
+            {
+                <div class="success-box">
+                    <strong style="color:#065f46">&#10003; No issues found</strong>
+                    <p style="margin:.25rem 0 0;color:#047857;font-size:.875rem">
+                        @_expiryResult.Inserted records ready to insert. You can safely run the full migration.
+                    </p>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private bool _running;
+    private bool _lastWasDryRun;
+    private QivosMigrationResultDto? _result;
+
+    private bool _expiryRunning;
+    private bool _expiryLastWasDryRun;
+    private QivosMigrationResultDto? _expiryResult;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var token = await AuthProvider.GetTokenAsync();
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            Navigation.NavigateTo("/login", true);
+            return;
+        }
+        ApiClient.SetToken(token);
+
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        if (!state.User.IsInRole("PlatformAdmin"))
+        {
+            Navigation.NavigateTo("/dashboard", true);
+            return;
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task RunAsync(bool dryRun)
+    {
+        _running        = true;
+        _lastWasDryRun  = dryRun;
+        _result         = null;
+        StateHasChanged();
+
+        try
+        {
+            var response = await ApiClient.RunQivosMigrationAsync(dryRun);
+            if (response.IsSuccessStatusCode)
+            {
+                _result = await response.Content.ReadFromJsonAsync<QivosMigrationResultDto>();
+                var action = dryRun ? "Dry run complete" : "Migration complete";
+                var issues = _result?.ErrorSummary.Values.Sum() ?? 0;
+                if (issues > 0)
+                    ToastService.ShowWarning($"{action}: {_result?.Inserted} OK, {issues} issues — check the summary below");
+                else
+                    ToastService.ShowSuccess($"{action}: {_result?.Inserted} records, 0 issues");
+            }
+            else
+            {
+                var body = await response.Content.ReadAsStringAsync();
+                ToastService.ShowError($"Request failed ({(int)response.StatusCode}): {body[..Math.Min(200, body.Length)]}");
+            }
+        }
+        catch (Exception ex)
+        {
+            ToastService.ShowError($"Error: {ex.Message}");
+        }
+        finally
+        {
+            _running = false;
+            StateHasChanged();
+        }
+    }
+
+    private static string Explain(string key) => key switch
+    {
+        "InvalidMobile"    => "Mobile number is null, empty, or cannot be normalised to 69XXXXXXXX",
+        "DuplicateMobile"  => "A member with this mobile already exists in UdoWcl (CompanyId = 1)",
+        "InvalidStoreId"   => "Mapped store ID does not exist in the stores table — RegStoreId set to null",
+        "InvalidCategoryId"=> "CategoryId 1 (Professional) does not exist in member_categories — set to null",
+        "DbError"          => "Database constraint or unexpected error during insert",
+        _                  => string.Empty
+    };
+
+    private async Task RunExpiryAsync(bool dryRun)
+    {
+        _expiryRunning       = true;
+        _expiryLastWasDryRun = dryRun;
+        _expiryResult        = null;
+        StateHasChanged();
+
+        try
+        {
+            var response = await ApiClient.RunQivosPointExpiryMigrationAsync(dryRun);
+            if (response.IsSuccessStatusCode)
+            {
+                _expiryResult = await response.Content.ReadFromJsonAsync<QivosMigrationResultDto>();
+                var action = dryRun ? "Dry run complete" : "Import complete";
+                var issues = _expiryResult?.ErrorSummary.Values.Sum() ?? 0;
+                if (issues > 0)
+                    ToastService.ShowWarning($"{action}: {_expiryResult?.Inserted} OK, {issues} issues — check the summary below");
+                else
+                    ToastService.ShowSuccess($"{action}: {_expiryResult?.Inserted} records, 0 issues");
+            }
+            else
+            {
+                var body = await response.Content.ReadAsStringAsync();
+                ToastService.ShowError($"Request failed ({(int)response.StatusCode}): {body[..Math.Min(200, body.Length)]}");
+            }
+        }
+        catch (TaskCanceledException)
+        {
+            ToastService.ShowError("Expiry migration timed out after 30 minutes. The API may still be importing — check the database before running it again.");
+        }
+        catch (Exception ex)
+        {
+            ToastService.ShowError($"Error: {ex.Message}");
+        }
+        finally
+        {
+            _expiryRunning = false;
+            StateHasChanged();
+        }
+    }
+
+    private static string ExplainExpiry(string key) => key switch
+    {
+        "MemberNotMigrated" => "No UdoWcl member found for this MemberQid — run Members Migration first",
+        "RemainingPointsRebuildFailed" => "Lots were imported but the remaining-points rebuild failed — re-run it from Points Expiry Backfill",
+        "DbError"           => "Database constraint or unexpected error during insert",
+        _                   => string.Empty
+    };
+}

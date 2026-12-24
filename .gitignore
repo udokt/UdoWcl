@@ -1,0 +1,47 @@
+# Build outputs
+bin/
+obj/
+
+# User-specific VS files
+*.user
+*.suo
+.vs/
+
+# Production secrets — never commit
+**/appsettings.Production.json
+**/appsettings.Development.json
+**/appsettings.*.local.json
+**/appsettings.local.json
+
+# NuGet
+*.nupkg
+packages/
+
+# Rider
+.idea/
+
+# .NET User Secrets (local dev secrets)
+**/secrets.json
+
+# Logs
+Logs/
+*.log
+
+# MAUI / Android
+**/*.keystore
+**/*.jks
+google-services.json
+GoogleService-Info.plist
+
+# MAUI / iOS
+**/*.p12
+**/*.mobileprovision
+**/*.cer
+
+# Test results
+TestResults/
+*.trx
+*.coverage
+
+# Publish output
+**/publish/

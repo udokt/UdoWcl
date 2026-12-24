@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+           xmlns:loc="clr-namespace:UdoWcl.MobileApp.Helpers"
+             xmlns:vm="clr-namespace:UdoWcl.MobileApp.ViewModels"
+             xmlns:models="clr-namespace:UdoWcl.MobileApp.Models"
+             xmlns:res="clr-namespace:UdoWcl.MobileApp.Resources.Strings"
+             x:Class="UdoWcl.MobileApp.Pages.FaqPage"
+             x:DataType="vm:FaqViewModel"
+             Shell.NavBarIsVisible="True"
+             Title="{loc:Translate Faq_Title}">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- ====== HERO HEADER ====== -->
+        <Border Grid.Row="0"
+                StrokeThickness="0"
+                Padding="24,28,24,28">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="0,0,24,24"/>
+            </Border.StrokeShape>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="{StaticResource Primary}" Offset="0.0"/>
+                    <GradientStop Color="{StaticResource PrimaryDark}" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <VerticalStackLayout Spacing="6">
+                <!--<Label Text="&#x2753;"
+                       FontSize="32"
+                       HorizontalOptions="Start"
+                       Margin="0,0,0,4"/>-->
+                <!--<Label Text="{loc:Translate Faq_Title}"
+                       FontSize="26"
+                       FontAttributes="Bold"
+                       TextColor="White"
+                       CharacterSpacing="-0.3"/>-->
+                <Label Text="{loc:Translate Faq_Subtitle}"
+                       FontSize="13"
+                       TextColor="{StaticResource OverlayText}"
+                       LineBreakMode="WordWrap"/>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- ====== CONTENT AREA ====== -->
+        <Grid Grid.Row="1"
+              RowDefinitions="Auto,Auto,*"
+              Padding="0,0,0,16">
+
+            <!-- Error Banner -->
+            <Border Grid.Row="0"
+                    IsVisible="{Binding HasError}"
+                    StrokeShape="RoundRectangle 10"
+                    StrokeThickness="0"
+                    Margin="20,16,20,0"
+                    Padding="0">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#1AC71712" Offset="0.0"/>
+                        <GradientStop Color="#0AC71712" Offset="1.0"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid ColumnDefinitions="4,*">
+                    <BoxView Grid.Column="0"
+                             BackgroundColor="{StaticResource Error}"
+                             HorizontalOptions="Fill"
+                             VerticalOptions="Fill"/>
+                    <HorizontalStackLayout Grid.Column="1" Spacing="8" Padding="12,10">
+                        <Label Text="&#x26A0;"
+                               FontSize="14"
+                               TextColor="{StaticResource Error}"
+                               VerticalOptions="Center"/>
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{StaticResource Error}"
+                               FontSize="13"
+                               VerticalOptions="Center"/>
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Loading Indicator -->
+            <VerticalStackLayout Grid.Row="1"
+                                 IsVisible="{Binding IsBusy}"
+                                 Spacing="10"
+                                 HorizontalOptions="Center"
+                                 Margin="0,24,0,0">
+                <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                   Color="{StaticResource Primary}"
+                                   WidthRequest="32"
+                                   HeightRequest="32"
+                                   HorizontalOptions="Center"/>
+                <Label Text="{loc:Translate Faq_Loading}"
+                       FontSize="13"
+                       HorizontalOptions="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}"/>
+            </VerticalStackLayout>
+
+            <!-- FAQ List -->
+            <CollectionView x:Name="FaqList"
+                            Grid.Row="2"
+                            ItemsSource="{Binding Faqs}"
+                            SelectionMode="None"
+                            Margin="20,16,20,0">
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Spacing="12"
+                                         HorizontalOptions="Center"
+                                         VerticalOptions="Center"
+                                         Margin="0,48,0,0">
+                        <Label Text="&#x1F4AC;"
+                               FontSize="48"
+                               HorizontalOptions="Center"/>
+                        <Label Text="{loc:Translate Faq_Empty}"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"/>
+                        <Label Text="{loc:Translate Faq_EmptyHint}"
+                               FontSize="13"
+                               HorizontalOptions="Center"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}"/>
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:FaqItem">
+
+                        <!-- FAQ Card -->
+                        <Border Margin="0,0,0,10"
+                                Padding="0"
+                                StrokeShape="RoundRectangle 14"
+                                StrokeThickness="1"
+                                Stroke="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}">
+
+                            <Border.Shadow>
+                                <Shadow Offset="0,2" Radius="8" Opacity="1">
+                                    <Shadow.Brush>
+                                        <SolidColorBrush Color="{AppThemeBinding Light=#14000000, Dark=#00000000}"/>
+                                    </Shadow.Brush>
+                                </Shadow>
+                            </Border.Shadow>
+
+                            <Grid RowDefinitions="Auto,Auto">
+
+                                <!-- Question Row -->
+                                <Grid Grid.Row="0"
+                                      ColumnDefinitions="4,*,Auto"
+                                      Padding="0,16,16,16">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            x:DataType="{x:Null}"
+                                            Command="{Binding BindingContext.ToggleExpandCommand, Source={x:Reference FaqList}}"
+                                            CommandParameter="{Binding .}"/>
+                                    </Grid.GestureRecognizers>
+
+                                    <!-- Left accent bar -->
+                                    <BoxView Grid.Column="0"
+                                             HorizontalOptions="Fill"
+                                             VerticalOptions="Fill"
+                                             BackgroundColor="Transparent">
+                                        <BoxView.Triggers>
+                                            <DataTrigger TargetType="BoxView"
+                                                         Binding="{Binding IsExpanded}"
+                                                         Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource Accent}"/>
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="BoxView"
+                                                         Binding="{Binding IsExpanded}"
+                                                         Value="False">
+                                                <Setter Property="BackgroundColor" Value="Transparent"/>
+                                            </DataTrigger>
+                                        </BoxView.Triggers>
+                                    </BoxView>
+
+                                    <!-- Question text -->
+                                    <Label Grid.Column="1"
+                                           Text="{Binding Question}"
+                                           FontSize="15"
+                                           FontAttributes="Bold"
+                                           LineBreakMode="WordWrap"
+                                           VerticalOptions="Center"
+                                           Margin="14,0,12,0"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"/>
+
+                                    <!-- Chevron -->
+                                    <Label Grid.Column="2"
+                                           FontSize="16"
+                                           VerticalOptions="Center"
+                                           HorizontalOptions="End"
+                                           TextColor="{StaticResource TextMuted}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label"
+                                                         Binding="{Binding IsExpanded}"
+                                                         Value="True">
+                                                <Setter Property="Text" Value="&#x2303;"/>
+                                                <Setter Property="TextColor" Value="{StaticResource Accent}"/>
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label"
+                                                         Binding="{Binding IsExpanded}"
+                                                         Value="False">
+                                                <Setter Property="Text" Value="&#x2304;"/>
+                                                <Setter Property="TextColor" Value="{StaticResource TextMuted}"/>
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+
+                                </Grid>
+
+                                <!-- Answer (expandable) -->
+                                <Grid Grid.Row="1"
+                                      IsVisible="{Binding IsExpanded}"
+                                      Padding="18,0,16,16"
+                                      RowDefinitions="Auto,Auto">
+
+                                    <BoxView Grid.Row="0"
+                                             HeightRequest="1"
+                                             HorizontalOptions="Fill"
+                                             Margin="0,0,0,14"
+                                             BackgroundColor="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"/>
+
+                                    <Label Grid.Row="1"
+                                           Text="{Binding Answer}"
+                                           FontSize="13.5"
+                                           LineHeight="1.55"
+                                           LineBreakMode="WordWrap"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"/>
+                                </Grid>
+
+                            </Grid>
+                        </Border>
+
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </Grid>
+    </Grid>
+</ContentPage>

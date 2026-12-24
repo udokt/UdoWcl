@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<mct:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+           xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+           xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+           x:Class="UdoWcl.MobileApp.Popups.RoundedAlertPopup"
+           CanBeDismissedByTappingOutsideOfPopup="True"
+           BackgroundColor="{StaticResource Surface}"
+           WidthRequest="340">
+
+    <Border Padding="24,20,24,24" StrokeShape="RoundRectangle 16" StrokeThickness="0">
+        <VerticalStackLayout Spacing="12">
+
+            <!-- Header row: title + × close button -->
+            <Grid ColumnDefinitions="*,Auto">
+                <Label x:Name="TitleLabel"
+                       Grid.Column="0"
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource TextPrimary}"
+                       VerticalOptions="Center"/>
+                <Button x:Name="CloseButton"
+                        Grid.Column="1"
+                        Text="✕"
+                        Clicked="OnCloseClicked"
+                        BackgroundColor="Transparent"
+                        TextColor="{StaticResource TextSecondary}"
+                        FontSize="18"
+                        Padding="4"
+                        WidthRequest="36"
+                        HeightRequest="36"
+                        VerticalOptions="Center"
+                        HorizontalOptions="End"
+                        Margin="8,0,0,0"/>
+            </Grid>
+
+            <Label x:Name="MessageLabel"
+                   FontSize="14"
+                   TextColor="{StaticResource TextSecondary}"
+                   LineBreakMode="WordWrap"
+                   HorizontalOptions="Fill"
+                   HorizontalTextAlignment="Start"
+                   Margin="0,4,0,0"/>
+
+            <!-- Action button (e.g. "Complete now") — hidden when not needed -->
+            <Button x:Name="ActionButton"
+                     IsVisible="False"
+                     Clicked="OnActionClicked"
+                     Style="{StaticResource PrimaryButton}"
+                     HorizontalOptions="Fill"
+                     Margin="0,8,0,0"/>
+
+        </VerticalStackLayout>
+    </Border>
+</mct:Popup>

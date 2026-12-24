@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="WelcomeBack" xml:space="preserve"><value>Welcome back</value></data>
+  <data name="TotalMembers" xml:space="preserve"><value>Total Members</value></data>
+  <data name="ActiveStores" xml:space="preserve"><value>Active Stores</value></data>
+  <data name="Receipts" xml:space="preserve"><value>Receipts</value></data>
+  <data name="PointsIssued" xml:space="preserve"><value>Points Issued</value></data>
+  <data name="MyRegistrations" xml:space="preserve"><value>Members Registered by Me</value></data>
+  <data name="RegisteredMembers" xml:space="preserve"><value>Registered members</value></data>
+  <data name="RegisteredMembersHint" xml:space="preserve"><value>Active, not pending deletion</value></data>
+  <data name="NewRegistrations" xml:space="preserve"><value>New registrations</value></data>
+  <data name="MemberSales" xml:space="preserve"><value>Member sales</value></data>
+  <data name="MemberSalesHint" xml:space="preserve"><value>By receipt date</value></data>
+  <data name="Transactions" xml:space="preserve"><value>Transactions</value></data>
+  <data name="TransactionsHint" xml:space="preserve"><value>Qualifying receipts</value></data>
+  <data name="RejectionRate" xml:space="preserve"><value>Receipt rejection</value></data>
+  <data name="PointsRedeemed" xml:space="preserve"><value>Points redeemed</value></data>
+  <data name="PointsIssuedHint" xml:space="preserve"><value>Excludes transferred balances</value></data>
+  <data name="LastMonth" xml:space="preserve"><value>Last month</value></data>
+  <data name="ThisMonth" xml:space="preserve"><value>This month</value></data>
+  <data name="Last7Days" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="Last30Days" xml:space="preserve"><value>Last 30 days</value></data>
+  <data name="Provisional" xml:space="preserve"><value>Provisional</value></data>
+  <data name="ProvisionalNote" xml:space="preserve"><value>Not final yet. Members can still scan receipts dated in this period, and receipts waiting on AADE can still arrive. Figures are final from {0}.</value></data>
+  <data name="PendingReceipts" xml:space="preserve"><value>{0} receipts are still waiting on AADE.</value></data>
+  <data name="VsPrevious" xml:space="preserve"><value>vs previous period</value></data>
+  <data name="NoScans" xml:space="preserve"><value>No scans</value></data>
+  <data name="RejectedOf" xml:space="preserve"><value>{0} rejected of {1}</value></data>
+  <data name="RepeatScansNotCounted" xml:space="preserve"><value>{0} repeat scans not counted</value></data>
+  <data name="QueuedForAade" xml:space="preserve"><value>{0} queued for AADE: {1} accepted, {2} still waiting, {3} given up</value></data>
+  <data name="PercentagePoints" xml:space="preserve"><value>pp</value></data>
+  <data name="ReasonsTitle" xml:space="preserve"><value>Why scans were rejected</value></data>
+  <data name="ReasonsSubtitle" xml:space="preserve"><value>{0} rejected scans</value></data>
+  <data name="Reason_Other" xml:space="preserve"><value>Other reasons</value></data>
+  <data name="Reason_QrParseError" xml:space="preserve"><value>Unreadable QR code</value></data>
+  <data name="Reason_AadeUnavailable" xml:space="preserve"><value>AADE unavailable</value></data>
+  <data name="Reason_ProviderNotSupported" xml:space="preserve"><value>Unsupported receipt provider</value></data>
+  <data name="Reason_MemberNotFound" xml:space="preserve"><value>Member not found</value></data>
+  <data name="Reason_StoreNotMember" xml:space="preserve"><value>Store not in the programme</value></data>
+  <data name="Reason_NewTaxMachine" xml:space="preserve"><value>New tax machine at a known store</value></data>
+  <data name="Reason_TaxMachineNotRegistered" xml:space="preserve"><value>Tax machine not registered</value></data>
+  <data name="Reason_DailyReceiptLimitReached" xml:space="preserve"><value>Daily receipt limit reached</value></data>
+  <data name="Reason_AadeSmallReceiptDailyLimitReached" xml:space="preserve"><value>Daily limit for small AADE receipts</value></data>
+  <data name="Reason_ReceiptTooOld" xml:space="preserve"><value>Receipt too old</value></data>
+  <data name="Reason_ReceiptTooOldForMember" xml:space="preserve"><value>Receipt dated too long before registration</value></data>
+  <data name="Reason_BannedVat" xml:space="preserve"><value>Excluded VAT number</value></data>
+  <data name="Reason_ReceiptNotSent" xml:space="preserve"><value>Not yet sent by the provider</value></data>
+  <data name="Reason_InvalidDocumentType" xml:space="preserve"><value>Not a retail receipt</value></data>
+  <data name="Reason_MixedFuelCodes" xml:space="preserve"><value>Mixed fuel types</value></data>
+  <data name="Reason_NonPositiveAmount" xml:space="preserve"><value>Zero or negative amount</value></data>
+  <data name="Reason_AadeGivenUp" xml:space="preserve"><value>Never confirmed by AADE</value></data>
+  <data name="Period" xml:space="preserve"><value>Period</value></data>
+  <data name="FinalOn" xml:space="preserve"><value>Provisional · final from {0}</value></data>
+  <data name="PendingShort" xml:space="preserve"><value>{0} waiting on AADE</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading</value></data>
+  <data name="SelectCompany" xml:space="preserve"><value>Select a company to see its dashboard.</value></data>
+  <data name="GoToCompanies" xml:space="preserve"><value>Go to companies</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>The dashboard could not be loaded.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Members" xml:space="preserve"><value>Members</value></data>
+  <data name="Redemptions" xml:space="preserve"><value>Redemptions</value></data>
+  <data name="PointsEconomy" xml:space="preserve"><value>Points</value></data>
+  <data name="IssuedMinusRedeemed" xml:space="preserve"><value>Issued minus redeemed</value></data>
+  <data name="IssuedMinusRedeemedHint" xml:space="preserve"><value>Excludes expired points and negative adjustments</value></data>
+  <data name="ViewDetails" xml:space="preserve"><value>View details</value></data>
+  <data name="NoRejections" xml:space="preserve"><value>No rejected receipts in this period.</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+</root>

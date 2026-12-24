@@ -1,0 +1,169 @@
+@page "/companies/{CompanyId:int}/promotions"
+@layout DashboardLayout
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@using System.Net.Http.Json
+@using UdoWcl.Web.Models
+
+<PageTitle>Promotions — udo</PageTitle>
+
+<FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center"
+             Style="margin-bottom:1rem">
+    <h2 style="margin:0;flex:1">
+        <FluentIcon Value="@(new Icons.Regular.Size24.MegaphoneLoud())" Style="vertical-align:middle;margin-right:6px" />
+        Promotions
+    </h2>
+    <FluentButton Appearance="Appearance.Accent"
+                  IconStart="@(new Icons.Regular.Size16.Add())"
+                  OnClick="@(() => OpenEditAsync(null))">New Promotion</FluentButton>
+</FluentStack>
+
+<p style="color:var(--neutral-foreground-hint);margin-top:-0.5rem;margin-bottom:1rem">
+    In-app Home carousel cards.
+</p>
+
+<div style="border:1px solid var(--neutral-stroke-rest);border-radius:var(--layer-corner-radius);overflow:hidden">
+    <FluentDataGrid Items="_promotions" ResizableColumns="true"
+                    GridTemplateColumns="72px 2fr 1fr 1fr 1fr 1fr 0.7fr auto"
+                    Loading="@(_promotions == null)">
+        <TemplateColumn Title="Image">
+            @{
+                var thumb = context.ThumbnailUrl ?? context.ImageUrl;
+            }
+            @if (!string.IsNullOrWhiteSpace(thumb))
+            {
+                <img src="@thumb" alt=""
+                     style="width:48px;height:48px;object-fit:cover;border-radius:8px;display:block;background:var(--neutral-layer-2)" />
+            }
+            else
+            {
+                <div style="width:48px;height:48px;border-radius:8px;background:linear-gradient(135deg,var(--accent-fill-rest),var(--accent-fill-active));opacity:.55"></div>
+            }
+        </TemplateColumn>
+        <PropertyColumn Property="@(p => p.Title)" Title="Title" Sortable="true" />
+        <PropertyColumn Property="@(p => p.ActionType)" Title="Action" Sortable="true" />
+        <TemplateColumn Title="Target">
+            @(context.ActionRewardTypeName ?? context.ActionUrl ?? "—")
+        </TemplateColumn>
+        <TemplateColumn Title="Tier">
+            <FluentBadge Appearance="@(context.MemberCategoryId == null ? Appearance.Neutral : Appearance.Accent)">
+                @(context.MemberCategoryName ?? "For All")
+            </FluentBadge>
+        </TemplateColumn>
+        <TemplateColumn Title="Schedule">
+            @context.StartsAt.ToLocalTime().ToString("dd/MM/yyyy")
+            @if (context.EndsAt is not null)
+            {
+                <text> – @context.EndsAt.Value.ToLocalTime().ToString("dd/MM/yyyy")</text>
+            }
+        </TemplateColumn>
+        <TemplateColumn Title="Active">
+            <FluentBadge Appearance="@(context.IsActive ? Appearance.Accent : Appearance.Neutral)">
+                @(context.IsActive ? "Yes" : "No")
+            </FluentBadge>
+        </TemplateColumn>
+        <TemplateColumn Title="Actions" Align="Align.End">
+            <FluentButton IconEnd="@(new Icons.Regular.Size16.Edit())" title="Edit"
+                          OnClick="@(() => OpenEditAsync(context))" />
+            <FluentButton IconEnd="@(new Icons.Regular.Size16.Delete())" title="Deactivate"
+                          OnClick="@(() => DeleteAsync(context.Id))" />
+        </TemplateColumn>
+    </FluentDataGrid>
+</div>
+
+@code {
+    [Parameter] public int CompanyId { get; set; }
+
+    private IQueryable<PromotionRow>? _promotions;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        var res = await ApiClient.GetPromotionsAsync(CompanyId);
+        if (res.IsSuccessStatusCode)
+        {
+            var wrapper = await res.Content.ReadFromJsonAsync<ApiWrapper<List<PromotionRow>>>();
+            _promotions = (wrapper?.Data ?? []).AsQueryable();
+        }
+        else
+        {
+            _promotions = Array.Empty<PromotionRow>().AsQueryable();
+            ToastService.ShowError("Failed to load promotions.");
+        }
+    }
+
+    private async Task OpenEditAsync(PromotionRow? row)
+    {
+        var dialog = await DialogService.ShowDialogAsync<EditPromotionDialog>(
+            row is null
+                ? new PromotionDialogRow(
+                    0, CompanyId, string.Empty, null, null, null, null,
+                    null, null, true, DateTime.UtcNow, null, 0,
+                    "None", null, null, null, null)
+                : new PromotionDialogRow(
+                    row.Id, row.CompanyId, row.Title, row.Subtitle, row.BadgeLabel,
+                    row.ImageUrl, row.ThumbnailUrl,
+                    row.MemberCategoryId, row.MemberCategoryName, row.IsActive,
+                    row.StartsAt, row.EndsAt, row.SortOrder,
+                    row.ActionType, row.ActionRewardTypeId, row.ActionRewardTypeName,
+                    row.ActionRewardKind, row.ActionUrl),
+            new DialogParameters
+            {
+                Title = row is null ? "New Promotion" : "Edit Promotion",
+                Width = "720px"
+            });
+
+        var result = await dialog.Result;
+        if (!result.Cancelled) await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        var confirm = await DialogService.ShowConfirmationAsync(
+            "Deactivate this promotion? It will no longer appear in the app.",
+            "Deactivate", "Cancel", "Confirm");
+        var r = await confirm.Result;
+        if (r.Cancelled) return;
+
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        await ApiClient.DeletePromotionAsync(CompanyId, id);
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private record ApiWrapper<T>(T? Data);
+
+        private record PromotionRow(
+            int Id,
+            int CompanyId,
+            string Title,
+            string? Subtitle,
+            string? BadgeLabel,
+            string? ImageUrl,
+            string? ThumbnailUrl,
+            int? MemberCategoryId,
+            string? MemberCategoryName,
+            bool IsActive,
+            DateTime StartsAt,
+            DateTime? EndsAt,
+            int SortOrder,
+            string ActionType,
+            int? ActionRewardTypeId,
+            string? ActionRewardTypeName,
+            string? ActionRewardKind,
+            int? ActionRewardPointsCost,
+            string? ActionRewardThumbnailUrl,
+            string? ActionUrl);
+    }

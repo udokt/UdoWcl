@@ -1,0 +1,556 @@
+@using Microsoft.FluentUI.AspNetCore.Components
+@using System.Globalization
+@using System.Net.Http.Json
+@using Microsoft.Extensions.Localization
+@using UdoWcl.Web.Models
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject IStringLocalizer<UdoWcl.Web.Components.Dialogs.EditSpecialOfferPackageDialog> L
+@implements IDialogContentComponent<SpecialOfferPackageDialogRow>
+
+<div class="sop-form">
+
+    <div class="sop-intro">@L["Intro"]</div>
+
+    @* ── Package ── *@
+    <section class="sop-section">
+        <div class="sop-section-head">
+            <h4>@L["SectionPackage"]</h4>
+            <FluentSwitch @bind-Value="_isActive" Label="@L["Active"]" />
+        </div>
+        <FluentTextField @bind-Value="_name" Label="@L["Name"]" Required="true" Style="width:100%" />
+        <FluentTextField @bind-Value="_description" Label="@L["Description"]" Style="width:100%" />
+        <span class="sop-hint">@L["DescriptionHint"]</span>
+    </section>
+
+    @* ── Options ── *@
+    <section class="sop-section">
+        <h4>@L["SectionOptions"]</h4>
+
+        @if (Content.Package is { } pkg)
+        {
+            @if (pkg.Options.Count == 0)
+            {
+                <span class="sop-hint">@L["NoOptions"]</span>
+            }
+            else
+            {
+                <div class="sop-options">
+                    @foreach (var o in pkg.Options)
+                    {
+                        var option = o;
+                        <div class="sop-option">
+                            <span class="sop-option-name">@option.Name</span>
+                            <span class="sop-hint">@option.ProductName · @option.CashPrice.ToString("0.00") € · @CostText(option.UnitCost)</span>
+                            <FluentButton Appearance="Appearance.Stealth"
+                                          IconStart="@(new Icons.Regular.Size16.Dismiss())"
+                                          title="@L["RemoveOption"]"
+                                          Disabled="_saving"
+                                          OnClick="@(() => RemoveOptionAsync(option))" />
+                        </div>
+                    }
+                </div>
+            }
+        }
+
+        @if (Groupable.Count > 0)
+        {
+            <label class="sop-label">@(Content.Package is null ? L["PickOffers"] : L["AddExistingOffers"])</label>
+            <div class="sop-checks">
+                @foreach (var offer in Groupable)
+                {
+                    var captured = offer;
+                    <FluentCheckbox Value="@_selected.Contains(captured.Id)"
+                                    ValueChanged="@(v => ToggleOffer(captured, v))">
+                        @captured.Name
+                        <span class="sop-hint"> — @captured.ProductName, @captured.CashPrice.ToString("0.00") €</span>
+                    </FluentCheckbox>
+                }
+            </div>
+        }
+        else if (Content.Package is null)
+        {
+            <span class="sop-hint">@L["NoGroupableOffers"]</span>
+        }
+        <span class="sop-hint">@L["OptionsHint"]</span>
+    </section>
+
+    @* ── Shared unlock rule ── *@
+    <section class="sop-section">
+        <h4>@L["SectionRule"]</h4>
+        <div class="sop-grid">
+            <FluentSelect TOption="string" @bind-Value="_triggerType" Label="@L["Trigger"]" Style="width:100%">
+                <FluentOption TOption="string" Value="MinLitres">@L["TriggerMinLitres"]</FluentOption>
+                <FluentOption TOption="string" Value="MinSpend">@L["TriggerMinSpend"]</FluentOption>
+            </FluentSelect>
+            <FluentNumberField @bind-Value="_triggerThreshold"
+                               Label="@(_triggerType == "MinSpend" ? L["ThresholdEuro"] : L["ThresholdLitres"])"
+                               Min="0" Step="0.01" Style="width:100%" />
+        </div>
+
+        <label class="sop-label">@L["FuelCodes"] <span class="sop-hint">(@L["FuelCodesAllHint"])</span></label>
+        @if (_companyFuelCodes.Count > 0 || CustomFuelCodes.Any())
+        {
+            <div class="sop-checks">
+                @foreach (var reg in _companyFuelCodes)
+                {
+                    var fc = reg.FuelCode;
+                    <FluentCheckbox Value="@IsFuelSelected(fc)" ValueChanged="@(v => SetFuelCode(fc, v))" title="@reg.Description">
+                        @fc
+                        @if (!string.IsNullOrWhiteSpace(reg.Description))
+                        {
+                            <span class="sop-hint"> — @reg.Description</span>
+                        }
+                    </FluentCheckbox>
+                }
+                @foreach (var fc in CustomFuelCodes.ToList())
+                {
+                    var captured = fc;
+                    <FluentCheckbox Value="true" ValueChanged="@(v => SetFuelCode(captured, v))">@captured</FluentCheckbox>
+                }
+            </div>
+        }
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Bottom">
+            <FluentTextField @bind-Value="_newFuelCode" Placeholder="@L["FuelCodePlaceholder"]" Style="width:220px" />
+            <FluentButton Appearance="Appearance.Outline" IconStart="@(new Icons.Regular.Size16.Add())"
+                          OnClick="AddFuelCode">@L["AddCode"]</FluentButton>
+        </FluentStack>
+    </section>
+
+    @* ── Limits ── *@
+    <section class="sop-section">
+        <h4>@L["SectionLimits"]</h4>
+        <div class="sop-grid">
+            <FluentNumberField @bind-Value="_maxUsesEver" Label="@L["MaxUsesEver"]" Min="1" Style="width:100%" />
+            <FluentNumberField @bind-Value="_maxIssuesEver" Label="@L["MaxIssuesEver"]" Min="1" Style="width:100%" />
+            <FluentNumberField @bind-Value="_usesPerWindowCount" Label="@L["UsesPerWindow"]" Min="1" Style="width:100%" />
+            <FluentNumberField @bind-Value="_usesPerWindowDays" Label="@L["WindowDays"]" Min="1" Style="width:100%" />
+        </div>
+        <span class="sop-hint">@L["LimitsHint"]</span>
+        <FluentSelect TOption="string" @bind-Value="_memberCategoryStr" Label="@L["TierRestriction"]" Style="width:100%">
+            <FluentOption TOption="string" Value="">@L["AllTiers"]</FluentOption>
+            @foreach (var cat in _memberCategories)
+            {
+                <FluentOption TOption="string" Value="@cat.Id.ToString()">@cat.Name</FluentOption>
+            }
+        </FluentSelect>
+    </section>
+
+    @* ── Validity ── *@
+    <section class="sop-section">
+        <h4>@L["SectionValidity"]</h4>
+        <div class="sop-grid">
+            <FluentDatePicker @bind-Value="_validFrom" Culture="_dateCulture" Label="@L["ValidFrom"]" Style="width:100%" />
+            <FluentDatePicker @bind-Value="_validTo" Culture="_dateCulture" Label="@L["ValidTo"]" Style="width:100%" />
+        </div>
+        <span class="sop-hint">@L["ValidityHint"]</span>
+        <FluentNumberField @bind-Value="_couponValidHours" Label="@L["CouponValidHours"]" Min="1" Max="720" Style="width:100%" />
+        <span class="sop-hint">@L["CouponValidHoursHint"]</span>
+    </section>
+
+    @* ── What changes on save ── *@
+    @{ var changes = PendingChanges(); }
+    @if (changes.Count > 0)
+    {
+        <section class="sop-section sop-changes">
+            <h4>@L["SectionChanges"]</h4>
+            <span class="sop-hint">@L["ChangesHint"]</span>
+            <ul>
+                @foreach (var c in changes)
+                {
+                    <li>@c</li>
+                }
+            </ul>
+        </section>
+    }
+</div>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" OnClick="SaveAsync" Loading="_saving" Disabled="_saving">@L["Save"]</FluentButton>
+    <FluentButton Appearance="Appearance.Neutral" OnClick="CancelAsync" Disabled="_saving">@L["Cancel"]</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public SpecialOfferPackageDialogRow Content { get; set; } = default!;
+
+    private string _name = string.Empty;
+    private string? _description;
+    private bool _isActive = true;
+    private string _triggerType = "MinLitres";
+    private decimal _triggerThreshold = 25m;
+    private List<string> _fuelCodes = [];
+    private string _newFuelCode = string.Empty;
+    private int? _maxUsesEver;
+    private int? _maxIssuesEver;
+    private int? _usesPerWindowCount;
+    private int? _usesPerWindowDays;
+    private string? _memberCategoryStr;
+    private DateTime? _validFrom;
+    private DateTime? _validTo;
+    private int? _couponValidHours;
+    private readonly HashSet<int> _selected = [];
+    private bool _rulePrefilled;
+    private bool _optionsChanged;
+    private bool _saving;
+
+    private List<CatItem> _memberCategories = [];
+    private List<RegisteredFuelCode> _companyFuelCodes = [];
+
+    private record CatItem(int Id, string Name);
+    private record FuelItem(int Id, int CompanyId, string FuelCode, string? Description);
+    private record RegisteredFuelCode(string FuelCode, string? Description);
+    private record ApiEnv<T>(T? Data);
+
+    private static readonly CultureInfo _dateCulture = CreateDateCulture();
+
+    private static CultureInfo CreateDateCulture()
+    {
+        var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+        culture.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
+        return culture;
+    }
+
+    /// <summary>Standalone offers that can join this package.</summary>
+    private List<SpecialOfferRow> Groupable =>
+        Content.Offers.Where(o => o.PackageId is null).OrderBy(o => o.Name).ToList();
+
+    // Copied once, not in OnParametersSet: opening a confirmation re-renders this dialog with
+    // the same Content, which would otherwise reset the operator's unsaved edits.
+    protected override void OnInitialized()
+    {
+        if (Content.Package is not { } p) return;
+
+        _rulePrefilled = true;
+        _name = p.Name;
+        _description = p.Description;
+        _isActive = p.IsActive;
+        _triggerType = p.TriggerType;
+        _triggerThreshold = p.TriggerThreshold;
+        _fuelCodes = [.. p.FuelCodes];
+        _maxUsesEver = p.MaxUsesEver;
+        _maxIssuesEver = p.MaxIssuesEver;
+        _usesPerWindowCount = p.UsesPerWindowCount;
+        _usesPerWindowDays = p.UsesPerWindowDays;
+        _memberCategoryStr = p.MemberCategoryId?.ToString();
+        _validFrom = AsUtcDate(p.ValidFrom);
+        _validTo = AsUtcDate(p.ValidTo);
+        _couponValidHours = p.CouponValidHours;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+
+        var catRes = await ApiClient.GetMemberCategoriesAsync(Content.CompanyId);
+        if (catRes.IsSuccessStatusCode)
+        {
+            var env = await catRes.Content.ReadFromJsonAsync<ApiEnv<List<CatItem>>>();
+            _memberCategories = env?.Data ?? [];
+        }
+
+        var fuelRes = await ApiClient.GetFuelCodesAsync(Content.CompanyId);
+        if (fuelRes.IsSuccessStatusCode)
+        {
+            var env = await fuelRes.Content.ReadFromJsonAsync<ApiEnv<List<FuelItem>>>();
+            _companyFuelCodes = (env?.Data ?? [])
+                .GroupBy(f => f.FuelCode, StringComparer.OrdinalIgnoreCase)
+                .Select(g => new RegisteredFuelCode(
+                    g.First().FuelCode,
+                    g.Select(f => f.Description).FirstOrDefault(d => !string.IsNullOrWhiteSpace(d))))
+                .OrderBy(f => f.FuelCode, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+    }
+
+    private void ToggleOffer(SpecialOfferRow offer, bool selected)
+    {
+        if (selected) _selected.Add(offer.Id);
+        else _selected.Remove(offer.Id);
+
+        // A new package starts from the first picked offer's rule, so grouping changes nothing
+        // for that offer unless the operator edits the rule.
+        if (selected && !_rulePrefilled)
+        {
+            _rulePrefilled = true;
+            _isActive = offer.IsActive;
+            _triggerType = offer.TriggerType;
+            _triggerThreshold = offer.TriggerThreshold;
+            _fuelCodes = [.. offer.FuelCodes];
+            _maxUsesEver = offer.MaxUsesEver;
+            _maxIssuesEver = offer.MaxIssuesEver;
+            _usesPerWindowCount = offer.UsesPerWindowCount;
+            _usesPerWindowDays = offer.UsesPerWindowDays;
+            _memberCategoryStr = offer.MemberCategoryId?.ToString();
+            _validFrom = AsUtcDate(offer.ValidFrom);
+            _validTo = AsUtcDate(offer.ValidTo);
+            _couponValidHours = offer.CouponValidHours;
+        }
+    }
+
+    private bool IsFuelSelected(string code) => _fuelCodes.Contains(code, StringComparer.OrdinalIgnoreCase);
+
+    private IEnumerable<string> CustomFuelCodes =>
+        _fuelCodes.Where(fc => !_companyFuelCodes.Any(r => string.Equals(r.FuelCode, fc, StringComparison.OrdinalIgnoreCase)));
+
+    private void SetFuelCode(string code, bool selected)
+    {
+        if (selected)
+        {
+            if (!IsFuelSelected(code)) _fuelCodes.Add(code);
+        }
+        else
+        {
+            _fuelCodes.RemoveAll(c => string.Equals(c, code, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    private void AddFuelCode()
+    {
+        foreach (var code in _newFuelCode.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var registered = _companyFuelCodes.FirstOrDefault(r => string.Equals(r.FuelCode, code, StringComparison.OrdinalIgnoreCase));
+            SetFuelCode(registered?.FuelCode ?? code, true);
+        }
+        _newFuelCode = string.Empty;
+    }
+
+    private int? MemberCategoryId => int.TryParse(_memberCategoryStr, out var id) ? id : null;
+
+    private string CostText(decimal? cost) =>
+        cost is { } c ? string.Format(L["CostValue"], c.ToString("0.00")) : L["CostUnknown"];
+
+    /// <summary>
+    /// Everything that changes for live offers when this is saved: the shared rule is copied onto
+    /// every option, and stations an option lacks are added to it switched off.
+    /// </summary>
+    private List<string> PendingChanges()
+    {
+        var changes = new List<string>();
+        var affected = Content.Offers.Where(o => _selected.Contains(o.Id)).ToList();
+        if (Content.Package is { } p)
+        {
+            affected.AddRange(Content.Offers.Where(o => o.PackageId == p.Id));
+            if (RuleDiffers(p))
+                changes.Add(string.Format(L["ChangeRuleAllOptions"], p.Options.Count));
+        }
+
+        var stations = Content.Offers
+            .Where(o => _selected.Contains(o.Id) || (Content.Package is { } pk && o.PackageId == pk.Id))
+            .SelectMany(o => o.Stores)
+            .Select(s => s.StoreId)
+            .ToHashSet();
+
+        foreach (var offer in affected.DistinctBy(o => o.Id).Where(o => _selected.Contains(o.Id)))
+        {
+            var diffs = OfferDiffs(offer);
+            if (diffs.Count > 0)
+                changes.Add($"{offer.Name}: {string.Join("; ", diffs)}");
+
+            var missing = stations.Except(offer.Stores.Select(s => s.StoreId)).Count();
+            if (missing > 0)
+                changes.Add(string.Format(L["ChangeStationsAdded"], offer.Name, missing));
+        }
+
+        if (Content.Package is not null)
+        {
+            foreach (var offer in affected.Where(o => !_selected.Contains(o.Id)).DistinctBy(o => o.Id))
+            {
+                var missing = stations.Except(offer.Stores.Select(s => s.StoreId)).Count();
+                if (missing > 0)
+                    changes.Add(string.Format(L["ChangeStationsAdded"], offer.Name, missing));
+            }
+        }
+
+        return changes;
+    }
+
+    private bool RuleDiffers(SpecialOfferPackageRow p) =>
+        p.TriggerType != _triggerType || p.TriggerThreshold != _triggerThreshold
+        || !SameCodes(p.FuelCodes, _fuelCodes)
+        || p.MaxUsesEver != _maxUsesEver || p.MaxIssuesEver != _maxIssuesEver
+        || p.UsesPerWindowCount != _usesPerWindowCount || p.UsesPerWindowDays != _usesPerWindowDays
+        || p.MemberCategoryId != MemberCategoryId || p.IsActive != _isActive
+        || AsUtcDate(p.ValidFrom) != AsUtcDate(_validFrom) || AsUtcDate(p.ValidTo) != AsUtcDate(_validTo)
+        || p.CouponValidHours != _couponValidHours;
+
+    private List<string> OfferDiffs(SpecialOfferRow o)
+    {
+        var d = new List<string>();
+        if (o.TriggerType != _triggerType || o.TriggerThreshold != _triggerThreshold)
+            d.Add(string.Format(L["DiffTrigger"], Trigger(o.TriggerType, o.TriggerThreshold), Trigger(_triggerType, _triggerThreshold)));
+        if (!SameCodes(o.FuelCodes, _fuelCodes))
+            d.Add(string.Format(L["DiffFuelCodes"], Codes(o.FuelCodes), Codes(_fuelCodes)));
+        if (o.MaxUsesEver != _maxUsesEver || o.MaxIssuesEver != _maxIssuesEver
+            || o.UsesPerWindowCount != _usesPerWindowCount || o.UsesPerWindowDays != _usesPerWindowDays)
+            d.Add(L["DiffLimits"]);
+        if (o.MemberCategoryId != MemberCategoryId)
+            d.Add(L["DiffTier"]);
+        if (AsUtcDate(o.ValidFrom) != AsUtcDate(_validFrom) || AsUtcDate(o.ValidTo) != AsUtcDate(_validTo))
+            d.Add(string.Format(L["DiffDates"], Dates(o.ValidFrom, o.ValidTo), Dates(_validFrom, _validTo)));
+        if (o.CouponValidHours != _couponValidHours)
+            d.Add(string.Format(L["DiffCouponHours"], Hours(o.CouponValidHours), Hours(_couponValidHours)));
+        if (o.IsActive != _isActive)
+            d.Add(_isActive ? L["DiffActivated"] : L["DiffDeactivated"]);
+        return d;
+    }
+
+    private static bool SameCodes(IEnumerable<string> a, IEnumerable<string> b) =>
+        a.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(b);
+
+    private string Trigger(string type, decimal threshold) =>
+        type == "MinSpend" ? $"≥ {threshold:0.##} €" : $"≥ {threshold:0.##} L";
+
+    private string Codes(IEnumerable<string> codes) =>
+        codes.Any() ? string.Join(", ", codes) : L["AllFuels"];
+
+    private string Dates(DateTime? from, DateTime? to) =>
+        $"{from?.ToString("dd/MM/yyyy") ?? "…"} – {to?.ToString("dd/MM/yyyy") ?? "…"}";
+
+    private string Hours(int? hours) =>
+        hours is { } h ? string.Format(L["HoursValue"], h) : L["UntilEndDate"];
+
+    private string? Validate()
+    {
+        if (string.IsNullOrWhiteSpace(_name)) return L["NameRequired"];
+        if (_triggerThreshold <= 0) return L["ThresholdRequired"];
+        if (_usesPerWindowCount.HasValue != _usesPerWindowDays.HasValue) return L["WindowPairRequired"];
+        if (_usesPerWindowCount is <= 0 || _usesPerWindowDays is <= 0
+            || _maxUsesEver is <= 0 || _maxIssuesEver is <= 0) return L["LimitsPositive"];
+        if (_couponValidHours is < 1 or > 720) return L["CouponValidHoursRange"];
+        if (_validFrom.HasValue && _validTo.HasValue && _validTo.Value.Date < _validFrom.Value.Date)
+            return L["ValidToBeforeFrom"];
+        return null;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(_newFuelCode)) AddFuelCode();
+
+        if (Validate() is { } error)
+        {
+            ToastService.ShowWarning(error);
+            return;
+        }
+
+        var changes = PendingChanges();
+        if (changes.Count > 0)
+        {
+            var confirm = await DialogService.ShowConfirmationAsync(
+                L["ConfirmChangesBody"], L["Save"], L["Cancel"], L["ConfirmChangesTitle"]);
+            if ((await confirm.Result).Cancelled) return;
+        }
+
+        var body = new
+        {
+            Name = _name.Trim(),
+            Description = string.IsNullOrWhiteSpace(_description) ? null : _description.Trim(),
+            TriggerType = _triggerType,
+            TriggerThreshold = _triggerThreshold,
+            FuelCodes = _fuelCodes.Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+            MaxUsesEver = _maxUsesEver,
+            UsesPerWindowCount = _usesPerWindowCount,
+            UsesPerWindowDays = _usesPerWindowDays,
+            MaxIssuesEver = _maxIssuesEver,
+            MemberCategoryId = MemberCategoryId,
+            IsActive = _isActive,
+            ValidFrom = AsUtcDate(_validFrom),
+            ValidTo = AsUtcDate(_validTo),
+            CouponValidHours = _couponValidHours,
+            OfferIds = Content.Package is null ? _selected.ToList() : null
+        };
+
+        _saving = true;
+        try
+        {
+            var token = await AuthProvider.GetTokenAsync();
+            ApiClient.SetToken(token);
+
+            var res = Content.Package is null
+                ? await ApiClient.CreateSpecialOfferPackageAsync(Content.CompanyId, body)
+                : await ApiClient.UpdateSpecialOfferPackageAsync(Content.CompanyId, Content.Package.Id, body);
+
+            if (!res.IsSuccessStatusCode)
+            {
+                ToastService.ShowError(ExtractErrorMessage(await res.Content.ReadAsStringAsync()) ?? L["SaveFailed"]);
+                return;
+            }
+
+            if (Content.Package is { } pkg && _selected.Count > 0)
+            {
+                var add = await ApiClient.AddSpecialOfferPackageOptionsAsync(Content.CompanyId, pkg.Id, _selected);
+                if (!add.IsSuccessStatusCode)
+                {
+                    // The rule was saved; only grouping the extra offers failed.
+                    ToastService.ShowError(ExtractErrorMessage(await add.Content.ReadAsStringAsync()) ?? L["AddOptionsFailed"]);
+                    await Dialog.CloseAsync();
+                    return;
+                }
+            }
+
+            ToastService.ShowSuccess(L["Saved"]);
+            await Dialog.CloseAsync();
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task RemoveOptionAsync(SpecialOfferPackageOptionRow option)
+    {
+        var confirm = await DialogService.ShowConfirmationAsync(
+            string.Format(L["RemoveOptionBody"], option.Name), L["RemoveOption"], L["Cancel"], L["RemoveOptionTitle"]);
+        if ((await confirm.Result).Cancelled) return;
+
+        _saving = true;
+        try
+        {
+            var token = await AuthProvider.GetTokenAsync();
+            ApiClient.SetToken(token);
+
+            var res = await ApiClient.RemoveSpecialOfferPackageOptionAsync(Content.CompanyId, Content.Package!.Id, option.SpecialOfferId);
+            if (!res.IsSuccessStatusCode)
+            {
+                ToastService.ShowError(ExtractErrorMessage(await res.Content.ReadAsStringAsync()) ?? L["RemoveOptionFailed"]);
+                return;
+            }
+
+            Content.Package.Options.Remove(option);
+            _optionsChanged = true;
+            ToastService.ShowSuccess(string.Format(L["OptionRemoved"], option.Name));
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task CancelAsync()
+    {
+        // An option removed in this dialog is already saved, so the list must refresh.
+        if (_optionsChanged) await Dialog.CloseAsync();
+        else await Dialog.CancelAsync();
+    }
+
+    private static DateTime? AsUtcDate(DateTime? value)
+        => value.HasValue ? DateTime.SpecifyKind(value.Value.Date, DateTimeKind.Utc) : null;
+
+    private static string? ExtractErrorMessage(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return null;
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("errorMessage", out var msg)
+                && msg.ValueKind == System.Text.Json.JsonValueKind.String
+                && !string.IsNullOrWhiteSpace(msg.GetString()))
+                return msg.GetString();
+        }
+        catch (System.Text.Json.JsonException) { }
+        return null;
+    }
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Phase A release hardening: explicit trimmer roots for reflection-heavy
+  packages that AndroidLinkMode=SdkOnly does not fully protect against.
+  SdkOnly leaves Mapsui/SkiaSharp assemblies untouched, but it can
+  still trim BCL reflection surfaces (System.Private.CoreLib,
+  System.Linq.Expressions, System.Text.Json) that those libraries call
+  into for style/format resolution. RunAOTCompilation also requires any
+  dynamically-resolved type/member to be reachable ahead of time.
+  Preserve them here explicitly instead of relying on trimmer heuristics.
+-->
+<linker>
+  <assembly fullname="Mapsui" preserve="all" />
+  <assembly fullname="Mapsui.UI.Maui" preserve="all" />
+  <assembly fullname="SkiaSharp" preserve="all" />
+  <assembly fullname="UdoWcl.MobileApp">
+    <type fullname="UdoWcl.MobileApp.Helpers.TranslateExtension" preserve="all" />
+  </assembly>
+</linker>

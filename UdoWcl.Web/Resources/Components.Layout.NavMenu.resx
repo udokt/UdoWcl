@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="NavigationMenuTitle" xml:space="preserve"><value>Navigation menu</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Companies" xml:space="preserve"><value>Companies</value></data>
+  <data name="Users" xml:space="preserve"><value>Users</value></data>
+  <data name="POS" xml:space="preserve"><value>POS</value></data>
+  <data name="Members" xml:space="preserve"><value>Members</value></data>
+  <data name="Categories" xml:space="preserve"><value>Member Categories</value></data>
+  <data name="Stores" xml:space="preserve"><value>Stores</value></data>
+  <data name="Receipts" xml:space="preserve"><value>Receipts</value></data>
+  <data name="ScanHistory" xml:space="preserve"><value>Scan History</value></data>
+  <data name="TestScan" xml:space="preserve"><value>Test Scan</value></data>
+  <data name="LoyaltyHub" xml:space="preserve"><value>Loyalty Hub</value></data>
+  <data name="RewardScheme" xml:space="preserve"><value>Reward Scheme</value></data>
+  <data name="PointsRules" xml:space="preserve"><value>Points Rules</value></data>
+  <data name="RewardTypes" xml:space="preserve"><value>Reward Types</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="FuelCodes" xml:space="preserve"><value>Fuel Codes</value></data>
+  <data name="Redemptions" xml:space="preserve"><value>Redemptions</value></data>
+  <data name="MyStats" xml:space="preserve"><value>My Stats</value></data>
+  <data name="Faqs" xml:space="preserve"><value>FAQs</value></data>
+  <data name="DailyWork" xml:space="preserve"><value>Daily Work</value></data>
+  <data name="BannedVats" xml:space="preserve"><value>Banned VATs</value></data>
+  <data name="Marketing" xml:space="preserve"><value>Marketing</value></data>
+  <data name="Campaigns" xml:space="preserve"><value>Campaigns</value></data>
+  <data name="CampaignResults" xml:space="preserve"><value>Campaign Results</value></data>
+  <data name="SpecialOffers" xml:space="preserve"><value>Special Offers</value></data>
+  <data name="Promotions" xml:space="preserve"><value>App Promotions</value></data>
+  <data name="LoyaltyProgramme" xml:space="preserve"><value>Loyalty Programme</value></data>
+  <data name="Company" xml:space="preserve"><value>Company</value></data>
+  <data name="TermsOfUse" xml:space="preserve"><value>Terms of Use</value></data>
+  <data name="SupportInfo" xml:space="preserve"><value>Support Info</value></data>
+  <data name="ToolsAndLegacy" xml:space="preserve"><value>Tools &amp; Legacy Data</value></data>
+  <data name="QivosMembers" xml:space="preserve"><value>Qivos Members</value></data>
+  <data name="QivosAnalytics" xml:space="preserve"><value>Qivos Analytics</value></data>
+  <data name="PlatformAdmin" xml:space="preserve"><value>Platform Admin</value></data>
+  <data name="QivosMigration" xml:space="preserve"><value>Qivos Migration</value></data>
+  <data name="PointsExpiryBackfill" xml:space="preserve"><value>Points Expiry Backfill</value></data>
+</root>

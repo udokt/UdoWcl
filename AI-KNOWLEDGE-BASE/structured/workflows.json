@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0",
+  "style": "marketing",
+  "workflows": [
+    { "id": "WF-01", "name": "Joining the Programme", "actor": "Member", "steps": ["Enter mobile number", "Confirm one-time code", "Complete short profile", "Welcome bonus may be credited"], "result": "Member can start earning immediately", "confidence": "Confirmed" },
+    { "id": "WF-02", "name": "Signing In", "actor": "Member", "steps": ["Enter mobile number", "Confirm one-time code"], "result": "Password-free access", "confidence": "Confirmed" },
+    { "id": "WF-03", "name": "Earning Points From a Purchase", "actor": "Member", "steps": ["Buy at participating store", "Scan receipt", "Platform validates and checks fraud rules", "Points credited instantly"], "onFailure": "Told the reason; no points given", "confidence": "Confirmed" },
+    { "id": "WF-04", "name": "Redeeming a Reward", "actor": "Member", "steps": ["Browse rewards", "Confirm redemption", "Points deducted and coupon issued"], "onFailure": "Declined if not enough points; balance unchanged", "confidence": "Confirmed" },
+    { "id": "WF-05", "name": "Moving Up a Tier", "actor": "Member", "steps": ["Keep earning", "Auto-upgrade when threshold crossed", "Possible downgrade for rolling tiers"], "confidence": "Confirmed" },
+    { "id": "WF-06", "name": "Welcome or Birthday Bonus", "actor": "Member", "steps": ["Welcome bonus on joining", "Birthday bonus on birthday"], "confidence": "Confirmed" },
+    { "id": "WF-07", "name": "Managing Communication Preferences", "actor": "Member", "steps": ["Open preferences", "Toggle marketing per channel", "Change applied and recorded immediately"], "confidence": "Confirmed" },
+    { "id": "WF-08", "name": "Deleting an Account", "actor": "Member", "steps": ["Request deletion", "Personal data removed appropriately", "Minimum consent proof retained"], "confidence": "Confirmed" },
+    { "id": "WF-09", "name": "Running a Targeted Campaign", "actor": "Operator", "steps": ["Define audience", "Preview audience", "Send by SMS/email with optional control group", "Measure and report added sales"], "confidence": "Confirmed" },
+    { "id": "WF-10", "name": "Launching a Special Offer", "actor": "Operator", "steps": ["Create coupon offer with eligibility and expiry", "Issue coupons to eligible customers", "Unused coupons expire automatically"], "confidence": "Confirmed" }
+  ]
+}

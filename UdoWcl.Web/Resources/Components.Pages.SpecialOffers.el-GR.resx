@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve"><value>Ειδικές προσφορές</value></data>
+  <data name="NewOffer" xml:space="preserve"><value>Νέα προσφορά</value></data>
+  <data name="Intro" xml:space="preserve"><value>Μια απόδειξη καυσίμου που πληροί τα κριτήρια ξεκλειδώνει ένα προαιρετικό προϊόν, το οποίο το μέλος μπορεί να αγοράσει τοις μετρητοίς στο ίδιο κατάστημα.</value></data>
+  <data name="ReportUnavailable" xml:space="preserve"><value>Τα στοιχεία χρήσης δεν είναι διαθέσιμα προσωρινά. Η διαχείριση των προσφορών είναι κανονικά δυνατή.</value></data>
+  <data name="ColOffer" xml:space="preserve"><value>Προσφορά</value></data>
+  <data name="ColProduct" xml:space="preserve"><value>Προϊόν</value></data>
+  <data name="ColTrigger" xml:space="preserve"><value>Προϋπόθεση</value></data>
+  <data name="ColPrice" xml:space="preserve"><value>Τιμή</value></data>
+  <data name="ColStatus" xml:space="preserve"><value>Κατάσταση</value></data>
+  <data name="ColUsed" xml:space="preserve"><value>Χρήσεις (30 ημέρες)</value></data>
+  <data name="ColTakeUp" xml:space="preserve"><value>Αξιοποίηση</value></data>
+  <data name="ColStock" xml:space="preserve"><value>Απόθεμα</value></data>
+  <data name="ColActions" xml:space="preserve"><value>Ενέργειες</value></data>
+  <data name="UsedHint" xml:space="preserve"><value>Κουπόνια που χρησιμοποιήθηκαν τις τελευταίες 30 ημέρες, βάσει ημερομηνίας χρήσης.</value></data>
+  <data name="TakeUpHint" xml:space="preserve"><value>Από τα κουπόνια των τελευταίων 30 ημερών με γνωστή έκβαση: χρήσεις ÷ (χρήσεις + λήξεις). Εμφανίζεται όταν τουλάχιστον 10 κουπόνια έχουν έκβαση.</value></data>
+  <data name="TakeUpNotEnough" xml:space="preserve"><value>Ανεπαρκή δεδομένα</value></data>
+  <data name="StockSummary" xml:space="preserve"><value>{0} κατάστημα(τα) · {1} διαθέσιμα</value></data>
+  <data name="DaysOfCover" xml:space="preserve"><value>≈ {0} ημέρες με τον τρέχοντα ρυθμό</value></data>
+  <data name="LowStock" xml:space="preserve"><value>Χαμηλό απόθεμα: κάποιο κατάστημα έχει 5 ή λιγότερα τεμάχια</value></data>
+  <data name="ViewReport" xml:space="preserve"><value>Προβολή αναφοράς</value></data>
+  <data name="StoresAndStock" xml:space="preserve"><value>Καταστήματα &amp; απόθεμα</value></data>
+  <data name="StoresAndStockTitle" xml:space="preserve"><value>Καταστήματα &amp; απόθεμα — {0}</value></data>
+  <data name="Edit" xml:space="preserve"><value>Επεξεργασία</value></data>
+  <data name="Delete" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Άκυρο</value></data>
+  <data name="NewOfferTitle" xml:space="preserve"><value>Νέα ειδική προσφορά</value></data>
+  <data name="EditOfferTitle" xml:space="preserve"><value>Επεξεργασία ειδικής προσφοράς</value></data>
+  <data name="DeleteConfirm" xml:space="preserve"><value>Διαγραφή αυτής της ειδικής προσφοράς; Αν έχουν ήδη εκδοθεί κουπόνια, θα απενεργοποιηθεί αντί να διαγραφεί.</value></data>
+  <data name="DeleteConfirmTitle" xml:space="preserve"><value>Επιβεβαίωση</value></data>
+  <data name="Toast_LoadFailed" xml:space="preserve"><value>Αποτυχία φόρτωσης των ειδικών προσφορών.</value></data>
+  <data name="Toast_Deleted" xml:space="preserve"><value>Η ειδική προσφορά αφαιρέθηκε.</value></data>
+  <data name="Toast_DeleteFailed" xml:space="preserve"><value>Αποτυχία διαγραφής της ειδικής προσφοράς.</value></data>
+  <data name="OfferStatus_Live" xml:space="preserve"><value>Σε εξέλιξη</value></data>
+  <data name="OfferStatus_Scheduled" xml:space="preserve"><value>Προγραμματισμένη</value></data>
+  <data name="OfferStatus_Ended" xml:space="preserve"><value>Ολοκληρώθηκε</value></data>
+  <data name="OfferStatus_OutOfStock" xml:space="preserve"><value>Εξαντλήθηκε</value></data>
+  <data name="OfferStatus_Inactive" xml:space="preserve"><value>Ανενεργή</value></data>
+  <data name="NewPackage" xml:space="preserve"><value>Νέο πακέτο</value></data>
+  <data name="NewPackageHint" xml:space="preserve"><value>Ομαδοποίηση προσφορών σε ένα πακέτο: μία αγορά ξεκλειδώνει όλες τις επιλογές και το μέλος διαλέγει μία.</value></data>
+  <data name="PackagesTitle" xml:space="preserve"><value>Πακέτα προσφορών (το μέλος επιλέγει μία)</value></data>
+  <data name="OffersTitle" xml:space="preserve"><value>Προσφορές</value></data>
+  <data name="PackageActive" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="PackageNeedsTwoOptions" xml:space="preserve"><value>Χρειάζεται τουλάχιστον 2 επιλογές για να προσφερθεί ως επιλογή</value></data>
+  <data name="PackageDrift" xml:space="preserve"><value>Κάποιες επιλογές δεν ταιριάζουν πλέον με τον κανόνα του πακέτου — ανοίξτε Επεξεργασία πακέτου και αποθηκεύστε</value></data>
+  <data name="FullChoiceHint" xml:space="preserve"><value>Σταθμοί όπου όλες οι επιλογές είναι ενεργές και διαθέσιμες αυτή τη στιγμή.</value></data>
+  <data name="FullChoiceStations" xml:space="preserve"><value>{0}/{1} σταθμοί με πλήρη επιλογή</value></data>
+  <data name="ReducedChoiceSomewhere" xml:space="preserve"><value>Μειωμένη επιλογή σε κάποιους σταθμούς</value></data>
+  <data name="PackageStations" xml:space="preserve"><value>Σταθμοί &amp; απόθεμα ανά επιλογή</value></data>
+  <data name="NewOption" xml:space="preserve"><value>Νέα επιλογή σε αυτό το πακέτο</value></data>
+  <data name="EditPackage" xml:space="preserve"><value>Επεξεργασία πακέτου</value></data>
+  <data name="Ungroup" xml:space="preserve"><value>Κατάργηση ομαδοποίησης</value></data>
+  <data name="PackageBadge" xml:space="preserve"><value>Πακέτο: {0}</value></data>
+  <data name="PackageBadgeHint" xml:space="preserve"><value>Ο κανόνας, τα όρια, οι ημερομηνίες και οι σταθμοί ορίζονται από το πακέτο.</value></data>
+  <data name="NewPackageTitle" xml:space="preserve"><value>Νέο πακέτο προσφορών</value></data>
+  <data name="EditPackageTitle" xml:space="preserve"><value>Επεξεργασία πακέτου — {0}</value></data>
+  <data name="PackageStationsTitle" xml:space="preserve"><value>Σταθμοί &amp; απόθεμα — {0}</value></data>
+  <data name="NewOptionTitle" xml:space="preserve"><value>Νέα επιλογή στο {0}</value></data>
+  <data name="UngroupConfirm" xml:space="preserve"><value>Κατάργηση ομαδοποίησης «{0}»; Οι προσφορές παραμένουν ως έχουν και γίνονται ξανά ανεξάρτητες. Δεν είναι δυνατό αν το πακέτο έχει εκδώσει κουπόνια ή έχει καμπάνιες.</value></data>
+  <data name="UngroupConfirmTitle" xml:space="preserve"><value>Κατάργηση ομαδοποίησης</value></data>
+  <data name="Toast_Ungrouped" xml:space="preserve"><value>Η ομαδοποίηση καταργήθηκε</value></data>
+  <data name="Toast_UngroupHasHistory" xml:space="preserve"><value>Το πακέτο έχει ήδη κουπόνια ή καμπάνιες και διατηρείται για τις αναφορές. Απενεργοποιήστε το.</value></data>
+  <data name="Toast_UngroupFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η κατάργηση της ομαδοποίησης</value></data>
+</root>

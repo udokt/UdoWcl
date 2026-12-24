@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="RuleName" xml:space="preserve"><value>Rule Name *</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="TriggerType" xml:space="preserve"><value>Trigger Type</value></data>
+  <data name="PerEuro" xml:space="preserve"><value>Per Euro (€)</value></data>
+  <data name="PerLitre" xml:space="preserve"><value>Per Litre (L)</value></data>
+  <data name="BirthdayBonus" xml:space="preserve"><value>Birthday Bonus</value></data>
+  <data name="RegistrationBonus" xml:space="preserve"><value>Registration Bonus</value></data>
+  <data name="ReferralBonus" xml:space="preserve"><value>Referral Bonus</value></data>
+  <data name="BasePointsPerUnit" xml:space="preserve"><value>Base Points / Unit</value></data>
+  <data name="Multiplier" xml:space="preserve"><value>Multiplier</value></data>
+  <data name="BonusPoints" xml:space="preserve"><value>Bonus Points</value></data>
+  <data name="Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="ValidFrom" xml:space="preserve"><value>Valid From</value></data>
+  <data name="ValidTo" xml:space="preserve"><value>Valid To</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="FuelCodes" xml:space="preserve"><value>Fuel Codes</value></data>
+  <data name="LeaveEmptyAppliesToAll" xml:space="preserve"><value>leave empty = applies to all</value></data>
+  <data name="ClickToRemove" xml:space="preserve"><value>Click to remove</value></data>
+  <data name="RegisteredFuelCodesHint" xml:space="preserve"><value>Registered fuel codes</value></data>
+  <data name="CustomFuelCodesHint" xml:space="preserve"><value>Custom fuel codes</value></data>
+  <data name="FuelCodePlaceholder" xml:space="preserve"><value>e.g. ΠΕΤΡΕΛΑΙΟ, ΑΜΟΛΥΒΔΗ, LPG</value></data>
+  <data name="AddCustom" xml:space="preserve"><value>Add Custom</value></data>
+  <data name="FuelCodeExactMatchHint" xml:space="preserve"><value>Must match exactly the fuel name shown on the receipt scan result.</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="RuleNameRequired" xml:space="preserve"><value>Rule name is required.</value></data>
+  <data name="RuleSaved" xml:space="preserve"><value>Rule saved.</value></data>
+  <data name="FailedToSaveRule" xml:space="preserve"><value>Failed to save rule.</value></data>
+  <data name="ExcludedStores" xml:space="preserve"><value>Excluded stores</value></data>
+  <data name="ExcludedStoresHint" xml:space="preserve"><value>empty = all stores. Excluded stores use the next matching rule.</value></data>
+</root>

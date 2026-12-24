@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "style": "marketing",
+  "note": "Business/domain vocabulary kept separate from technical vocabulary so the chatbot understands UdoWcl, not source code.",
+  "businessVocabulary": [
+    { "term": "Member", "meaning": "A customer enrolled in a retailer loyalty programme who uses the mobile app.", "related": ["Points", "Tier", "Rewards"] },
+    { "term": "Operator", "meaning": "A retailer staff member who manages the programme for their brand.", "related": ["Back Office", "Configuration"] },
+    { "term": "Platform Administrator", "meaning": "A person who manages the whole platform across all brands.", "related": ["Multi-Brand"] },
+    { "term": "Points", "meaning": "The loyalty currency customers earn and spend.", "related": ["Earning", "Redemption", "Expiry"] },
+    { "term": "Receipt Scanning", "meaning": "Scanning a purchase receipt in the app to earn points.", "related": ["Validation", "Fraud Prevention"] },
+    { "term": "Receipt Validation", "meaning": "Checking a receipt against official data to confirm it is genuine.", "related": ["Fraud Prevention"] },
+    { "term": "Reward", "meaning": "Something obtained by spending points, such as a discount or free item.", "related": ["Redemption", "Coupon"] },
+    { "term": "Redemption", "meaning": "Exchanging points for a reward or coupon.", "related": ["Points", "Reward"] },
+    { "term": "Tier", "meaning": "A loyalty level based on customer activity.", "related": ["Upgrade", "Downgrade"] },
+    { "term": "Reward Scheme", "meaning": "The overall set of earning and redemption rules a retailer configures.", "related": ["Points Rule", "Configuration"] },
+    { "term": "Points Rule", "meaning": "A rule that determines how many points a purchase earns.", "related": ["Earning"] },
+    { "term": "Special Offer", "meaning": "A coupon-based, time-limited promotion.", "related": ["Coupon", "Promotion"] },
+    { "term": "Promotion", "meaning": "An in-app promotional card on the home screen.", "related": ["Special Offer"] },
+    { "term": "Campaign", "meaning": "A targeted SMS or email message to a customer segment.", "related": ["Audience", "Control Group", "Results"] },
+    { "term": "Audience", "meaning": "The group a campaign targets, defined by filters.", "related": ["Campaign"] },
+    { "term": "Control Group", "meaning": "Customers excluded from a campaign so impact can be measured.", "related": ["Campaign Results"] },
+    { "term": "Campaign Results", "meaning": "The measured additional sales a campaign produced versus the control group.", "related": ["Control Group"] },
+    { "term": "Consent", "meaning": "A customer agreement to receive marketing on a specific channel.", "related": ["Privacy", "Preferences"] },
+    { "term": "Blacklisted Business", "meaning": "A business whose receipts are blocked from earning points.", "related": ["Fraud Prevention"] },
+    { "term": "Welcome Bonus", "meaning": "Points granted automatically when a customer joins.", "related": ["Bonus"] },
+    { "term": "Birthday Bonus", "meaning": "Points granted automatically on a customer birthday.", "related": ["Bonus"] },
+    { "term": "Points Expiry", "meaning": "Automatic removal of points after a set period.", "related": ["Redemption"] },
+    { "term": "Multi-Brand", "meaning": "Running several separate retailer brands on one platform.", "related": ["Brand Separation"] },
+    { "term": "Back Office", "meaning": "The web control centre retailers use to run the programme.", "related": ["Operator", "Configuration"] }
+  ]
+}

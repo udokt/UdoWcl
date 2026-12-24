@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+           xmlns:loc="clr-namespace:UdoWcl.MobileApp.Helpers"
+             xmlns:vm="clr-namespace:UdoWcl.MobileApp.ViewModels"
+             xmlns:services="clr-namespace:UdoWcl.MobileApp.Services"
+             xmlns:res="clr-namespace:UdoWcl.MobileApp.Resources.Strings"
+             xmlns:controls="clr-namespace:UdoWcl.MobileApp.Controls"
+             x:Class="UdoWcl.MobileApp.Pages.RewardsPage"
+             x:DataType="vm:HomeViewModel"
+             Shell.NavBarIsVisible="True"
+             Title="{loc:Translate Home_AvailableRewards}">
+
+    <ContentPage.Resources>
+        <!-- Shared reward card template, one cell of the 2-column grid -->
+        <DataTemplate x:Key="RewardCardTemplate" x:DataType="services:RewardTypeResult">
+            <Border Padding="6,0,6,12"
+                    StrokeThickness="0"
+                    BackgroundColor="Transparent">
+                <Border StrokeShape="RoundRectangle 14"
+                        StrokeThickness="1"
+                        Stroke="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                        Padding="0">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ShowRewardDetailCommand}"
+                                              CommandParameter="{Binding .}"/>
+                    </Border.GestureRecognizers>
+                    <Grid RowDefinitions="130,Auto">
+                        <Grid Grid.Row="0"
+                              BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"
+                              IsClippedToBounds="True">
+                            <Image Aspect="AspectFill" VerticalOptions="Fill" HorizontalOptions="Fill" IsVisible="{Binding HasImage}">
+                                <Image.Source>
+                                    <UriImageSource Uri="{Binding ThumbnailOrImageUrl}" CachingEnabled="True" CacheValidity="1:00:00"/>
+                                </Image.Source>
+                            </Image>
+                            <Label Text="&#9733;" FontSize="34" TextColor="{StaticResource Accent}"
+                                   HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding ShowEmoji}"/>
+                            <Border IsVisible="{Binding BadgeLabel, Converter={StaticResource StringLengthConverter}}"
+                                    StrokeShape="RoundRectangle 6" StrokeThickness="0"
+                                    BackgroundColor="{StaticResource Accent}" Padding="7,3"
+                                    HorizontalOptions="Start" VerticalOptions="Start" Margin="8">
+                                <Label Text="{Binding BadgeLabel}" FontSize="10" FontAttributes="Bold" TextColor="White"/>
+                            </Border>
+                        </Grid>
+                        <VerticalStackLayout Grid.Row="1" Spacing="4" Padding="10,10,10,12">
+                            <Label Text="{Binding Name}" FontSize="13" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                                   LineBreakMode="TailTruncation" MaxLines="1"/>
+                            <Label Text="{Binding ShortDescription}" FontSize="11"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                                   LineBreakMode="TailTruncation" MaxLines="1"
+                                   IsVisible="{Binding ShortDescription, Converter={StaticResource StringLengthConverter}}"/>
+                            <Border StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource AccentTintBackgroundLight}, Dark={StaticResource AccentTintBackgroundDark}}"
+                                    Padding="8,3" HorizontalOptions="Start" Margin="0,2,0,0">
+                                <Label FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Primary}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="&#9733; "/>
+                                            <Span Text="{Binding PointsCost}"/>
+                                            <Span Text=" "/>
+                                            <Span Text="{loc:Translate Home_Pts}"/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+            </Border>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}">
+        <!-- Single virtualizing scroller: only the visible rows are realized, so open
+             time no longer grows with the size of the reward catalog. -->
+        <CollectionView ItemsSource="{Binding RewardGroups}"
+                        IsGrouped="True"
+                        ItemTemplate="{StaticResource RewardCardTemplate}"
+                        ItemSizingStrategy="MeasureFirstItem"
+                        Margin="14,8,14,24">
+
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="2"/>
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="vm:CategoryRewardSection">
+                    <Label Text="{Binding CategoryName}" Style="{StaticResource H2}" Margin="6,12,6,4"/>
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+
+            <CollectionView.EmptyView>
+                <Grid Padding="0,8,0,0">
+                    <!-- Skeleton placeholders while the catalog is loading -->
+                    <FlexLayout IsVisible="{Binding ShowForEveryoneSkeleton}"
+                                Wrap="Wrap" Direction="Row" JustifyContent="Start" AlignItems="Start">
+                        <controls:RewardCardSkeleton FlexLayout.Basis="50%"/>
+                        <controls:RewardCardSkeleton FlexLayout.Basis="50%"/>
+                        <controls:RewardCardSkeleton FlexLayout.Basis="50%"/>
+                        <controls:RewardCardSkeleton FlexLayout.Basis="50%"/>
+                        <controls:RewardCardSkeleton FlexLayout.Basis="50%"/>
+                        <controls:RewardCardSkeleton FlexLayout.Basis="50%"/>
+                    </FlexLayout>
+
+                    <controls:EmptyStateView Icon="&#9733;"
+                                             IsVisible="{Binding ShowNoRewardsMessage}"
+                                             Message="{loc:Translate Home_NoRewards}"
+                                             Hint="{loc:Translate Home_NoRewardsHint}"
+                                             ContainerMargin="6,4,6,12"/>
+                </Grid>
+            </CollectionView.EmptyView>
+
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

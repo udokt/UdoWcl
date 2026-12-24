@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="Receipts" xml:space="preserve"><value>Receipts</value></data>
+  <data name="ScanHistoryComingSoon" xml:space="preserve"><value>Scan history coming soon.</value></data>
+  <data name="TotalCount" xml:space="preserve"><value>{0} total</value></data>
+  <data name="From" xml:space="preserve"><value>From</value></data>
+  <data name="To" xml:space="preserve"><value>To</value></data>
+  <data name="Store" xml:space="preserve"><value>Store</value></data>
+  <data name="Member" xml:space="preserve"><value>Member</value></data>
+  <data name="MemberSearchPlaceholder" xml:space="preserve"><value>Name or mobile</value></data>
+  <data name="Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="KpiReceipts" xml:space="preserve"><value>Receipts</value></data>
+  <data name="KpiTotalAmount" xml:space="preserve"><value>Total amount</value></data>
+  <data name="KpiPointsAwarded" xml:space="preserve"><value>Points awarded</value></data>
+  <data name="KpiAverageTicket" xml:space="preserve"><value>Average ticket</value></data>
+  <data name="FailedToLoad" xml:space="preserve"><value>Failed to load receipts.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="NoReceiptsMatch" xml:space="preserve"><value>No receipts match these filters.</value></data>
+  <data name="ColDate" xml:space="preserve"><value>Receipt date</value></data>
+  <data name="ColScanDate" xml:space="preserve"><value>Scan date</value></data>
+  <data name="ColStore" xml:space="preserve"><value>Store</value></data>
+  <data name="ColMember" xml:space="preserve"><value>Member</value></data>
+  <data name="ColAmount" xml:space="preserve"><value>Amount</value></data>
+  <data name="ColPoints" xml:space="preserve"><value>Points</value></data>
+  <data name="ColPointsRule" xml:space="preserve"><value>Points rule</value></data>
+  <data name="ColSource" xml:space="preserve"><value>Source</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="PageXofY" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="PerPage" xml:space="preserve"><value>{0} / page</value></data>
+  <data name="DetailTitle" xml:space="preserve"><value>Receipt {0}</value></data>
+  <data name="TaxMachine" xml:space="preserve"><value>Tax machine</value></data>
+  <data name="Provider" xml:space="preserve"><value>Provider</value></data>
+  <data name="GoToMember" xml:space="preserve"><value>Go to member</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="SourcePosTerminal" xml:space="preserve"><value>POS terminal</value></data>
+  <data name="SourceAndroidApp" xml:space="preserve"><value>Android app</value></data>
+  <data name="SourceIosApp" xml:space="preserve"><value>iOS app</value></data>
+  <data name="SourceWebOperator" xml:space="preserve"><value>Web (operator)</value></data>
+  <data name="SourceWebMember" xml:space="preserve"><value>Web (member)</value></data>
+</root>

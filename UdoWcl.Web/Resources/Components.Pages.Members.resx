@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="Members" xml:space="preserve"><value>Members</value></data>
+  <data name="MembersShort" xml:space="preserve"><value>members</value></data>
+  <data name="SearchNameOrMobile" xml:space="preserve"><value>Search name or mobile…</value></data>
+  <data name="AllSources" xml:space="preserve"><value>All sources</value></data>
+  <data name="ViaStore" xml:space="preserve"><value>Via store</value></data>
+  <data name="SelfRegistered" xml:space="preserve"><value>Self-registered</value></data>
+  <data name="All" xml:space="preserve"><value>All</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="AllTiers" xml:space="preserve"><value>All tiers</value></data>
+  <data name="NoTier" xml:space="preserve"><value>No tier</value></data>
+  <data name="NoMembersFoundForFilters" xml:space="preserve"><value>No members match these filters.</value></data>
+  <data name="NoMembersYet" xml:space="preserve"><value>No members yet. Members appear here once they register in the app or at a store.</value></data>
+  <data name="Prev" xml:space="preserve"><value>Prev</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="PageOf" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="FailedToLoadMembers" xml:space="preserve"><value>Failed to load members. Please try again.</value></data>
+  <data name="FailedToLoadTiers" xml:space="preserve"><value>Failed to load tiers.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="RegStore" xml:space="preserve"><value>Registration store</value></data>
+  <data name="AllStores" xml:space="preserve"><value>All stores</value></data>
+  <data name="FailedToLoadStores" xml:space="preserve"><value>Failed to load stores.</value></data>
+  <data name="PurchaseStore" xml:space="preserve"><value>Purchased at store</value></data>
+  <data name="RegSource" xml:space="preserve"><value>Registration</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Tier" xml:space="preserve"><value>Tier</value></data>
+  <data name="Filters" xml:space="preserve"><value>Filters</value></data>
+  <data name="FiltersCount" xml:space="preserve"><value>Filters ({0})</value></data>
+  <data name="ResetFilters" xml:space="preserve"><value>Reset filters</value></data>
+  <data name="RemoveFilter" xml:space="preserve"><value>Remove filter {0}</value></data>
+  <data name="SortBy" xml:space="preserve"><value>Sort by</value></data>
+  <data name="SortNewest" xml:space="preserve"><value>Newest first</value></data>
+  <data name="SortPoints" xml:space="preserve"><value>Most points</value></data>
+  <data name="SortName" xml:space="preserve"><value>Name (A-Z)</value></data>
+  <data name="ColMember" xml:space="preserve"><value>Member</value></data>
+  <data name="ColPoints" xml:space="preserve"><value>Points</value></data>
+  <data name="ColRegistered" xml:space="preserve"><value>Registered</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="LifetimePoints" xml:space="preserve"><value>{0} lifetime</value></data>
+  <data name="DeletionOn" xml:space="preserve"><value>Deletion on {0}</value></data>
+  <data name="DeletionPending" xml:space="preserve"><value>Deletion pending</value></data>
+  <data name="ShowingRange" xml:space="preserve"><value>Showing {0}–{1} of {2}</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading members…</value></data>
+  <data name="SelectCompanyFirst" xml:space="preserve"><value>Select a company from the header to see its members.</value></data>
+</root>

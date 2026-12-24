@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="RewardName" xml:space="preserve"><value>Όνομα Ανταμοιβής *</value></data>
+  <data name="Description" xml:space="preserve"><value>Περιγραφή</value></data>
+  <data name="RewardKind" xml:space="preserve"><value>Τύπος Ανταμοιβής</value></data>
+  <data name="RewardKindDiscount" xml:space="preserve"><value>Έκπτωση (€ μείωση)</value></data>
+  <data name="RewardKindCoupon" xml:space="preserve"><value>Κουπόνι (παραγόμενος κωδικός)</value></data>
+  <data name="TierRestriction" xml:space="preserve"><value>Περιορισμός Επιπέδου</value></data>
+  <data name="AllTiers" xml:space="preserve"><value>Όλα τα επίπεδα</value></data>
+  <data name="PointsCost" xml:space="preserve"><value>Κόστος Πόντων *</value></data>
+  <data name="EuroValue" xml:space="preserve"><value>Αξία €</value></data>
+  <data name="FundedCost" xml:space="preserve"><value>Πραγματικό Κόστος (€)</value></data>
+  <data name="FundedCostHint" xml:space="preserve"><value>Το δικό σας μερίδιο σε μια επιδότηση που μοιράζεται το κόστος, π.χ. €2 από έκπτωση καυσίμου €4. Χρησιμοποιείται για το ROI των καμπανιών.</value></data>
+  <data name="EstimatedCost" xml:space="preserve"><value>Εκτιμώμενο Κόστος (€)</value></data>
+  <data name="EstimatedCostHint" xml:space="preserve"><value>Εκτιμώμενο κόστος αγοράς του δώρου. Το πραγματικό κόστος καταγράφεται αυτόματα κατά την αποστολή.</value></data>
+  <data name="MaxRedemptions" xml:space="preserve"><value>Μέγ. Εξαργυρώσεις</value></data>
+  <data name="MaxIssuedPerMemberDay" xml:space="preserve"><value>Μέγ. Εκδόσεις / Μέλος / Ημέρα</value></data>
+  <data name="Unlimited" xml:space="preserve"><value>Απεριόριστο</value></data>
+  <data name="ValidFrom" xml:space="preserve"><value>Ισχύει Από</value></data>
+  <data name="ValidTo" xml:space="preserve"><value>Ισχύει Έως</value></data>
+  <data name="TermsAndConditions" xml:space="preserve"><value>Όροι &amp; Προϋποθέσεις</value></data>
+  <data name="Active" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="ImageUrl" xml:space="preserve"><value>URL Εικόνας (πλήρης — για αναλυτική προβολή)</value></data>
+  <data name="ThumbnailUrl" xml:space="preserve"><value>URL Μικρογραφίας (200×200 px — για κάρτα αρχικής)</value></data>
+  <data name="BadgeLabel" xml:space="preserve"><value>Ετικέτα Σήματος</value></data>
+  <data name="ShortDescription" xml:space="preserve"><value>Σύντομη Περιγραφή</value></data>
+  <data name="SvgIcon" xml:space="preserve"><value>Εικονίδιο SVG (Καρτέλα 1 - Για Όλους - επικόλληση SVG)</value></data>
+  <data name="SendSmsOnRedemption" xml:space="preserve"><value>Αποστολή SMS στο μέλος κατά την εξαργύρωση</value></data>
+  <data name="Save" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Άκυρο</value></data>
+  <data name="RewardNameRequired" xml:space="preserve"><value>Το όνομα ανταμοιβής είναι υποχρεωτικό.</value></data>
+  <data name="RewardTypeSaved" xml:space="preserve"><value>Ο τύπος ανταμοιβής αποθηκεύτηκε.</value></data>
+  <data name="FailedToSave" xml:space="preserve"><value>Αποτυχία αποθήκευσης τύπου ανταμοιβής.</value></data>
+</root>

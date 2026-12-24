@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0",
+  "style": "marketing",
+  "roles": [
+    {
+      "id": "ROLE-MEMBER",
+      "name": "Member (Customer)",
+      "uses": ["MobileApp"],
+      "can": ["Join programme", "Sign in with one-time code", "Scan receipts", "Earn points", "Redeem rewards", "View tier and history", "Receive offers", "Manage consent", "Delete account"],
+      "cannot": ["See other customers data", "Change programme rules", "Access back office"],
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "ROLE-OPERATOR",
+      "name": "Retail Operator",
+      "uses": ["BackOffice"],
+      "scope": "Own brand only",
+      "can": ["Manage stores and points of sale", "Manage members", "Configure rewards, rules, tiers", "Create and send campaigns", "Create special offers and promotions", "View results and reports"],
+      "cannot": ["See or affect other brands"],
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "ROLE-ADMIN",
+      "name": "Platform Administrator",
+      "uses": ["BackOffice"],
+      "scope": "All brands",
+      "can": ["Everything an operator can, across all brands", "Onboard new retailer brands", "Platform-wide oversight"],
+      "confidence": "Confirmed"
+    }
+  ],
+  "permissionMatrix": [
+    { "capability": "Scan receipts / earn points", "member": true, "operator": false, "admin": false },
+    { "capability": "Redeem rewards", "member": true, "operator": false, "admin": false },
+    { "capability": "Manage own profile and consent", "member": true, "operator": false, "admin": false },
+    { "capability": "Delete own account", "member": true, "operator": false, "admin": false },
+    { "capability": "Manage members", "member": false, "operator": "own-brand", "admin": "all-brands" },
+    { "capability": "Manage stores and points of sale", "member": false, "operator": "own-brand", "admin": "all-brands" },
+    { "capability": "Configure rewards, rules, tiers", "member": false, "operator": "own-brand", "admin": "all-brands" },
+    { "capability": "Create and measure campaigns", "member": false, "operator": "own-brand", "admin": "all-brands" },
+    { "capability": "Create special offers and promotions", "member": false, "operator": "own-brand", "admin": "all-brands" },
+    { "capability": "Onboard new brands", "member": false, "operator": false, "admin": true }
+  ]
+}

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<mct:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+           xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+           xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+           xmlns:loc="clr-namespace:UdoWcl.MobileApp.Helpers"
+           xmlns:vm="clr-namespace:UdoWcl.MobileApp.ViewModels"
+           x:Class="UdoWcl.MobileApp.Popups.ReceiptPopup"
+           x:DataType="vm:ReceiptPopupViewModel"
+           CanBeDismissedByTappingOutsideOfPopup="True"
+           BackgroundColor="{StaticResource Surface}"
+           WidthRequest="280"
+           HeightRequest="300">
+
+    <Grid Padding="16" RowDefinitions="Auto,*,Auto" RowSpacing="8">
+
+        <Label Grid.Row="0"
+               Text="{Binding Title}"
+               FontSize="16"
+               FontAttributes="Bold"
+               TextColor="{StaticResource TextPrimary}"
+               HorizontalOptions="Center"/>
+
+        <ScrollView Grid.Row="1">
+            <Label Text="{Binding Message}"
+                   TextType="Html"
+                   FontSize="13"
+                   TextColor="{StaticResource TextSecondary}"
+                   LineBreakMode="WordWrap"
+                   HorizontalOptions="Fill"/>
+        </ScrollView>
+
+        <Button Grid.Row="2"
+                Text="{loc:Translate Common_OK}"
+                Command="{Binding CloseCommand}"
+                Style="{StaticResource PrimaryButton}"
+                HorizontalOptions="Center"
+                WidthRequest="100"/>
+
+    </Grid>
+</mct:Popup>

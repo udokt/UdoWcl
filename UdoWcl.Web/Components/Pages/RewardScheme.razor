@@ -1,0 +1,344 @@
+@page "/companies/{CompanyId:int}/reward-scheme"
+@layout DashboardLayout
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.RewardScheme> L
+@using System.Net.Http.Json
+@using UdoWcl.Web.Models
+@using Microsoft.Extensions.Localization
+
+<PageTitle>@L["RewardScheme"] &mdash; udo</PageTitle>
+
+<div class="rs-header">
+    <div class="rs-header-icon">
+        <FluentIcon Value="@(new Icons.Filled.Size24.StarSettings())" Color="Color.Accent" />
+    </div>
+    <div class="rs-header-text">
+        <h1>@L["RewardSchemeSettings"]</h1>
+        <p>@L["RewardSchemeSubtitle"]</p>
+    </div>
+    @if (!_loading)
+    {
+        <FluentBadge Appearance="Appearance.Neutral"
+                     Class="@(_model.IsActive ? "rs-status-badge rs-status-active" : "rs-status-badge rs-status-inactive")">
+            <FluentIcon Value="@(new Icons.Filled.Size16.Circle())" Slot="start" />
+            @(_model.IsActive ? L["SchemeActive"] : L["SchemeInactive"])
+        </FluentBadge>
+    }
+</div>
+
+@if (_loading)
+{
+    <div class="rs-loading">
+        <FluentProgressRing />
+    </div>
+}
+else
+{
+    <EditForm Model="_model" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+
+        <div class="rs-grid">
+
+            @* ── Branding ── *@
+            <section class="rs-card">
+                <header class="rs-card-header">
+                    <span class="rs-card-icon"><FluentIcon Value="@(new Icons.Regular.Size20.Tag())" /></span>
+                    <div>
+                        <h3>@L["Branding"]</h3>
+                        <p>@L["BrandingDescription"]</p>
+                    </div>
+                </header>
+                <div class="rs-card-body">
+                    <div class="rs-field-grid rs-field-grid-1">
+                        <FluentTextField @bind-Value="_model.PointsCurrencyName"
+                                         Label="@L["PointsCurrencyName"]"
+                                         Placeholder="@L["PointsCurrencyNamePlaceholder"]"
+                                         Style="width:100%" />
+                    </div>
+                </div>
+            </section>
+            @* ── Tier & Status ── *@
+            <section class="rs-card">
+                <header class="rs-card-header">
+                    <span class="rs-card-icon"><FluentIcon Value="@(new Icons.Regular.Size20.Trophy())" /></span>
+                    <div>
+                        <h3>@L["TierAndStatus"]</h3>
+                        <p>@L["TierAndStatusDescription"]</p>
+                    </div>
+                </header>
+                <div class="rs-card-body">
+                    <div class="rs-toggle-list">
+                        <label class="rs-toggle-row">
+                            <FluentSwitch @bind-Value="_model.AutoUpgradeTier" />
+                            <span>@L["AutoUpgradeTier"]</span>
+                        </label>
+                        <label class="rs-toggle-row">
+                            <FluentSwitch @bind-Value="_model.AutoDowngradeTier" />
+                            <span>@L["AutoDowngradeTier"]</span>
+                        </label>
+                        <label class="rs-toggle-row">
+                            <FluentSwitch @bind-Value="_model.IsActive" />
+                            <span>@L["SchemeActive"]</span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            @* ── Earning Defaults ── *@
+            <section class="rs-card">
+                <header class="rs-card-header">
+                    <span class="rs-card-icon"><FluentIcon Value="@(new Icons.Regular.Size20.MoneyHand())" /></span>
+                    <div>
+                        <h3>@L["EarningDefaults"]</h3>
+                        <p>@L["EarningDefaultsDescription"]</p>
+                    </div>
+                </header>
+                <div class="rs-card-body">
+                    <div class="rs-field-grid">
+                        <FluentNumberField @bind-Value="_model.DefaultPointsPerEuro"
+                                           Label="@L["DefaultPointsPerEuro"]" Min="0" Step="0.1" Style="width:100%" />
+                        <FluentNumberField @bind-Value="_model.DefaultPointsPerLitre"
+                                           Label="@L["DefaultPointsPerLitre"]" Min="0" Step="0.1" Style="width:100%" />
+                        <FluentNumberField @bind-Value="_model.MinReceiptValueEuro"
+                                           Label="@L["MinReceiptValueEuro"]" Min="0" Step="0.01" Style="width:100%" />
+                        <div class="rs-field-with-hint">
+                            <FluentNumberField @bind-Value="_model.MaxReceiptsPerDay"
+                                               Label="@L["MaxReceiptsPerDay"]" Min="1"
+                                               Placeholder="@L["Unlimited"]" Style="width:100%" />
+                            <p class="rs-hint">@L["LimitByReceiptDateHint"]</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            @* ── Receipt Eligibility ── *@
+            <section class="rs-card">
+                <header class="rs-card-header">
+                    <span class="rs-card-icon"><FluentIcon Value="@(new Icons.Regular.Size20.CalendarArrowCounterclockwise())" /></span>
+                    <div>
+                        <h3>@L["ReceiptEligibility"]</h3>
+                        <p>@L["ReceiptEligibilityDescription"]</p>
+                    </div>
+                </header>
+                <div class="rs-card-body">
+                    <div class="rs-field-grid rs-field-grid-1">
+                        <div class="rs-field-with-hint">
+                            <FluentNumberField @bind-Value="_model.MaxReceiptAgeDaysBeforeRegistration"
+                                               Label="@L["MaxReceiptAgeDaysBeforeRegistration"]" Min="0"
+                                               Placeholder="@L["Unrestricted"]" Style="width:100%" />
+                            <p class="rs-hint">@L["MaxReceiptAgeDaysBeforeRegistrationHint"]</p>
+                        </div>
+                        <div class="rs-field-with-hint">
+                            <FluentNumberField @bind-Value="_model.MaxReceiptAgeDays"
+                                               Label="@L["MaxReceiptAgeDays"]" Min="0"
+                                               Placeholder="@L["Unrestricted"]" Style="width:100%" />
+                            <p class="rs-hint">@L["MaxReceiptAgeDaysHint"]</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            @* ── AADE Small Receipt Cap ── *@
+            <section class="rs-card">
+                <header class="rs-card-header">
+                    <span class="rs-card-icon"><FluentIcon Value="@(new Icons.Regular.Size20.ReceiptMoney())" /></span>
+                    <div>
+                        <h3>@L["AadeSmallReceiptCap"]</h3>
+                        <p>@L["AadeSmallReceiptCapDescription"]</p>
+                    </div>
+                </header>
+                <div class="rs-card-body">
+                    <div class="rs-field-grid">
+                        <div class="rs-field-with-hint">
+                            <FluentNumberField @bind-Value="_model.AadeSmallReceiptMaxPerDay"
+                                               Label="@L["AadeSmallReceiptMaxPerDay"]" Min="1"
+                                               Placeholder="@L["Unrestricted"]" Style="width:100%" />
+                            <p class="rs-hint">@L["AadeSmallReceiptMaxPerDayHint"]</p>
+                        </div>
+                        <FluentNumberField @bind-Value="_model.AadeSmallReceiptThresholdEuro"
+                                           Label="@L["AadeSmallReceiptThresholdEuro"]" Min="0" Step="0.5" Style="width:100%" />
+                    </div>
+                </div>
+            </section>
+
+            @* ── Redemption ── *@
+            <section class="rs-card">
+                <header class="rs-card-header">
+                    <span class="rs-card-icon"><FluentIcon Value="@(new Icons.Regular.Size20.Gift())" /></span>
+                    <div>
+                        <h3>@L["Redemption"]</h3>
+                        <p>@L["RedemptionDescription"]</p>
+                    </div>
+                </header>
+                <div class="rs-card-body">
+                    <div class="rs-field-grid">
+                        <FluentNumberField @bind-Value="_model.MinPointsToRedeem"
+                                           Label="@L["MinPointsToRedeem"]" Min="0" Style="width:100%" />
+                        <FluentNumberField @bind-Value="_model.RedeemStepPoints"
+                                           Label="@L["RedeemStep"]" Min="1" Style="width:100%" />
+                        <div class="rs-field-with-hint">
+                            <FluentNumberField @bind-Value="_model.EuroPerPoint"
+                                               Label="@L["EuroPerPoint"]" Min="0" Step="0.01" Style="width:100%" />
+                            <p class="rs-hint">@L["EuroPerPointHint"]</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            @* ── Points Behaviour ── *@
+            <section class="rs-card">
+                <header class="rs-card-header">
+                    <span class="rs-card-icon"><FluentIcon Value="@(new Icons.Regular.Size20.CalendarClock())" /></span>
+                    <div>
+                        <h3>@L["PointsBehaviour"]</h3>
+                        <p>@L["PointsBehaviourDescription"]</p>
+                    </div>
+                </header>
+                <div class="rs-card-body">
+                    <div class="rs-field-grid">
+                        <FluentSelect TOption="string" @bind-Value="_model.ExpiryPolicy"
+                                      Label="@L["ExpiryPolicy"]" Style="width:100%">
+                            <FluentOption TOption="string" Value="None">@L["ExpiryPolicyNone"]</FluentOption>
+                            <FluentOption TOption="string" Value="Rolling">@L["ExpiryPolicyRolling"]</FluentOption>
+                            <FluentOption TOption="string" Value="Anniversary">@L["ExpiryPolicyAnniversary"]</FluentOption>
+                        </FluentSelect>
+                        @if (_model.ExpiryPolicy != "None")
+                        {
+                            <FluentNumberField @bind-Value="_model.ExpiryMonths"
+                                               Label="@L["ExpiryMonths"]" Min="1" Style="width:100%" />
+                        }
+                        <FluentSelect TOption="string" @bind-Value="_model.PointsRoundingMode"
+                                      Label="@L["PointsRounding"]" Style="width:100%">
+                            <FluentOption TOption="string" Value="Down">@L["PointsRoundingDown"]</FluentOption>
+                            <FluentOption TOption="string" Value="Up">@L["PointsRoundingUp"]</FluentOption>
+                        </FluentSelect>
+                    </div>
+                </div>
+            </section>
+
+
+            @* ── AADE Verification ── *@
+            <section class="rs-card">
+                <header class="rs-card-header">
+                    <span class="rs-card-icon"><FluentIcon Value="@(new Icons.Regular.Size20.ShieldCheckmark())" /></span>
+                    <div>
+                        <h3>@L["AadeVerification"]</h3>
+                        <p>@L["AadeVerificationDescription"]</p>
+                    </div>
+                </header>
+                <div class="rs-card-body">
+                    <div class="rs-field-grid rs-field-grid-1">
+                        <div class="rs-field-with-hint">
+                            <FluentNumberField @bind-Value="_model.AadeRetryMaxCount"
+                                               Label="@L["AadeRetryMaxCount"]" Min="1" Max="100" Style="width:100%" />
+                            <p class="rs-hint">@L["AadeRetryMaxCountHint"]</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        @* ── Save bar ── *@
+        <div class="rs-save-bar">
+            <span class="rs-save-bar-text">@L["SaveBarHint"]</span>
+            <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent"
+                          IconStart="@(new Icons.Regular.Size16.Save())">
+                @L["SaveSettings"]
+            </FluentButton>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int CompanyId { get; set; }
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private RewardSchemeModel _model = new();
+    private bool _loading = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var res = await ApiClient.GetRewardSchemeAsync(CompanyId);
+        if (res.IsSuccessStatusCode)
+        {
+            var wrapper = await res.Content.ReadFromJsonAsync<ApiWrapper<RewardSchemeDto>>();
+            if (wrapper?.Data is { } s)
+            {
+                _model.PointsCurrencyName    = s.PointsCurrencyName;
+                _model.IsActive              = s.IsActive;
+                _model.DefaultPointsPerEuro  = s.DefaultPointsPerEuro;
+                _model.DefaultPointsPerLitre = s.DefaultPointsPerLitre;
+                _model.MinReceiptValueEuro   = s.MinReceiptValueEuro;
+                _model.MaxReceiptsPerDay     = s.MaxReceiptsPerDay;
+                _model.MaxReceiptAgeDaysBeforeRegistration = s.MaxReceiptAgeDaysBeforeRegistration;
+                _model.MaxReceiptAgeDays     = s.MaxReceiptAgeDays;
+                _model.AadeSmallReceiptMaxPerDay     = s.AadeSmallReceiptMaxPerDay;
+                _model.AadeSmallReceiptThresholdEuro = s.AadeSmallReceiptThresholdEuro;
+                _model.MinPointsToRedeem     = s.MinPointsToRedeem;
+                _model.RedeemStepPoints      = s.RedeemStepPoints;
+                _model.EuroPerPoint          = s.EuroPerPoint;
+                _model.ExpiryPolicy          = s.ExpiryPolicy;
+                _model.ExpiryMonths          = s.ExpiryMonths;
+                _model.AutoUpgradeTier       = s.AutoUpgradeTier;
+                _model.AutoDowngradeTier     = s.AutoDowngradeTier;
+                _model.PointsRoundingMode    = s.PointsRoundingMode;
+                _model.AadeRetryMaxCount     = s.AadeRetryMaxCount;
+            }
+        }
+        _loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        var res = await ApiClient.SaveRewardSchemeAsync(CompanyId, new
+        {
+            _model.PointsCurrencyName,
+            _model.IsActive,
+            _model.DefaultPointsPerEuro,
+            _model.DefaultPointsPerLitre,
+            _model.MinReceiptValueEuro,
+            _model.MaxReceiptsPerDay,
+            _model.MaxReceiptAgeDaysBeforeRegistration,
+            _model.MaxReceiptAgeDays,
+            _model.AadeSmallReceiptMaxPerDay,
+            _model.AadeSmallReceiptThresholdEuro,
+            _model.MinPointsToRedeem,
+            _model.RedeemStepPoints,
+            _model.EuroPerPoint,
+            _model.ExpiryPolicy,
+            _model.ExpiryMonths,
+            _model.AutoUpgradeTier,
+            _model.AutoDowngradeTier,
+            _model.PointsRoundingMode,
+            _model.AadeRetryMaxCount
+        });
+        if (res.IsSuccessStatusCode)
+            ToastService.ShowSuccess(L["RewardSchemeSaved"]);
+        else
+            ToastService.ShowError(L["FailedToSave"]);
+    }
+
+    private record RewardSchemeDto(
+        int Id, int CompanyId, string PointsCurrencyName, bool IsActive,
+        decimal DefaultPointsPerEuro, decimal DefaultPointsPerLitre,
+        decimal MinReceiptValueEuro, int? MaxReceiptsPerDay,
+        int MinPointsToRedeem, int RedeemStepPoints,
+        string ExpiryPolicy, int? ExpiryMonths, bool AutoUpgradeTier, bool AutoDowngradeTier,
+        string PointsRoundingMode, int AadeRetryMaxCount = 5, decimal? EuroPerPoint = null,
+        int? MaxReceiptAgeDaysBeforeRegistration = null, int? MaxReceiptAgeDays = null,
+        int? AadeSmallReceiptMaxPerDay = null, decimal AadeSmallReceiptThresholdEuro = 10m);
+    private record ApiWrapper<T>(T? Data);
+}

@@ -1,0 +1,20 @@
+@inject IOptions<SiteBrandOptions> BrandOptions
+
+@if (!string.IsNullOrWhiteSpace(Brand.IosStoreUrl))
+{
+    <a href="@Brand.IosStoreUrl" class="@LinkClass" target="_blank" rel="noopener">
+        <img src="app_store_badge.svg" alt="App Store" />
+    </a>
+}
+@if (!string.IsNullOrWhiteSpace(Brand.AndroidStoreUrl))
+{
+    <a href="@Brand.AndroidStoreUrl" class="@LinkClass" target="_blank" rel="noopener">
+        <img src="google-play-badge-gr.svg" alt="Google Play" />
+    </a>
+}
+
+@code {
+    [Parameter] public string? LinkClass { get; set; }
+
+    private SiteBrandOptions Brand => BrandOptions.Value;
+}

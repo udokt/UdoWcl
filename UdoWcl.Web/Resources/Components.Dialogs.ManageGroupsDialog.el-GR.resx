@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="ManageStoreGroupsTitle" xml:space="preserve"><value>Διαχείριση Ομάδων Καταστημάτων</value></data>
+  <data name="CreateNewGroup" xml:space="preserve"><value>Δημιουργία Νέας Ομάδας</value></data>
+  <data name="GroupName" xml:space="preserve"><value>Όνομα Ομάδας</value></data>
+  <data name="GroupNamePlaceholder" xml:space="preserve"><value>π.χ., Βόρεια Περιοχή</value></data>
+  <data name="Create" xml:space="preserve"><value>Δημιουργία</value></data>
+  <data name="DescriptionOptional" xml:space="preserve"><value>Περιγραφή (προαιρετική)</value></data>
+  <data name="CurrentGroupsFor" xml:space="preserve"><value>Τρέχουσες Ομάδες για "{0}"</value></data>
+  <data name="StoreHasNoGroups" xml:space="preserve"><value>Το κατάστημα δεν ανήκει ακόμη σε καμία ομάδα.</value></data>
+  <data name="StoresCount" xml:space="preserve"><value>{0} καταστήματα</value></data>
+  <data name="Remove" xml:space="preserve"><value>Αφαίρεση</value></data>
+  <data name="AllGroups" xml:space="preserve"><value>Όλες οι Ομάδες</value></data>
+  <data name="NoGroupsCreatedYet" xml:space="preserve"><value>Δεν έχουν δημιουργηθεί ακόμη ομάδες. Δημιουργήστε μία παραπάνω!</value></data>
+  <data name="Added" xml:space="preserve"><value>Προστέθηκε</value></data>
+  <data name="Add" xml:space="preserve"><value>Προσθήκη</value></data>
+  <data name="DeleteGroup" xml:space="preserve"><value>Διαγραφή ομάδας</value></data>
+  <data name="Done" xml:space="preserve"><value>Ολοκλήρωση</value></data>
+  <data name="FailedToLoadGroups" xml:space="preserve"><value>Αποτυχία φόρτωσης ομάδων: {0}</value></data>
+  <data name="GroupNameRequired" xml:space="preserve"><value>Το όνομα ομάδας είναι υποχρεωτικό</value></data>
+  <data name="FailedToCreateGroup" xml:space="preserve"><value>Αποτυχία δημιουργίας ομάδας: {0}</value></data>
+  <data name="ErrorCreatingGroup" xml:space="preserve"><value>Σφάλμα δημιουργίας ομάδας: {0}</value></data>
+  <data name="FailedToAddToGroup" xml:space="preserve"><value>Αποτυχία προσθήκης στην ομάδα: {0}</value></data>
+  <data name="ErrorAddingToGroup" xml:space="preserve"><value>Σφάλμα προσθήκης στην ομάδα: {0}</value></data>
+  <data name="FailedToRemoveFromGroup" xml:space="preserve"><value>Αποτυχία αφαίρεσης από την ομάδα: {0}</value></data>
+  <data name="ErrorRemovingFromGroup" xml:space="preserve"><value>Σφάλμα αφαίρεσης από την ομάδα: {0}</value></data>
+  <data name="FailedToDeleteGroup" xml:space="preserve"><value>Αποτυχία διαγραφής ομάδας: {0}</value></data>
+  <data name="ErrorDeletingGroup" xml:space="preserve"><value>Σφάλμα διαγραφής ομάδας: {0}</value></data>
+</root>

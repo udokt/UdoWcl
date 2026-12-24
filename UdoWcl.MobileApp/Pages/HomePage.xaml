@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+           xmlns:loc="clr-namespace:UdoWcl.MobileApp.Helpers"
+             xmlns:vm="clr-namespace:UdoWcl.MobileApp.ViewModels"
+             xmlns:services="clr-namespace:UdoWcl.MobileApp.Services"
+             xmlns:res="clr-namespace:UdoWcl.MobileApp.Resources.Strings"
+             xmlns:helpers="clr-namespace:UdoWcl.MobileApp.Helpers"
+             x:Class="UdoWcl.MobileApp.Pages.HomePage"
+             x:DataType="vm:HomeViewModel"
+             Title="{loc:Translate Tab_Home}">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <!-- Shared promo/offer card. Both the Promotions row and the Special Offers row
+                 render through this single template so the two surfaces stay visually identical
+                 while remaining independent data sources (Option B). -->
+            <DataTemplate x:Key="PromoCardTemplate" x:DataType="vm:PromoItem">
+                <Border WidthRequest="170" StrokeShape="RoundRectangle 14" StrokeThickness="1"
+                        Stroke="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                        Margin="0,2" Padding="0">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer
+                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.OpenPromotionCommand}"
+                            CommandParameter="{Binding .}"/>
+                    </Border.GestureRecognizers>
+
+                    <Grid>
+                        <!-- Image card (thumbnail or full image) -->
+                        <Grid RowDefinitions="110,Auto" IsVisible="{Binding HasImage}">
+                            <Grid Grid.Row="0" IsClippedToBounds="True"
+                                  BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}">
+                                <Image Aspect="AspectFill" VerticalOptions="Fill" HorizontalOptions="Fill">
+                                    <Image.Source>
+                                        <UriImageSource Uri="{Binding ThumbnailOrImageUrl}" CachingEnabled="True" CacheValidity="1:00:00"/>
+                                    </Image.Source>
+                                </Image>
+                                <Border IsVisible="{Binding BadgeLabel, Converter={StaticResource StringLengthConverter}}"
+                                        StrokeShape="RoundRectangle 8" StrokeThickness="0" BackgroundColor="#99000000"
+                                        Padding="8,3" HorizontalOptions="Start" VerticalOptions="Start" Margin="8">
+                                    <Label Text="{Binding BadgeLabel}" FontSize="10" FontAttributes="Bold" TextColor="White"/>
+                                </Border>
+                            </Grid>
+                            <VerticalStackLayout Grid.Row="1" Spacing="2" Padding="10,8,10,10">
+                                <Label Text="{Binding Title}" FontSize="13" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                                       LineBreakMode="TailTruncation" MaxLines="1"/>
+                                <Label Text="{Binding Subtitle}" FontSize="11"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}"
+                                       LineBreakMode="TailTruncation" MaxLines="2"/>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <!-- Text-only gradient card when no image -->
+                        <Border IsVisible="{Binding ShowTextCard}"
+                                StrokeShape="RoundRectangle 14" StrokeThickness="0"
+                                Padding="14" VerticalOptions="Fill" HorizontalOptions="Fill">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="{StaticResource Primary}" Offset="0.0"/>
+                                    <GradientStop Color="{StaticResource Accent}" Offset="1.0"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <VerticalStackLayout Spacing="6" VerticalOptions="Center">
+                                <Border IsVisible="{Binding BadgeLabel, Converter={StaticResource StringLengthConverter}}"
+                                        StrokeShape="RoundRectangle 8" StrokeThickness="0" BackgroundColor="#33FFFFFF"
+                                        Padding="8,3" HorizontalOptions="Start">
+                                    <Label Text="{Binding BadgeLabel}" FontSize="10" FontAttributes="Bold" TextColor="White"/>
+                                </Border>
+                                <Label Text="{Binding Title}" FontSize="15" FontAttributes="Bold" TextColor="White"
+                                       LineBreakMode="TailTruncation" MaxLines="2"/>
+                                <Label Text="{Binding Subtitle}" FontSize="12" TextColor="{StaticResource OverlayText}"
+                                       LineBreakMode="TailTruncation" MaxLines="3"/>
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                                                </Border>
+                                        </DataTemplate>
+                                    </ResourceDictionary>
+                                </ContentPage.Resources>
+
+    <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}">
+        <ScrollView>
+            <VerticalStackLayout Spacing="22" Padding="0,0,0,28">
+
+                <!-- ====== HEADER ====== -->
+                <Grid ColumnDefinitions="*,Auto" Padding="20,20,12,0">
+                    <Label Grid.Column="0" Text="{Binding MemberName}" Style="{StaticResource H1}" FontSize="22" VerticalOptions="Center"/>
+                    <Button Grid.Column="1" Text="{loc:Translate Home_Exit}" FontSize="13"
+                            BackgroundColor="Transparent"
+                            TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}"
+                            VerticalOptions="Center" Padding="8,0" Command="{Binding LogoutCommand}"/>
+                </Grid>
+
+                <!-- ====== HERO CARD: points + tier + progress + QR ====== -->
+                <Border StrokeShape="RoundRectangle 18" StrokeThickness="0" Padding="0" Margin="20,-4,20,0" HeightRequest="210">
+                    <Grid IsClippedToBounds="True">
+                        <Image Source="member_card.png" Aspect="AspectFill" HorizontalOptions="Fill" VerticalOptions="Fill"/>
+                        <BoxView VerticalOptions="Fill" HorizontalOptions="Fill">
+                            <BoxView.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="{StaticResource HeroOverlayTop}" Offset="0.0"/>
+                                    <GradientStop Color="Transparent" Offset="0.5"/>
+                                    <GradientStop Color="{StaticResource HeroOverlayBottom}" Offset="1.0"/>
+                                </LinearGradientBrush>
+                            </BoxView.Background>
+                        </BoxView>
+
+                        <!-- Points -->
+                        <VerticalStackLayout Spacing="2" Padding="18,16,18,0" VerticalOptions="Start" HorizontalOptions="Start">
+                            <Label Text="{loc:Translate Home_AvailablePoints}" FontSize="11" FontAttributes="Bold"
+                                   TextColor="{StaticResource OverlayText}" CharacterSpacing="1.2"/>
+                            <Label Text="{Binding TotalPoints}" FontSize="34" FontAttributes="Bold" TextColor="White" CharacterSpacing="-0.5"/>
+                        </VerticalStackLayout>
+
+                        <!-- Tier badge -->
+                        <Border IsVisible="{Binding MemberTierName, Converter={StaticResource StringLengthConverter}}"
+                                StrokeShape="RoundRectangle 20" StrokeThickness="0" BackgroundColor="{StaticResource Accent}"
+                                Padding="12,5" HorizontalOptions="End" VerticalOptions="Start" Margin="0,16,18,0">
+                            <Label Text="{Binding MemberTierName}" FontSize="11" FontAttributes="Bold" TextColor="White"/>
+                        </Border>
+
+                        <!-- Progress + QR -->
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" VerticalOptions="End" Padding="18,0,18,16">
+                            <VerticalStackLayout Grid.Column="0" Spacing="6" VerticalOptions="End" IsVisible="{Binding HasNextReward}">
+                                <Label FontSize="12" TextColor="White" LineBreakMode="TailTruncation" MaxLines="1">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding PointsToNextReward}" FontAttributes="Bold"/>
+                                            <Span Text="{loc:Translate Home_PointsFor}"/>
+                                            <Span Text="{Binding NextRewardName}" FontAttributes="Bold"/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <ProgressBar Progress="{Binding NextRewardProgress}" ProgressColor="{StaticResource Accent}"
+                                             BackgroundColor="#55FFFFFF" HeightRequest="6"/>
+                            </VerticalStackLayout>
+
+                            <Border Grid.Column="1" StrokeShape="RoundRectangle 14" StrokeThickness="0"
+                                    BackgroundColor="White" WidthRequest="52" HeightRequest="52" VerticalOptions="End"
+                                    SemanticProperties.Description="{loc:Translate A11y_ShowQrCode}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ShowQrCommand}"/>
+                                </Border.GestureRecognizers>
+                                <Label Text="{x:Static helpers:FluentIcons.QrCode}" FontFamily="FluentIcons" FontSize="26"
+                                       TextColor="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center"
+                                       AutomationProperties.IsInAccessibleTree="False"/>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- ====== SPECIAL OFFER CYCLE (auto-hidden when no live cycle) ====== -->
+                <Border IsVisible="{Binding HasSpecialOffer}"
+                        StrokeShape="RoundRectangle 16" StrokeThickness="0"
+                        Margin="20,-8,20,0" Padding="0"
+                        BackgroundColor="{StaticResource Primary}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding OpenSpecialOfferCommand}"/>
+                    </Border.GestureRecognizers>
+
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="14,12">
+                        <Border Grid.Column="0" StrokeShape="RoundRectangle 12" StrokeThickness="0"
+                                BackgroundColor="#33FFFFFF" WidthRequest="44" HeightRequest="44"
+                                VerticalOptions="Center">
+                            <Grid IsClippedToBounds="True">
+                                <Image Aspect="AspectFill"
+                                       VerticalOptions="Fill" HorizontalOptions="Fill"
+                                       IsVisible="{Binding HasSpecialOfferThumbnail}">
+                                    <Image.Source>
+                                        <UriImageSource Uri="{Binding SpecialOfferThumbnailUrl}"
+                                                        CachingEnabled="True" CacheValidity="1:00:00"/>
+                                    </Image.Source>
+                                </Image>
+                                <Label Text="{x:Static helpers:FluentIcons.Ticket}" FontFamily="FluentIcons"
+                                       FontSize="22" TextColor="White"
+                                       HorizontalOptions="Center" VerticalOptions="Center"
+                                       IsVisible="{Binding HasSpecialOfferThumbnail, Converter={StaticResource BoolNegConverter}}"/>
+                            </Grid>
+                        </Border>
+
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="{loc:Translate SpecialOffer_Unlocked}" FontSize="10"
+                                   FontAttributes="Bold" CharacterSpacing="1.2"
+                                   TextColor="{StaticResource OverlayText}"/>
+                            <Label Text="{Binding SpecialOfferHeadline}" FontSize="15"
+                                   FontAttributes="Bold" TextColor="White"
+                                   LineBreakMode="TailTruncation" MaxLines="1"/>
+                            <Label Text="{Binding SpecialOfferCountdown}" FontSize="11"
+                                   TextColor="{StaticResource OverlayText}"
+                                   IsVisible="{Binding SpecialOfferCountdown, Converter={StaticResource StringLengthConverter}}"/>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="2" Spacing="2" VerticalOptions="Center"
+                                             HorizontalOptions="End">
+                            <Label Text="{Binding SpecialOfferPrice}" FontSize="18"
+                                   FontAttributes="Bold" TextColor="White"
+                                   HorizontalOptions="End"
+                                   IsVisible="{Binding SpecialOfferPrice, Converter={StaticResource StringLengthConverter}}"/>
+                            <Label Text="{x:Static helpers:FluentIcons.ChevronRight}" FontFamily="FluentIcons"
+                                   FontSize="16" TextColor="{StaticResource OverlayText}"
+                                   HorizontalOptions="End"/>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- ====== ERROR BANNER ====== -->
+                <Border IsVisible="{Binding ErrorMessage, Converter={StaticResource StringLengthConverter}}"
+                        StrokeShape="RoundRectangle 10" StrokeThickness="0" Margin="20,-8,20,0" Padding="0">
+                    <Grid ColumnDefinitions="4,*" BackgroundColor="#14C71712">
+                        <BoxView Grid.Column="0" BackgroundColor="{StaticResource Error}" HorizontalOptions="Fill" VerticalOptions="Fill"/>
+                        <Label Grid.Column="1" Text="{Binding ErrorMessage}" TextColor="{StaticResource Error}" FontSize="13" Padding="12,10"/>
+                    </Grid>
+                </Border>
+
+                <!-- ====== QUICK ACTIONS ====== -->
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10" Padding="20,0">
+                    <Border Grid.Column="0" Style="{StaticResource QuickActionCard}"
+                            SemanticProperties.Description="{loc:Translate Home_Coupons}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenCouponsCommand}"/>
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Label Text="{x:Static helpers:FluentIcons.Ticket}" FontFamily="FluentIcons" Style="{StaticResource QuickActionGlyph}"/>
+                            <Label Text="{loc:Translate Home_Coupons}" Style="{StaticResource QuickActionLabel}"/>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource QuickActionCard}"
+                            SemanticProperties.Description="{loc:Translate Home_Gifts}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenRewardsCommand}"/>
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Label Text="{x:Static helpers:FluentIcons.Gift}" FontFamily="FluentIcons" Style="{StaticResource QuickActionGlyph}"/>
+                            <Label Text="{loc:Translate Home_Gifts}" Style="{StaticResource QuickActionLabel}"/>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource QuickActionCard}"
+                            SemanticProperties.Description="{loc:Translate Home_Stations}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenStoresCommand}"/>
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Label Text="{x:Static helpers:FluentIcons.Location}" FontFamily="FluentIcons" Style="{StaticResource QuickActionGlyph}"/>
+                            <Label Text="{loc:Translate Home_Stations}" Style="{StaticResource QuickActionLabel}"/>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="3" Style="{StaticResource QuickActionCard}"
+                            SemanticProperties.Description="{loc:Translate Home_Activity}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenActivityCommand}"/>
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Label Text="{x:Static helpers:FluentIcons.History}" FontFamily="FluentIcons" Style="{StaticResource QuickActionGlyph}"/>
+                            <Label Text="{loc:Translate Home_Activity}" Style="{StaticResource QuickActionLabel}"/>
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- ====== ACTIVE REWARDS SKELETON (cold start only) ====== -->
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding ShowActiveRewardsSkeleton}">
+                    <Border HeightRequest="18" WidthRequest="170" Margin="20,0" HorizontalOptions="Start"
+                            StrokeThickness="0" StrokeShape="RoundRectangle 6"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"/>
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                        <HorizontalStackLayout Spacing="12" Padding="20,0">
+                            <Border WidthRequest="150" HeightRequest="190" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"/>
+                            <Border WidthRequest="150" HeightRequest="190" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"/>
+                            <Border WidthRequest="150" HeightRequest="190" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"/>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+
+                <!-- ====== ACTIVE REWARDS ====== -->
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding HasActiveRewards}">
+                    <Grid ColumnDefinitions="*,Auto" Padding="20,0">
+                        <Label Grid.Column="0" Text="{loc:Translate Home_ReadyToRedeem}" Style="{StaticResource H2}"/>
+                        <Label Grid.Column="1" Text="{loc:Translate Home_SeeAll}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Primary}" VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenRewardsCommand}"/>
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+                    <CollectionView ItemsSource="{Binding ActiveRewards}" HeightRequest="200">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12"/>
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.Header>
+                            <BoxView WidthRequest="12" BackgroundColor="Transparent"/>
+                        </CollectionView.Header>
+                        <CollectionView.Footer>
+                            <BoxView WidthRequest="12" BackgroundColor="Transparent"/>
+                        </CollectionView.Footer>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="services:RewardTypeResult">
+                                <Border WidthRequest="150" StrokeShape="RoundRectangle 14" StrokeThickness="1"
+                                        Stroke="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                                        Margin="0,2" Padding="0">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ShowRewardDetailCommand}"
+                                                              CommandParameter="{Binding .}"/>
+                                    </Border.GestureRecognizers>
+                                    <Grid RowDefinitions="110,Auto">
+                                        <Grid Grid.Row="0" IsClippedToBounds="True"
+                                              BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}">
+                                            <Image Aspect="AspectFill" VerticalOptions="Fill" HorizontalOptions="Fill" IsVisible="{Binding HasImage}">
+                                                <Image.Source>
+                                                    <UriImageSource Uri="{Binding ThumbnailOrImageUrl}" CachingEnabled="True" CacheValidity="1:00:00"/>
+                                                </Image.Source>
+                                            </Image>
+                                            <Label Text="&#9733;" FontSize="30" TextColor="{StaticResource Accent}"
+                                                   HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding ShowEmoji}"/>
+                                        </Grid>
+                                        <VerticalStackLayout Grid.Row="1" Spacing="4" Padding="10,8,10,10">
+                                            <Label Text="{Binding Name}" FontSize="13" FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                                                   LineBreakMode="TailTruncation" MaxLines="1"/>
+                                            <Border StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                                                    BackgroundColor="{AppThemeBinding Light={StaticResource AccentTintBackgroundLight}, Dark={StaticResource AccentTintBackgroundDark}}"
+                                                    Padding="8,3" HorizontalOptions="Start">
+                                                <Label FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Primary}">
+                                                    <Label.FormattedText>
+                                                        <FormattedString>
+                                                            <Span Text="&#9733; "/>
+                                                            <Span Text="{Binding PointsCost}"/>
+                                                            <Span Text=" "/>
+                                                            <Span Text="{loc:Translate Home_Pts}"/>
+                                                        </FormattedString>
+                                                    </Label.FormattedText>
+                                                </Label>
+                                            </Border>
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+
+                <!-- ====== PROMOTIONS SKELETON (cold start only) ====== -->
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding ShowPromotionsSkeleton}">
+                    <Border HeightRequest="18" WidthRequest="120" Margin="20,0" HorizontalOptions="Start"
+                            StrokeThickness="0" StrokeShape="RoundRectangle 6"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"/>
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                        <HorizontalStackLayout Spacing="12" Padding="20,0">
+                            <Border WidthRequest="170" HeightRequest="190" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"/>
+                            <Border WidthRequest="170" HeightRequest="190" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"/>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+
+                <!-- ====== PROMOTIONS (auto-hidden when empty) ====== -->
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding HasPromotions}">
+                    <Label Text="{loc:Translate Home_Promotions}" Style="{StaticResource H2}" Padding="20,0"/>
+                    <CollectionView ItemsSource="{Binding Promotions}"
+                                    HeightRequest="200"
+                                    SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12"/>
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.Header>
+                            <BoxView WidthRequest="12" BackgroundColor="Transparent"/>
+                        </CollectionView.Header>
+                        <CollectionView.Footer>
+                            <BoxView WidthRequest="12" BackgroundColor="Transparent"/>
+                        </CollectionView.Footer>
+                        <CollectionView.ItemTemplate>
+                            <StaticResource Key="PromoCardTemplate"/>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+
+                <!-- ====== RECENT ACTIVITY SKELETON (cold start only) ====== -->
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding ShowActivitySkeleton}" Padding="20,0">
+                    <Border HeightRequest="18" WidthRequest="180" HorizontalOptions="Start"
+                            StrokeThickness="0" StrokeShape="RoundRectangle 6"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"/>
+                    <Border HeightRequest="56" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"/>
+                    <Border HeightRequest="56" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"/>
+                    <Border HeightRequest="56" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}"/>
+                </VerticalStackLayout>
+
+                <!-- ====== RECENT ACTIVITY ====== -->
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding HasRecentActivity}" Padding="20,0">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="{loc:Translate Home_RecentActivity}" Style="{StaticResource H2}"/>
+                        <Label Grid.Column="1" Text="{loc:Translate Home_History}" FontSize="13" FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}" VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenActivityCommand}"/>
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding RecentActivity}" Spacing="0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="services:TransactionResult">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="0,10">
+                                    <BoxView Grid.Column="0" WidthRequest="8" HeightRequest="8" CornerRadius="4" VerticalOptions="Center"
+                                             Color="{StaticResource Accent}"/>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                        <Label Text="{Binding TransactionKind, Converter={StaticResource TransactionKindConverter}}" FontSize="14" FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                                               LineBreakMode="TailTruncation" MaxLines="1"/>
+                                        <Label Text="{Binding CreatedAtLocal, StringFormat='{0:dd/MM/yyyy}'}" FontSize="12"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}"/>
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="2" Text="{Binding Points, StringFormat='{0:+#;-#;0}'}" FontSize="15" FontAttributes="Bold"
+                                           TextColor="{StaticResource Accent}" VerticalOptions="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

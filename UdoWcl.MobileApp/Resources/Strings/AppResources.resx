@@ -1,0 +1,956 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>udo</value>
+  </data>
+  <data name="AppTagline" xml:space="preserve">
+    <value>Συνδεθείτε για να κερδίζετε και να εξαργυρώνετε πόντους</value>
+  </data>
+  <data name="Login_Title" xml:space="preserve">
+    <value>Σύνδεση</value>
+  </data>
+  <data name="Login_MobileLabel" xml:space="preserve">
+    <value>Αριθμός κινητού</value>
+  </data>
+  <data name="Login_PrivacyNotice" xml:space="preserve">
+    <value>Με τη συνέχεια, αποδέχεστε την Πολιτική Απορρήτου και τους Όρους Συμμετοχής. Το κινητό σας χρησιμοποιείται για την επιβεβαίωση του λογαριασμού σας.</value>
+  </data>
+  <data name="Login_SendOtp" xml:space="preserve">
+    <value>Αποστολή OTP</value>
+  </data>
+  <data name="Login_VerifyTitle" xml:space="preserve">
+    <value>Επαλήθευση αριθμού</value>
+  </data>
+  <data name="Login_CodeSentTo" xml:space="preserve">
+    <value>Κωδικός εστάλη στο </value>
+  </data>
+  <data name="Login_EnterOtp" xml:space="preserve">
+    <value>Εισάγετε OTP</value>
+  </data>
+  <data name="Login_Verify" xml:space="preserve">
+    <value>Επαλήθευση</value>
+  </data>
+  <data name="Login_ChangeNumber" xml:space="preserve">
+    <value>Αλλαγή αριθμού</value>
+  </data>
+  <data name="Login_RegisterTitle" xml:space="preserve">
+    <value>Δημιουργία λογαριασμού</value>
+  </data>
+  <data name="Login_RegisterSubtitle" xml:space="preserve">
+    <value>Συμπληρώστε τα στοιχεία σας</value>
+  </data>
+  <data name="Login_FirstName" xml:space="preserve">
+    <value>Όνομα</value>
+  </data>
+  <data name="Login_LastName" xml:space="preserve">
+    <value>Επώνυμο</value>
+  </data>
+  <data name="Login_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Login_DateOfBirth" xml:space="preserve">
+    <value>Ημερομηνία Γέννησης</value>
+  </data>
+  <data name="Login_PostCode" xml:space="preserve">
+    <value>Ταχυδρομικός Κώδικας</value>
+  </data>
+  <data name="Login_City" xml:space="preserve">
+    <value>Πόλη</value>
+  </data>
+  <data name="Login_Address" xml:space="preserve">
+    <value>Διεύθυνση</value>
+  </data>
+  <data name="Login_ConsentMarketing" xml:space="preserve">
+    <value>Συμφωνώ να λαμβάνω διαφημιστικές επικοινωνίες μέσω email, SMS και Viber.</value>
+  </data>
+  <data name="Login_Register" xml:space="preserve">
+    <value>Εγγραφή</value>
+  </data>
+  <data name="Login_MarketingNudgeTitle" xml:space="preserve">
+    <value>Μην χάνετε τα προνόμια του προγράμματος επιβράβευσης!</value>
+  </data>
+  <data name="Login_MarketingNudgeIntro" xml:space="preserve">
+    <value>Αν επιλέξετε να μη λαμβάνετε ενημερώσεις, ενδέχεται να χάσετε αποκλειστικά προνόμια και ευκαιρίες, όπως:</value>
+  </data>
+  <data name="Login_MarketingBenefit1" xml:space="preserve">
+    <value>• Ημέρες με διπλούς ή επιπλέον πόντους.</value>
+  </data>
+  <data name="Login_MarketingBenefit2" xml:space="preserve">
+    <value>• Ειδικές προσφορές και εκπτώσεις αποκλειστικά για μέλη.</value>
+  </data>
+  <data name="Login_MarketingBenefit3" xml:space="preserve">
+    <value>• Προωθητικές ενέργειες με επιπλέον οφέλη και δώρα.</value>
+  </data>
+  <data name="Login_MarketingBenefit4" xml:space="preserve">
+    <value>• Διαγωνισμούς και κληρώσεις με δώρα.</value>
+  </data>
+  <data name="Login_MarketingBenefit5" xml:space="preserve">
+    <value>• Προσωποποιημένες προσφορές και ενημερώσεις για νέες ευκαιρίες επιβράβευσης.</value>
+  </data>
+  <data name="Login_MarketingConsentNote" xml:space="preserve">
+    <value>Η λήψη ενημερώσεων είναι προαιρετική. Μπορείτε να αλλάξετε την επιλογή σας ανά πάσα στιγμή, χωρίς να επηρεάζεται η συμμετοχή σας ή οι πόντοι και οι ανταμοιβές σας</value>
+  </data>
+  <data name="Login_MarketingComplete" xml:space="preserve">
+    <value>Ολοκλήρωση εγγραφής</value>
+  </data>
+  <data name="Login_GoBackToRegister" xml:space="preserve">
+    <value>← Επιστροφή στη φόρμα</value>
+  </data>
+  <data name="Login_OtpExpiredDuringRegister" xml:space="preserve">
+    <value>Ο κωδικός OTP έληξε. Στείλτε νέο κωδικό για να ολοκληρώσετε την εγγραφή σας — τα στοιχεία που συμπληρώσατε παραμένουν αποθηκευμένα.</value>
+  </data>
+  <data name="Login_ResendCodeToContinue" xml:space="preserve">
+    <value>Αποστολή νέου κωδικού</value>
+  </data>
+  <data name="Login_InvalidMobile" xml:space="preserve">
+    <value>Εισάγετε έγκυρο κινητό (69XXXXXXXX)</value>
+  </data>
+  <data name="Login_InvalidOtp" xml:space="preserve">
+    <value>Εισάγετε τον κωδικό OTP</value>
+  </data>
+  <data name="Home_Welcome" xml:space="preserve">
+    <value>Καλώς ήρθες, {0}!</value>
+  </data>
+  <data name="Home_WelcomeGeneric" xml:space="preserve">
+    <value>Καλωσόρισες!</value>
+  </data>
+  <data name="Home_LoyaltyProgram" xml:space="preserve">
+    <value>Πρόγραμμα Επιβράβευσης</value>
+  </data>
+  <data name="Home_Exit" xml:space="preserve">
+    <value>Έξοδος</value>
+  </data>
+  <data name="Home_AvailablePoints" xml:space="preserve">
+    <value>Διαθέσιμοι Πόντοι</value>
+  </data>
+  <data name="Home_EarnMore" xml:space="preserve">
+    <value>Σαρώστε αποδείξεις για να κερδίσετε περισσότερους πόντους</value>
+  </data>
+  <data name="Home_AvailableRewards" xml:space="preserve">
+    <value>Διαθέσιμες Ανταμοιβές</value>
+  </data>
+  <data name="Home_NoRewards" xml:space="preserve">
+    <value>Δεν υπάρχουν διαθέσιμες ανταμοιβές αυτή τη στιγμή.</value>
+  </data>
+  <data name="Home_NoRewardsHint" xml:space="preserve">
+    <value>Ελέγξτε ξανά σύντομα για νέες ανταμοιβές.</value>
+  </data>
+  <data name="Home_Pts" xml:space="preserve">
+    <value> πόν.</value>
+  </data>
+  <data name="Home_Tab_ForEveryone" xml:space="preserve">
+    <value>Για Όλους</value>
+  </data>
+  <data name="Home_Tab_Professional" xml:space="preserve">
+    <value>Επαγγελματίες</value>
+  </data>
+  <data name="Home_ForEveryoneInfo" xml:space="preserve">
+    <value>Επισκεφθείτε ένα κατάστημά μας</value>
+  </data>
+  <data name="Home_ProIneligible" xml:space="preserve">
+    <value>Συνεχίστε τις αγορές σας για να αποκτήσετε αυτές τις παροχές.</value>
+  </data>
+  <data name="Home_NoProRewards" xml:space="preserve">
+    <value>Δεν υπάρχουν διαθέσιμες παροχές επαγγελματιών.</value>
+  </data>
+  <data name="Home_PointsFor" xml:space="preserve">
+    <value> πόντοι για </value>
+  </data>
+  <data name="Home_Coupons" xml:space="preserve">
+    <value>Κουπόνια</value>
+  </data>
+  <data name="Home_Gifts" xml:space="preserve">
+    <value>Δώρα</value>
+  </data>
+  <data name="Home_Stations" xml:space="preserve">
+    <value>Πρατήρια</value>
+  </data>
+  <data name="Home_Activity" xml:space="preserve">
+    <value>Κινήσεις</value>
+  </data>
+  <data name="Home_ReadyToRedeem" xml:space="preserve">
+    <value>Έτοιμα για εξαργύρωση</value>
+  </data>
+  <data name="Home_SpecialOffers" xml:space="preserve">
+    <value>Ειδικές προσφορές</value>
+  </data>
+  <data name="Home_SeeAll" xml:space="preserve">
+    <value>Όλα</value>
+  </data>
+  <data name="Home_Promotions" xml:space="preserve">
+    <value>Προσφορές</value>
+  </data>
+  <data name="Home_Updating" xml:space="preserve">
+    <value>Ενημέρωση…</value>
+  </data>
+  <data name="SpecialOffer_Unlocked" xml:space="preserve">
+    <value>ΞΕΚΛΕΙΔΩΣΑΤΕ ΠΡΟΝΟΜΙΟ</value>
+  </data>
+  <data name="SpecialOffer_AlmostThere" xml:space="preserve">
+    <value>ΛΙΓΟ ΑΚΟΜΑ</value>
+  </data>
+  <data name="SpecialOffer_AvailableHere" xml:space="preserve">
+    <value>ΔΙΑΘΕΣΙΜΑ ΠΡΟΝΟΜΙΑ ΕΔΩ</value>
+  </data>
+  <data name="SpecialOffer_Title" xml:space="preserve">
+    <value>Το προνόμιό σας</value>
+  </data>
+  <data name="SpecialOffer_ChooseOne" xml:space="preserve">
+    <value>Επιλέξτε ένα στο ταμείο</value>
+  </data>
+  <data name="SpecialOffer_OptionsCount" xml:space="preserve">
+    <value>{0} επιλογές — διαλέξτε μία στο ταμείο</value>
+  </data>
+  <data name="SpecialOffer_OnlyAt" xml:space="preserve">
+    <value>Μόνο στο κατάστημα</value>
+  </data>
+  <data name="SpecialOffer_ExpiresIn" xml:space="preserve">
+    <value>Λήγει σε {0}</value>
+  </data>
+  <data name="SpecialOffer_ExpiresSoon" xml:space="preserve">
+    <value>Λήγει σύντομα</value>
+  </data>
+  <data name="SpecialOffer_NoExpiry" xml:space="preserve">
+    <value>Χωρίς ημερομηνία λήξης</value>
+  </data>
+  <data name="SpecialOffer_PayCash" xml:space="preserve">
+    <value>Πληρωμή με μετρητά στο ταμείο</value>
+  </data>
+  <data name="SpecialOffer_ShowToCashier" xml:space="preserve">
+    <value>Δείξτε αυτή την οθόνη στον ταμία</value>
+  </data>
+  <data name="SpecialOffer_CashierCompletes" xml:space="preserve">
+    <value>Ο ταμίας θα ολοκληρώσει την εξαργύρωση όταν πληρώσετε και παραλάβετε το προϊόν. Δεν χρειάζεται να κάνετε κάτι άλλο από την εφαρμογή.</value>
+  </data>
+  <data name="SpecialOffer_ChooseOneNote" xml:space="preserve">
+    <value>Μπορείτε να επιλέξετε μόνο ένα από τα παρακάτω. Οι υπόλοιπες επιλογές ακυρώνονται.</value>
+  </data>
+  <data name="SpecialOffer_Store" xml:space="preserve">
+    <value>Κατάστημα</value>
+  </data>
+  <data name="SpecialOffer_Expires" xml:space="preserve">
+    <value>Λήγει</value>
+  </data>
+  <data name="SpecialOffer_TriggerFuel" xml:space="preserve">
+    <value>Ανεφοδιασμός {0}L+</value>
+  </data>
+  <data name="SpecialOffer_TriggerSpend" xml:space="preserve">
+    <value>Δαπάνη {0}€+</value>
+  </data>
+  <data name="SpecialOffer_NearMissFuel" xml:space="preserve">
+    <value>Βάλτε {0}L παραπάνω σε μία συναλλαγή για να ξεκλειδώσετε {1} για {2}€</value>
+  </data>
+  <data name="SpecialOffer_NearMissSpend" xml:space="preserve">
+    <value>Ξοδέψτε {0}€ παραπάνω σε μία συναλλαγή για να ξεκλειδώσετε {1} για {2}€</value>
+  </data>
+  <data name="SpecialOffer_NearMissGeneric" xml:space="preserve">
+    <value>Μία ακόμα συναλλαγή ξεκλειδώνει {0} για {1}€</value>
+  </data>
+  <data name="SpecialOffer_ViewDetails" xml:space="preserve">
+    <value>Δείτε λεπτομέρειες</value>
+  </data>
+  <data name="Promo_Detail_Title" xml:space="preserve">
+    <value>Προσφορά</value>
+  </data>
+  <data name="Promo_OpenReward" xml:space="preserve">
+    <value>Δες την προσφορά</value>
+  </data>
+  <data name="Promo_OpenRewards" xml:space="preserve">
+    <value>Δες τις προσφορές</value>
+  </data>
+  <data name="Promo_OpenStores" xml:space="preserve">
+    <value>Δες τα καταστήματα</value>
+  </data>
+  <data name="Promo_OpenUrl" xml:space="preserve">
+    <value>Μάθε περισσότερα</value>
+  </data>
+  <data name="Home_RecentActivity" xml:space="preserve">
+    <value>Πρόσφατη δραστηριότητα</value>
+  </data>
+  <data name="Home_History" xml:space="preserve">
+    <value>Ιστορικό</value>
+  </data>
+  <data name="Reward_Detail_Title" xml:space="preserve">
+    <value>Λεπτομέρειες Δώρου</value>
+  </data>
+  <data name="Reward_CanRedeem" xml:space="preserve">
+    <value>Έχετε αρκετούς πόντους!</value>
+  </data>
+  <data name="Reward_NeedMorePoints" xml:space="preserve">
+    <value>Χρειάζεστε {0} πόντους ακόμα.</value>
+  </data>
+  <data name="Reward_Redeem" xml:space="preserve">
+    <value>Εξαργύρωση</value>
+  </data>
+  <data name="Reward_Redeeming" xml:space="preserve">
+    <value>Εξαργύρωση...</value>
+  </data>
+  <data name="Reward_CouponCode" xml:space="preserve">
+    <value>Κωδικός Κουπονιού:</value>
+  </data>
+  <data name="Reward_TermsAndConditions" xml:space="preserve">
+    <value>Όροι &amp; Προϋποθέσεις</value>
+  </data>
+  <data name="Reward_RedeemError" xml:space="preserve">
+    <value>Αποτυχία εξαργύρωσης. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="Reward_Close" xml:space="preserve">
+    <value>Κλείσιμο</value>
+  </data>
+  <data name="Reward_VisitStore" xml:space="preserve">
+    <value>Εξαργύρωση μόνο σε κατάστημά μας</value>
+  </data>
+  <data name="Reward_ConfirmRedeemTitle" xml:space="preserve">
+    <value>Επιβεβαίωση Εξαργύρωσης</value>
+  </data>
+  <data name="Reward_ConfirmRedeemMessage" xml:space="preserve">
+    <value>Θέλετε σίγουρα να εξαργυρώσετε {0} πόντους για "{1}";</value>
+  </data>
+  <data name="Reward_SmsSentMessage" xml:space="preserve">
+    <value>Σας έχουμε στείλει SMS με τον κωδικό κουπονιού σας.</value>
+  </data>
+  <data name="Reward_OtpConfirmTitle" xml:space="preserve">
+    <value>Επιβεβαίωση με κωδικό</value>
+  </data>
+  <data name="Reward_OtpConfirmMessage" xml:space="preserve">
+    <value>Στείλαμε έναν κωδικό επιβεβαίωσης στο {0}. Εισάγετέ τον για να ολοκληρώσετε την εξαργύρωση.</value>
+  </data>
+  <data name="Reward_KeepShopping" xml:space="preserve">
+    <value>Λίγες ακόμα αγορές για το δώρο σας!</value>
+  </data>
+  <data name="Reward_ValidFrom" xml:space="preserve">
+    <value>Ισχύει από:</value>
+  </data>
+  <data name="Reward_ValidTo" xml:space="preserve">
+    <value>Ισχύει έως:</value>
+  </data>
+  <data name="Reward_WrongTier" xml:space="preserve">
+    <value>Αυτό το δώρο δεν είναι διαθέσιμο για το τρέχον επίπεδό σας.</value>
+  </data>
+  <data name="Reward_NotYetValid" xml:space="preserve">
+    <value>Αυτό το δώρο δεν είναι ακόμα διαθέσιμο.</value>
+  </data>
+  <data name="Reward_Expired" xml:space="preserve">
+    <value>Αυτό το δώρο έχει λήξει.</value>
+  </data>
+  <data name="Reward_DetailsRefreshing" xml:space="preserve">
+    <value>Ενημέρωση λεπτομερειών...</value>
+  </data>
+  <data name="Reward_DetailsUnavailable" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ενημέρωση των λεπτομερειών. Δοκιμάστε ξανά αργότερα.</value>
+  </data>
+  <data name="Scan_Instructions" xml:space="preserve">
+    <value>Στρέψτε την κάμερα στο QR κωδικό της απόδειξης</value>
+  </data>
+  <data name="Scan_Processing" xml:space="preserve">
+    <value>Επεξεργασία απόδειξης...</value>
+  </data>
+  <data name="Scan_ScanAnother" xml:space="preserve">
+    <value>Σάρωση νέας απόδειξης</value>
+  </data>
+  <data name="Scan_CameraPermissionDeniedTitle" xml:space="preserve">
+    <value>Δεν επιτράπηκε πρόσβαση στην κάμερα</value>
+  </data>
+  <data name="Scan_CameraPermissionDeniedMessage" xml:space="preserve">
+    <value>Για να σαρώσετε QR κωδικούς, ενεργοποιήστε την πρόσβαση στην κάμερα από τις ρυθμίσεις της συσκευής.</value>
+  </data>
+  <data name="Scan_OpenSettings" xml:space="preserve">
+    <value>Άνοιγμα Ρυθμίσεων</value>
+  </data>
+  <data name="Scan_NoSession" xml:space="preserve">
+    <value>Δεν βρέθηκε συνεδρία. Παρακαλώ συνδεθείτε ξανά.</value>
+  </data>
+  <data name="Scan_NoAccount" xml:space="preserve">
+    <value>Δεν βρέθηκε λογαριασμός</value>
+  </data>
+  <data name="Scan_SuccessTitle" xml:space="preserve">
+    <value>Επιτυχία! 🎉</value>
+  </data>
+  <data name="Scan_SuccessMessage" xml:space="preserve">
+    <value>Κερδίσατε {0} πόντους!
+Αξία: {1}€</value>
+  </data>
+  <data name="Scan_FailureTitle" xml:space="preserve">
+    <value>Αποτυχία ❌</value>
+  </data>
+  <data name="Scan_PendingTitle" xml:space="preserve">
+    <value>Σε αναμονή ⏳</value>
+  </data>
+  <data name="Scan_PendingMessage" xml:space="preserve">
+    <value>Η ΑΑΔΕ δεν έχει λάβει ακόμη την απόδειξη. Οι πόντοι θα πιστωθούν αυτόματα μόλις καταχωρηθεί.</value>
+  </data>
+  <data name="Scan_ViewPending" xml:space="preserve">
+    <value>Δες τις εκκρεμείς</value>
+  </data>
+  <data name="Transactions_PendingHeader" xml:space="preserve">
+    <value>Αποδείξεις σε αναμονή</value>
+  </data>
+  <data name="PendingReceipt_Waiting" xml:space="preserve">
+    <value>Αναμονή καταχώρησης στην ΑΑΔΕ</value>
+  </data>
+  <data name="PendingReceipt_Credited" xml:space="preserve">
+    <value>Πιστώθηκαν +{0} πόντοι</value>
+  </data>
+  <data name="PendingReceipt_GaveUp" xml:space="preserve">
+    <value>Δεν καταχωρήθηκε στην ΑΑΔΕ. Επικοινωνήστε με το κατάστημα.</value>
+  </data>
+  <data name="PendingReceipt_Rejected" xml:space="preserve">
+    <value>Η απόδειξη δεν πιστώθηκε.</value>
+  </data>
+  <data name="Transactions_Title" xml:space="preserve">
+    <value>Πρόσφατες συναλλαγές</value>
+  </data>
+  <data name="Transactions_NoTransactions" xml:space="preserve">
+    <value>Δεν υπάρχουν συναλλαγές ακόμα</value>
+  </data>
+  <data name="Transactions_NoTransactionsHint" xml:space="preserve">
+    <value>Οι πόντοι και οι ανταμοιβές σας θα εμφανιστούν εδώ.</value>
+  </data>
+  <data name="Map_NoStores" xml:space="preserve">
+    <value>Δεν βρέθηκαν καταστήματα</value>
+  </data>
+  <data name="Map_NoStoresHint" xml:space="preserve">
+    <value>Δεν υπάρχουν καταχωρημένα καταστήματα στην περιοχή σας αυτή τη στιγμή.</value>
+  </data>
+  <data name="TxKind_PointsEarned" xml:space="preserve">
+    <value>Πόντοι Συναλλαγής</value>
+  </data>
+  <data name="TxKind_PointsRedeemed" xml:space="preserve">
+    <value>Εξαργύρωση Πόντων</value>
+  </data>
+  <data name="TxKind_PointsExpired" xml:space="preserve">
+    <value>Λήξη Πόντων</value>
+  </data>
+  <data name="TxKind_BirthdayBonus" xml:space="preserve">
+    <value>Μπόνους Γενεθλίων</value>
+  </data>
+  <data name="TxKind_WelcomeBonus" xml:space="preserve">
+    <value>Μπόνους Εγγραφής</value>
+  </data>
+  <data name="TxKind_Referral" xml:space="preserve">
+    <value>Παραπομπή</value>
+  </data>
+  <data name="TxKind_ManualAdjustment" xml:space="preserve">
+    <value>Χειροκίνητη Ρύθμιση</value>
+  </data>
+  <data name="Transactions_ExpiresOn" xml:space="preserve">
+    <value>Λήγει: {0}</value>
+  </data>
+  <data name="Profile_Title" xml:space="preserve">
+    <value>Προφίλ</value>
+  </data>
+  <data name="Scan_PointsUnit" xml:space="preserve">
+    <value>πόντοι</value>
+  </data>
+  <data name="Profile_Balance" xml:space="preserve">
+    <value>Διαθέσιμοι</value>
+  </data>
+  <data name="Profile_Lifetime" xml:space="preserve">
+    <value>Συνολικοί</value>
+  </data>
+  <data name="Profile_AccountInfo" xml:space="preserve">
+    <value>Πληροφορίες Λογαριασμού</value>
+  </data>
+  <data name="Profile_Mobile" xml:space="preserve">
+    <value>Κινητό</value>
+  </data>
+  <data name="Profile_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Profile_Settings" xml:space="preserve">
+    <value>Ο λογαριασμός μου</value>
+  </data>
+  <data name="Profile_ComsOptions" xml:space="preserve">
+    <value>Προτιμήσεις Επικοινωνίας</value>
+  </data>
+  <data name="Profile_Faq" xml:space="preserve">
+    <value>Συχνές Ερωτήσεις</value>
+  </data>
+  <data name="Profile_Terms" xml:space="preserve">
+    <value>Όροι Χρήσης &amp; Πολιτική Απορρήτου</value>
+  </data>
+  <data name="Profile_Language" xml:space="preserve">
+    <value>Γλώσσα</value>
+  </data>
+  <data name="Profile_SignOut" xml:space="preserve">
+    <value>Αποσύνδεση</value>
+  </data>
+  <data name="Profile_DarkMode" xml:space="preserve">
+    <value>Σκοτεινή Λειτουργία</value>
+  </data>
+  <data name="Profile_DarkModeSub" xml:space="preserve">
+    <value>Εναλλαγή μεταξύ φωτεινού και σκοτεινού θέματος</value>
+  </data>
+  <data name="Profile_DeleteAccount" xml:space="preserve">
+    <value>Διαγραφή Λογαριασμού</value>
+  </data>
+  <data name="Coms_Title" xml:space="preserve">
+    <value>Προτιμήσεις Επικοινωνίας</value>
+  </data>
+  <data name="Coms_Subtitle" xml:space="preserve">
+    <value>Επιλέξτε τα μέσα επικοινωνίας που επιθυμείτε</value>
+  </data>
+  <data name="Coms_Save" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="Coms_Saved" xml:space="preserve">
+    <value>Οι προτιμήσεις αποθηκεύτηκαν.</value>
+  </data>
+  <data name="Coms_Error" xml:space="preserve">
+    <value>Σφάλμα: </value>
+  </data>
+  <data name="Coms_LoadError" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η φόρτωση των προτιμήσεών σας.</value>
+  </data>
+  <data name="Common_Retry" xml:space="preserve">
+    <value>Επανάληψη</value>
+  </data>
+  <data name="Common_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Ακύρωση</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Σφάλμα</value>
+  </data>
+  <data name="DeleteAccount_ConfirmTitle" xml:space="preserve">
+    <value>Διαγραφή Λογαριασμού</value>
+  </data>
+  <data name="DeleteAccount_ConfirmMessage" xml:space="preserve">
+    <value>Είστε σίγουροι ότι θέλετε να ζητήσετε τη διαγραφή του λογαριασμού σας; Ο λογαριασμός σας θα απενεργοποιηθεί άμεσα και θα διαγραφεί οριστικά σε 20 ημέρες.</value>
+  </data>
+  <data name="DeleteAccount_ConfirmYes" xml:space="preserve">
+    <value>Ναι, Διαγραφή</value>
+  </data>
+  <data name="DeleteAccount_ScheduledTitle" xml:space="preserve">
+    <value>Αίτημα Υποβλήθηκε</value>
+  </data>
+  <data name="DeleteAccount_ScheduledMessage" xml:space="preserve">
+    <value>Ο λογαριασμός σας έχει απενεργοποιηθεί.</value>
+  </data>
+  <data name="DeleteAccount_Title" xml:space="preserve">
+    <value>Διαγραφή Λογαριασμού</value>
+  </data>
+  <data name="DeleteAccount_PendingTitle" xml:space="preserve">
+    <value>⏳ Αίτημα σε Εκκρεμότητα</value>
+  </data>
+  <data name="DeleteAccount_PendingPre" xml:space="preserve">
+    <value>Η διαγραφή του λογαριασμού σας έχει ήδη προγραμματιστεί για </value>
+  </data>
+  <data name="DeleteAccount_PendingPost" xml:space="preserve">
+    <value>.</value>
+  </data>
+  <data name="DeleteAccount_PendingHint" xml:space="preserve">
+    <value>Για ακύρωση επικοινωνήστε με την υποστήριξη.</value>
+  </data>
+  <data name="DeleteAccount_WarningTitle" xml:space="preserve">
+    <value>⚠️ Διαγραφή Λογαριασμού</value>
+  </data>
+  <data name="DeleteAccount_WarnBullet1Pre" xml:space="preserve">
+    <value>• Ο λογαριασμός σας θα </value>
+  </data>
+  <data name="DeleteAccount_WarnBullet1Bold" xml:space="preserve">
+    <value>απενεργοποιηθεί αμέσως</value>
+  </data>
+  <data name="DeleteAccount_WarnBulletsMid" xml:space="preserve">
+    <value>.
+• Δεν θα μπορείτε να συνδεθείτε ή να κερδίσετε πόντους.
+• Θα λάβετε email επιβεβαίωσης.
+• Έχετε </value>
+  </data>
+  <data name="DeleteAccount_WarnDaysBold" xml:space="preserve">
+    <value>20 ημέρες</value>
+  </data>
+  <data name="DeleteAccount_WarnBulletsEnd" xml:space="preserve">
+    <value> περίοδο χάριτος για ακύρωση.
+• Μετά την προθεσμία, τα δεδομένα σας θα διαγραφούν οριστικά.</value>
+  </data>
+  <data name="DeleteAccount_ContactHint" xml:space="preserve">
+    <value>Για ακύρωση εντός της περιόδου χάριτος:</value>
+  </data>
+  <data name="DeleteAccount_ActionButton" xml:space="preserve">
+    <value>Αίτημα Διαγραφής</value>
+  </data>
+  <data name="Faq_Title" xml:space="preserve">
+    <value>Συχνές Ερωτήσεις</value>
+  </data>
+  <data name="Faq_Subtitle" xml:space="preserve">
+    <value>Βρείτε απαντήσεις στις πιο συνηθισμένες ερωτήσεις για το πρόγραμμα επιβράβευσης.</value>
+  </data>
+  <data name="Faq_Loading" xml:space="preserve">
+    <value>Φόρτωση ερωτήσεων...</value>
+  </data>
+  <data name="Faq_Empty" xml:space="preserve">
+    <value>Δεν υπάρχουν ερωτήσεις ακόμα</value>
+  </data>
+  <data name="Faq_EmptyHint" xml:space="preserve">
+    <value>Ελέγξτε ξανά σύντομα — οι απαντήσεις έρχονται.</value>
+  </data>
+  <data name="Tab_Home" xml:space="preserve">
+    <value>Αρχική</value>
+  </data>
+  <data name="Tab_Scan" xml:space="preserve">
+    <value>Σάρωση</value>
+  </data>
+  <data name="A11y_ScanTorchToggle" xml:space="preserve">
+    <value>Εναλλαγή φακού</value>
+  </data>
+  <data name="A11y_ScanZoomSlider" xml:space="preserve">
+    <value>Ρύθμιση ζουμ κάμερας</value>
+  </data>
+  <data name="A11y_OtpEntry" xml:space="preserve">
+    <value>Πεδίο εισαγωγής κωδικού επιβεβαίωσης 6 ψηφίων</value>
+  </data>
+  <data name="A11y_ShowQrCode" xml:space="preserve">
+    <value>Εμφάνιση του κωδικού QR πιστότητάς μου</value>
+  </data>
+  <data name="A11y_ConsentSmsToggle" xml:space="preserve">
+    <value>Εναλλαγή ειδοποιήσεων SMS</value>
+  </data>
+  <data name="A11y_ConsentEmailToggle" xml:space="preserve">
+    <value>Εναλλαγή ειδοποιήσεων Email</value>
+  </data>
+  <data name="A11y_ConsentViberToggle" xml:space="preserve">
+    <value>Εναλλαγή ειδοποιήσεων Viber</value>
+  </data>
+  <data name="Tab_Transactions" xml:space="preserve">
+    <value>Ιστορικό</value>
+  </data>
+  <data name="Tab_Profile" xml:space="preserve">
+    <value>Προφίλ</value>
+  </data>
+  <data name="Tab_Map" xml:space="preserve">
+    <value>Χάρτης</value>
+  </data>
+  <data name="Lang_Greek" xml:space="preserve">
+    <value>Ελληνικά</value>
+  </data>
+  <data name="Lang_English" xml:space="preserve">
+    <value>Αγγλικά</value>
+  </data>
+  <data name="NoInternet_Message" xml:space="preserve">
+    <value>Δεν υπάρχει σύνδεση στο διαδίκτυο</value>
+  </data>
+  <data name="NoInternet_Restored" xml:space="preserve">
+    <value>Η σύνδεση αποκαταστάθηκε</value>
+  </data>
+  <data name="Profile_IncompleteBanner" xml:space="preserve">
+    <value>Συμπληρώστε το προφίλ σας</value>
+  </data>
+  <data name="Profile_IncompleteSub" xml:space="preserve">
+    <value>Προσθέστε το όνομα και τη διεύθυνσή σας για να αξιοποιήσετε πλήρως το πρόγραμμα.</value>
+  </data>
+  <data name="Profile_CompleteNow" xml:space="preserve">
+    <value>Ολοκλήρωση Προφίλ</value>
+  </data>
+  <data name="Session_Expired" xml:space="preserve">
+    <value>Η συνεδρία έληξε. Παρακαλώ συνδεθείτε ξανά.</value>
+  </data>
+  <data name="Member_NotLoggedIn" xml:space="preserve">
+    <value>Δεν έχετε συνδεθεί</value>
+  </data>
+  <data name="CompleteProfile_Title" xml:space="preserve">
+    <value>Συμπλήρωση Προφίλ</value>
+  </data>
+  <data name="CompleteProfile_Subtitle" xml:space="preserve">
+    <value>Τα στοιχεία αυτά μας βοηθούν να σας εξυπηρετούμε καλύτερα.</value>
+  </data>
+  <data name="CompleteProfile_FirstName" xml:space="preserve">
+    <value>Όνομα</value>
+  </data>
+  <data name="CompleteProfile_LastName" xml:space="preserve">
+    <value>Επώνυμο</value>
+  </data>
+  <data name="CompleteProfile_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="CompleteProfile_BirthDate" xml:space="preserve">
+    <value>Ημερομηνία Γέννησης</value>
+  </data>
+  <data name="CompleteProfile_Address" xml:space="preserve">
+    <value>Διεύθυνση</value>
+  </data>
+  <data name="CompleteProfile_City" xml:space="preserve">
+    <value>Πόλη</value>
+  </data>
+  <data name="CompleteProfile_PostCode" xml:space="preserve">
+    <value>Ταχυδρομικός Κώδικας</value>
+  </data>
+  <data name="CompleteProfile_Save" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="CompleteProfile_Saved" xml:space="preserve">
+    <value>Το προφίλ σας ενημερώθηκε!</value>
+  </data>
+  <data name="CompleteProfile_FirstNameRequired" xml:space="preserve">
+    <value>Το όνομα είναι υποχρεωτικό.</value>
+  </data>
+  <data name="CompleteProfile_LastNameRequired" xml:space="preserve">
+    <value>Το επώνυμο είναι υποχρεωτικό.</value>
+  </data>
+  <data name="CompleteProfile_EmailRequired" xml:space="preserve">
+    <value>Το email είναι υποχρεωτικό.</value>
+  </data>
+  <data name="CompleteProfile_AddressRequired" xml:space="preserve">
+    <value>Η διεύθυνση είναι υποχρεωτική.</value>
+  </data>
+  <data name="CompleteProfile_PostCodeRequired" xml:space="preserve">
+    <value>Ο ταχυδρομικός κώδικας είναι υποχρεωτικός.</value>
+  </data>
+  <data name="CompleteProfile_PostCodeNotFound" xml:space="preserve">
+    <value>Ο ταχυδρομικός κώδικας δεν βρέθηκε.</value>
+  </data>
+  <data name="CompleteProfile_BirthDateInvalid" xml:space="preserve">
+    <value>Παρακαλώ εισάγετε έγκυρη ημερομηνία γέννησης.</value>
+  </data>
+  <data name="Map_OpenInMaps" xml:space="preserve">
+    <value>Άνοιγμα σε Χάρτη</value>
+  </data>
+  <data name="Map_Close" xml:space="preserve">
+    <value>Κλείσιμο</value>
+  </data>
+  <data name="ApiError_Generic" xml:space="preserve">
+    <value>Προέκυψε απρόοπτο σφάλμα. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="ApiError_SessionRefreshUnavailable" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανανέωση της συνεδρίας. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</value>
+  </data>
+  <data name="ApiError_QrParseError" xml:space="preserve">
+    <value>Το QR κώδικα δεν μπόρεσε να διαβαστεί. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="ApiError_AadeUnavailable" xml:space="preserve">
+    <value>Η ΑΑΔΕ δεν αποκρίνεται αυτή τη στιγμή. Η απόδειξή σας είναι εντάξει — σαρώστε την ξανά σε λίγα λεπτά.</value>
+  </data>
+  <data name="ApiError_ProviderNotSupported" xml:space="preserve">
+    <value>Αυτός ο τύπος απόδειξης δεν υποστηρίζεται.</value>
+  </data>
+  <data name="ApiError_MemberNotFound" xml:space="preserve">
+    <value>Ο λογαριασμός δεν βρέθηκε. Παρακαλώ συνδεθείτε ξανά.</value>
+  </data>
+  <data name="ApiError_ReceiptAlreadyQueued" xml:space="preserve">
+    <value>Η απόδειξη έχει ήδη υποβληθεί.</value>
+  </data>
+  <data name="ApiError_ReceiptPendingAade" xml:space="preserve">
+    <value>Η ΑΑΔΕ δεν έχει λάβει ακόμη την απόδειξη. Οι πόντοι θα πιστωθούν αυτόματα μόλις καταχωρηθεί.</value>
+  </data>
+  <data name="ApiError_ReceiptNotSent" xml:space="preserve">
+    <value>Η απόδειξη δεν μπόρεσε να υποβληθεί. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="ApiError_StoreNotMember" xml:space="preserve">
+    <value>Αυτό το κατάστημα δεν συμμετέχει στο πρόγραμμα.</value>
+  </data>
+  <data name="ApiError_NewTaxMachine" xml:space="preserve">
+    <value>Η ταμειακή μηχανή δεν έχει καταχωρηθεί ακόμα.</value>
+  </data>
+  <data name="ApiError_ReceiptAlreadyExists" xml:space="preserve">
+    <value>Η απόδειξη αυτή έχει ήδη σαρωθεί.</value>
+  </data>
+  <data name="ApiError_DailyReceiptLimitReached" xml:space="preserve">
+    <value>Φτάσατε το ημερήσιο όριο αποδείξεων. Δοκιμάστε αύριο.</value>
+  </data>
+  <data name="ApiError_ReceiptTooOldForMember" xml:space="preserve">
+    <value>Η απόδειξη είναι παλαιότερη από την επιτρεπόμενη ημερομηνία εγγραφής σας.</value>
+  </data>
+  <data name="ApiError_ReceiptTooOld" xml:space="preserve">
+    <value>Η απόδειξη είναι πολύ παλιά για να καταχωρηθεί.</value>
+  </data>
+  <data name="ApiError_AadeSmallReceiptDailyLimitReached" xml:space="preserve">
+    <value>Φτάσατε το όριο αποδείξεων μικρής αξίας για σήμερα.</value>
+  </data>
+  <data name="ApiError_TaxMachineNotRegistered" xml:space="preserve">
+    <value>Η ταμειακή μηχανή δεν είναι καταχωρημένη.</value>
+  </data>
+  <data name="ApiError_ProfileNotCompleted" xml:space="preserve">
+    <value>Συμπληρώστε το προφίλ σας πριν εξαργυρώσετε.</value>
+  </data>
+  <data name="ApiError_RewardNotFound" xml:space="preserve">
+    <value>Αυτή η ανταμοιβή δεν είναι πλέον διαθέσιμη.</value>
+  </data>
+  <data name="ApiError_TierNotEligible" xml:space="preserve">
+    <value>Δεν πληρούτε τις προϋποθέσεις για αυτήν την ανταμοιβή.</value>
+  </data>
+  <data name="ApiError_InsufficientPoints" xml:space="preserve">
+    <value>Δεν έχετε αρκετούς πόντους για αυτή την ανταμοιβή.</value>
+  </data>
+  <data name="ApiError_BelowMinimumRedeemThreshold" xml:space="preserve">
+    <value>Δεν έχετε φτάσει τον ελάχιστο αριθμό πόντων για εξαργύρωση.</value>
+  </data>
+  <data name="ApiError_MaxRedemptionsReached" xml:space="preserve">
+    <value>Έχετε φτάσει το μέγιστο όριο εξαργυρώσεων για αυτή την ανταμοιβή.</value>
+  </data>
+  <data name="ApiError_InvalidOrExpiredOtp" xml:space="preserve">
+    <value>Ο κωδικός είναι λανθασμένος ή έχει λήξει. Ζητήστε νέο.</value>
+  </data>
+  <data name="ApiError_EmailAlreadyExists" xml:space="preserve">
+    <value>Αυτή η διεύθυνση email χρησιμοποιείται ήδη.</value>
+  </data>
+  <data name="ApiError_StoreNotFound" xml:space="preserve">
+    <value>Το κατάστημα δεν βρέθηκε.</value>
+  </data>
+  <data name="ApiError_CompanyNotFound" xml:space="preserve">
+    <value>Η εταιρεία δεν βρέθηκε.</value>
+  </data>
+  <data name="ApiError_MaxIssuedPerMemberReached" xml:space="preserve">
+    <value>Έχετε φτάσει το μέγιστο όριο εκδόσεων για αυτή την ανταμοιβή σήμερα.</value>
+  </data>
+  <data name="ApiError_BannedVat" xml:space="preserve">
+    <value>Παραστατικό σε τιμοκατάλογο, δεν μπορούν να προστεθούν οι πόντοι.</value>
+  </data>
+  <data name="ApiError_MobileAlreadyRegistered" xml:space="preserve">
+    <value>Αυτός ο αριθμός κινητού είναι ήδη καταχωρημένος.</value>
+  </data>
+  <data name="ApiError_TooManyRequests" xml:space="preserve">
+    <value>Πολλές απόπειρες. Δοκιμάστε ξανά αργότερα.</value>
+  </data>
+  <data name="ApiError_OtpDeliveryFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η αποστολή του κωδικού SMS. Δοκιμάστε ξανά σε λίγο.</value>
+  </data>
+  <data name="ApiError_ScanFailed" xml:space="preserve">
+    <value>Η απόδειξη δεν μπόρεσε να επεξεργαστεί. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="ApiError_AlreadyPendingDeletion" xml:space="preserve">
+    <value>Υπάρχει ήδη εκκρεμής αίτηση διαγραφής λογαριασμού.</value>
+  </data>
+  <data name="ApiError_AlreadyUsed" xml:space="preserve">
+    <value>Αυτή η ανταμοιβή έχει ήδη χρησιμοποιηθεί.</value>
+  </data>
+  <data name="ApiError_ConcurrencyConflict" xml:space="preserve">
+    <value>Η εγγραφή τροποποιήθηκε από κάποιον άλλο. Παρακαλούμε ανανεώστε και προσπαθήστε ξανά.</value>
+  </data>
+  <data name="Version_ForceTitle" xml:space="preserve">
+    <value>Απαιτείται Ενημέρωση</value>
+  </data>
+  <data name="Version_ForceMessage" xml:space="preserve">
+    <value>Η έκδοση της εφαρμογής δεν υποστηρίζεται πλέον. Παρακαλούμε ενημερώστε στην έκδοση {0} ή νεότερη για να συνεχίσετε.</value>
+  </data>
+  <data name="Version_SoftTitle" xml:space="preserve">
+    <value>Νέα Έκδοση Διαθέσιμη</value>
+  </data>
+  <data name="Version_SoftMessage" xml:space="preserve">
+    <value>Υπάρχει διαθέσιμη νέα έκδοση ({0}). Θέλετε να ενημερώσετε τώρα;</value>
+  </data>
+  <data name="Version_UpdateButton" xml:space="preserve">
+    <value>Ενημέρωση</value>
+  </data>
+  <data name="Version_LaterButton" xml:space="preserve">
+    <value>Αργότερα</value>
+  </data>
+</root>

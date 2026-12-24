@@ -1,0 +1,238 @@
+@page "/companies"
+@layout DashboardLayout
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@inject NavigationManager Navigation
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.Companies> L
+@using System.Net.Http.Json
+@using UdoWcl.Web.Models
+
+<PageTitle>@string.Format("{0} — udo", L["Companies"])</PageTitle>
+
+<div class="company-page-header">
+    <h2>
+        <FluentIcon Value="@(new Icons.Regular.Size24.BuildingMultiple())"
+                    Style="vertical-align:middle;margin-right:8px" />
+        @L["Companies"]
+    </h2>
+    <FluentSearch @bind-Value="_search"
+                  Placeholder="@L["SearchCompanies"]"
+                  Class="company-search"
+                  @oninput="@(e => _search = e.Value?.ToString() ?? string.Empty)" />
+    <AuthorizeView Roles="PlatformAdmin">
+            <FluentButton Appearance="Appearance.Accent"
+                      IconStart="@(new Icons.Regular.Size16.Add())"
+                      OnClick="OpenCreateAsync">
+            @L["NewCompany"]
+        </FluentButton>
+    </AuthorizeView>
+</div>
+
+@if (_loading)
+{
+    <FluentProgressRing />
+}
+else if (_filtered is { Count: 0 })
+{
+    <FluentMessageBar Intent="MessageIntent.Info" Style="max-width:480px">
+        @if (string.IsNullOrWhiteSpace(_search))
+        {
+            @L["NoCompaniesFound"]
+        }
+        else
+        {
+            @string.Format(L["NoCompaniesFoundMatching"], _search)
+        }
+    </FluentMessageBar>
+}
+else
+{
+    <div class="company-grid">
+        @foreach (var c in _filtered!)
+        {
+            <FluentCard Class="company-card">
+                <div class="company-card-accent"></div>
+                <div class="company-card-body">
+
+                    <div class="company-card-header">
+                        <div class="company-avatar">@Initials(c.Name)</div>
+                        <div class="company-card-title">
+                            <h3 title="@c.Name">@c.Name</h3>
+                            <span class="program-name">
+                                @(string.IsNullOrWhiteSpace(c.ProgramName) ? L["NoLoyaltyProgramName"] : c.ProgramName)
+                            </span>
+                        </div>
+                        <FluentBadge Appearance="@(c.IsActive ? Appearance.Accent : Appearance.Neutral)"
+                                     Style="flex-shrink:0">
+                            @(c.IsActive ? L["Active"] : L["Inactive"])
+                        </FluentBadge>
+                    </div>
+
+                    <div class="company-card-meta">
+                        <span>
+                            <FluentIcon Value="@(new Icons.Regular.Size16.Document())" />
+                            @c.VatNumber
+                        </span>
+                        <span>
+                            <FluentIcon Value="@(new Icons.Regular.Size16.Mail())" />
+                            @c.Email
+                        </span>
+                        <span>
+                            <FluentIcon Value="@(new Icons.Regular.Size16.Building())" />
+                            @c.StoreCount @((c.StoreCount == 1) ? L["StoreSingular"] : L["StorePlural"])
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="company-card-footer">
+                    <FluentButton Appearance="Appearance.Stealth"
+                                  IconStart="@(new Icons.Regular.Size16.Building())"
+                                  OnClick="@(() => Navigation.NavigateTo($"/companies/{c.Id}/stores"))">
+                        @L["Stores"]
+                    </FluentButton>
+                    <FluentButton Appearance="Appearance.Stealth"
+                                  IconStart="@(new Icons.Regular.Size16.Star())"
+                                  OnClick="@(() => Navigation.NavigateTo($"/companies/{c.Id}/loyalty"))">
+                        @L["Loyalty"]
+                    </FluentButton>
+                    <div class="spacer"></div>
+                    <AuthorizeView Roles="PlatformAdmin">
+                        <FluentButton Appearance="Appearance.Stealth"
+                                      IconStart="@(new Icons.Regular.Size16.Edit())"
+                            title="@L["EditCompanyTitle"]"
+                                      OnClick="@(() => OpenEditAsync(c))">
+                            Edit
+                        </FluentButton>
+                        @if (c.IsActive)
+                        {
+                            <FluentButton Appearance="Appearance.Stealth"
+                                          IconStart="@(new Icons.Regular.Size16.Delete())"
+                                          title="Deactivate"
+                                          OnClick="@(() => DeactivateAsync(c.Id))">
+                            @L["Deactivate"]
+                            </FluentButton>
+                        }
+                    </AuthorizeView>
+                </div>
+            </FluentCard>
+        }
+    </div>
+}
+
+@code {
+    private List<CompanyDto>? _all;
+    private List<CompanyDto>? _filtered;
+    private string _search = string.Empty;
+    private bool _loading = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var resp = await ApiClient.GetCompaniesAsync();
+        if (resp.IsSuccessStatusCode)
+        {
+            var wrapper = await resp.Content.ReadFromJsonAsync<ApiWrapper<List<CompanyDto>>>();
+            _all = wrapper?.Data ?? [];
+        }
+        else _all = [];
+        ApplyFilter();
+        _loading = false;
+    }
+
+    private void ApplyFilter()
+    {
+        _filtered = string.IsNullOrWhiteSpace(_search)
+            ? _all
+            : _all?.Where(c =>
+                c.Name.Contains(_search, StringComparison.OrdinalIgnoreCase) ||
+                (c.ProgramName?.Contains(_search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                c.VatNumber.Contains(_search, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    private async Task OpenCreateAsync()
+    {
+        var dialog = await DialogService.ShowDialogAsync<EditCompanyDialog>(
+            new CompanyFormModel(),
+            new DialogParameters { Title = "New Company", Width = "580px", PreventDismissOnOverlayClick = true });
+
+        var result = await dialog.Result;
+        if (result.Cancelled || result.Data is null) return;
+
+        var model = (CompanyFormModel)result.Data;
+        var resp = await ApiClient.CreateCompanyAsync(new
+        {
+            model.Name, model.VatNumber, model.Email, model.Phone,
+            model.LogoUrl, model.ProgramName, model.PrimaryColour, model.SecondaryColour
+        });
+
+        if (resp.IsSuccessStatusCode)
+        {
+            ToastService.ShowSuccess($"Company \"{model.Name}\" created.");
+            await LoadAsync();
+            StateHasChanged();
+        }
+        else ToastService.ShowError("Failed to create company.");
+    }
+
+    private async Task OpenEditAsync(CompanyDto company)
+    {
+        var model = CompanyFormModel.FromDto(company);
+        var dialog = await DialogService.ShowDialogAsync<EditCompanyDialog>(
+            model,
+            new DialogParameters { Title = $"Edit — {company.Name}", Width = "580px", PreventDismissOnOverlayClick = true });
+
+        var result = await dialog.Result;
+        if (result.Cancelled || result.Data is null) return;
+
+        var updated = (CompanyFormModel)result.Data;
+        var resp = await ApiClient.UpdateCompanyAsync(company.Id, new
+        {
+            updated.Name, updated.VatNumber, updated.Email, updated.Phone,
+            updated.LogoUrl, updated.ProgramName, updated.PrimaryColour, updated.SecondaryColour
+        });
+
+        if (resp.IsSuccessStatusCode)
+        {
+            ToastService.ShowSuccess("Company updated.");
+            await LoadAsync();
+            StateHasChanged();
+        }
+        else ToastService.ShowError("Failed to update company.");
+    }
+
+    private async Task DeactivateAsync(int id)
+    {
+        var confirm = await DialogService.ShowConfirmationAsync(
+            "Deactivate this company? All associated logins will stop working.",
+            "Deactivate", "Cancel", "Confirm Deactivation");
+        var r = await confirm.Result;
+        if (r.Cancelled) return;
+
+        await ApiClient.DeactivateCompanyAsync(id);
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private static string Initials(string name)
+    {
+        var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return words.Length >= 2
+            ? $"{words[0][0]}{words[1][0]}".ToUpper()
+            : name.Length >= 2 ? name[..2].ToUpper() : name.ToUpper();
+    }
+
+    private record ApiWrapper<T>(T? Data);
+}

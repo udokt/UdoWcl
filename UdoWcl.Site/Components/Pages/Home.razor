@@ -1,0 +1,518 @@
+﻿@page "/"
+@using System.Globalization
+@using UdoWcl.Site.Services
+@attribute [StreamRendering]
+@inject SiteApiClient Api
+@inject IConfiguration Config
+@inject IOptions<SiteBrandOptions> BrandOptions
+@rendermode InteractiveServer
+
+<PageTitle>@Brand.Name — Κερδίστε Πόντους σε Κάθε Αγορά</PageTitle>
+
+<!-- ═══ HERO ════════════════════════════════════════════════════════ -->
+<section class="ant-hero">
+    <div class="ant-hero-grid">
+        <div class="ant-hero-content">
+            @* <div class="ant-hero-badge">
+                <span class="dot"></span>
+                Το νέο πρόγραμμα επιβράβευσης
+            </div> *@
+
+            <h1>
+                Κερδίστε <span class="highlight">Πόντους</span><br />
+                σε Κάθε Αγορά
+            </h1>
+
+            <p class="ant-hero-desc">
+                Σκανάρετε τις αποδείξεις σας, συλλέγετε πόντους και εξαργυρώστε τους
+                σε εκπληκτικές προσφορές. Απλά, γρήγορα, ανταμοιβή.
+            </p>
+
+            <div class="ant-hero-actions">
+                <a href="#how-it-works" class="ant-btn ant-btn-primary">
+                    Πώς Λειτουργεί
+                </a>
+                <a href="#rewards" class="ant-btn ant-btn-outline">
+                    <span class="msr">redeem</span> Δες τα Δώρα
+                </a>
+            </div>
+
+            @if (Brand.HasStoreLinks)
+            {
+                <div class="ant-store-badges">
+                    <StoreBadges LinkClass="ant-store-badge" />
+                </div>
+            }
+        </div>
+
+        <!-- Phone mockup -->
+        <div class="ant-phone-wrap">
+            <div class="ant-float-badge fb1"><span class="msr">celebration</span> +250 Πόντοι!</div>
+            <div class="ant-float-badge fb2"><span class="msr">military_tech</span> Αναβάθμιση Επιπέδου</div>
+            <div class="ant-float-badge fb3"><span class="msr">redeem</span> Νέο Κουπόνι</div>
+
+            @* Placeholder screens until branded app screenshots exist. *@
+            <div class="ant-phone back">
+                <div class="ant-phone-screen ant-phone-screen-stack">
+                    <span class="msr" style="font-size:4rem;margin:auto">redeem</span>
+                </div>
+            </div>
+
+            <div class="ant-phone front">
+                <div class="ant-phone-screen ant-phone-screen-stack">
+                    <span class="msr" style="font-size:4rem;margin:auto">qr_code_scanner</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile-only phone mockup (simplified, no rotation/float badges) -->
+        <div class="ant-phone-mobile">
+            <div class="ant-phone solo">
+                <div class="ant-phone-screen ant-phone-screen-stack">
+                    <span class="msr" style="font-size:4rem;margin:auto">qr_code_scanner</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ HOW IT WORKS ════════════════════════════════════════════════ -->
+<section class="ant-section ant-section-light" id="how-it-works">
+    <div class="ant-section-inner">
+        <div class="ant-section-header">
+            <span class="ant-section-tag">Λειτουργία</span>
+            <h2>Τρία Βήματα για να Ξεκινήσετε</h2>
+            <p>Απλή διαδικασία, άμεσα αποτελέσματα. Ξεκινήστε να κερδίζετε πόντους σήμερα.</p>
+        </div>
+        <div class="ant-steps-grid">
+            <div class="ant-step-card">
+                <div class="ant-step-num">1</div>
+                <span class="ant-step-icon msr">smartphone</span>
+                <h3>Κατεβάστε την Εφαρμογή</h3>
+                <p>Διαθέσιμη δωρεάν στο App Store και Google Play. Εγγραφή σε λιγότερο από 1 λεπτό με τον αριθμό τηλεφώνου σας.</p>
+            </div>
+            <div class="ant-step-card">
+                <div class="ant-step-num">2</div>
+                <span class="ant-step-icon msr">receipt_long</span>
+                <h3>Σκανάρετε Αποδείξεις</h3>
+                <p>Μετά από κάθε αγορά, σκανάρετε το QR code της απόδειξης και κερδίστε πόντους αυτόματα.</p>
+            </div>
+            <div class="ant-step-card">
+                <div class="ant-step-num">3</div>
+                <span class="ant-step-icon msr">redeem</span>
+                <h3>Εξαργυρώστε Δώρα</h3>
+                <p>Εξαργυρώστε τους πόντους σας σε υπέροχα δώρα και κουπόνια έκπτωσης!</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ BENEFITS ════════════════════════════════════════════════════ -->
+<section class="ant-section ant-section-light" id="earning">
+    <div class="ant-section-inner">
+        <div class="ant-section-header">
+            <span class="ant-section-tag">Πόντοι</span>
+            <h2>Πώς Κερδίζετε Πόντους</h2>
+            <p>Κάθε αγορά σας ανταμείβει, σε όλα τα συνεργαζόμενα καταστήματα.</p>
+        </div>
+        <div class="ant-earn-grid">
+            <div class="ant-earn-card blue">
+                <span class="ant-earn-icon msr">shopping_bag</span>
+                <h3>Αγορές</h3>
+                <ul class="ant-earn-list">
+                    <li>
+                        <span class="ant-earn-label">Πόντοι ανάλογα με την αξία ή την ποσότητα της αγοράς</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="ant-earn-card orange">
+                <span class="ant-earn-icon msr">local_offer</span>
+                <h3>Επιλεγμένα Προϊόντα</h3>
+                <ul class="ant-earn-list">
+                    <li>
+                        <span class="ant-earn-label">Επιπλέον πόντοι και ειδικές προσφορές</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="ant-earn-card orange">
+                <span class="ant-earn-icon msr">cake</span>
+                <h3>Μπόνους</h3>
+                <ul class="ant-earn-list">
+                    <li>
+                        <span class="ant-earn-label">Πόντοι καλωσορίσματος και γενεθλίων</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ BENEFITS ═══ -->
+<section class="ant-section" id="benefits">
+    <div class="ant-section-inner">
+        <div class="ant-section-header">
+            <span class="ant-section-tag">Πλεονεκτήματα</span>
+            <h2>Γιατί να Επιλέξετε το @Brand.Name;</h2>
+            <p>Κερδίστε περισσότερα από τις καθημερινές σας αγορές.</p>
+        </div>
+        <div class="ant-benefits-grid">
+            <div class="ant-benefit-card blue">
+                <span class="ant-benefit-icon msr">bolt</span>
+                <h3>Άμεση Πίστωση Πόντων</h3>
+                <p>Σκανάρετε την απόδειξή σας και οι πόντοι σας πιστώνονται αυτόματα. Γρήγορα, εύκολα και χωρίς αναμονή.</p>
+            </div>
+            <div class="ant-benefit-card orange">
+                <span class="ant-benefit-icon msr">lock</span>
+                <h3>Ασφαλές & Αξιόπιστο</h3>
+                <p>Τα προσωπικά σας δεδομένα προστατεύονται με σύγχρονα μέτρα ασφάλειας και κρυπτογραφημένες συνδέσεις.</p>
+            </div>
+            <div class="ant-benefit-card blue">
+                <span class="ant-benefit-icon msr">emoji_events</span>
+                <h3>Επίπεδα Επιβράβευσης</h3>
+                <p>Όσο περισσότερο συμμετέχετε, τόσο ανεβαίνετε επίπεδο και ξεκλειδώνετε περισσότερες ανταμοιβές.</p>
+            </div>
+            <div class="ant-benefit-card orange">
+                <span class="ant-benefit-icon msr">phone_iphone</span>
+                <h3>Εύχρηστη Εφαρμογή</h3>
+                <p>Όλα όσα χρειάζεστε σε μία εφαρμογή. Από τη συλλογή πόντων μέχρι την εξαργύρωση των δώρων σας.</p>
+            </div>
+            <div class="ant-benefit-card blue">
+                <span class="ant-benefit-icon msr">target</span>
+                <h3>Δώρα που σας περιμένουν</h3>
+                <p>Πόντοι καλωσορίσματος με την εγγραφή σας και επιπλέον πόντοι στα γενέθλιά σας.</p>
+            </div>
+            <div class="ant-benefit-card orange">
+                <span class="ant-benefit-icon msr">bar_chart</span>
+                <h3>Ιστορικό & Στατιστικά</h3>
+                <p>Παρακολουθήστε τις πρόσφατες συναλλαγές σας, τους πόντους που κερδίσατε και τα δώρα που εξαργυρώσατε.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ MEMBER TIERS ════════════════════════════════════════════════ -->
+<section class="ant-section ant-section-dark" id="tiers">
+    <div class="ant-section-inner">
+        <div class="ant-section-header">
+            <span class="ant-section-tag">Επίπεδα Μελών</span>
+            <h2>Ανεβείτε Επίπεδο, Ξεκλειδώστε Περισσότερα Δώρα</h2>
+            <p>Τα υψηλότερα επίπεδα ξεκλειδώνουν αποκλειστικά δώρα.</p>
+        </div>
+
+        @if (_loadingTiers)
+        {
+            <div class="ant-tiers-grid">
+                <div class="ant-skeleton"></div>
+                <div class="ant-skeleton"></div>
+                <div class="ant-skeleton"></div>
+            </div>
+        }
+        else if (_tiers.Count == 0)
+        {
+            <div style="text-align:center;opacity:.6;padding:2rem">
+                <div style="font-size:2rem;margin-bottom:.5rem"><span class="msr">military_tech</span></div>
+                <p>Τα επίπεδα μελών θα ανακοινωθούν σύντομα.</p>
+            </div>
+        }
+        else
+        {
+            <div class="ant-tiers-grid">
+                @foreach (var (tier, idx) in _tiers.Select((t, i) => (t, i)))
+                {
+                    <div class="ant-tier-card @(idx == _tiers.Count / 2 ? "featured" : "")">
+                        <div class="ant-tier-badge"><span class="msr">@TierIcon(idx)</span></div>
+                        <div class="ant-tier-name">@tier.Name</div>
+                        <div class="ant-tier-pts">
+                        </div>
+                        @if (!string.IsNullOrEmpty(tier.Description))
+                        {
+                            <div class="ant-tier-desc">@tier.Description</div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ═══ REWARDS / COUPONS ════════════════════════════════════════════ -->
+<section class="ant-section ant-section-light" id="rewards">
+    <div class="ant-section-inner">
+        <div class="ant-section-header">
+            <span class="ant-section-tag">Διαθέσιμα Δώρα</span>
+            <h2>Εξαργυρώστε τους Πόντους σας</h2>
+            <p>Επιλέξτε από μια μεγάλη ποικιλία δώρων, κουπονιών και εκπτώσεων.</p>
+        </div>
+
+        @if (_loadingRewards)
+        {
+            <div class="ant-rewards-grid">
+                @for (int i = 0; i < 6; i++)
+                {
+                    <div class="ant-reward-skeleton"></div>
+                }
+            </div>
+        }
+        else if (_rewards.Count == 0)
+        {
+            <div style="text-align:center;opacity:.6;padding:2rem">
+                <div style="font-size:2rem;margin-bottom:.5rem"><span class="msr">redeem</span></div>
+                <p>Τα δώρα θα ανακοινωθούν σύντομα. Μείνετε συντονισμένοι!</p>
+            </div>
+        }
+        else
+        {
+            <div class="ant-rewards-grid">
+                @foreach (var reward in _rewards)
+                {
+                    <div class="ant-reward-card ant-reward-card-clickable" @onclick="() => ShowDownloadPrompt(reward.Name)">
+                        <div class="ant-reward-image">
+                            @if (!string.IsNullOrEmpty(reward.ImageUrl) || !string.IsNullOrEmpty(reward.ThumbnailUrl))
+                            {
+                                <img src="@(reward.ImageUrl ?? reward.ThumbnailUrl)" alt="@reward.Name" />
+                            }
+                            else
+                            {
+                                <span class="msr">@RewardIcon(reward.RewardKind)</span>
+                            }
+                            @if (!string.IsNullOrEmpty(reward.BadgeLabel))
+                            {
+                                <span class="ant-reward-badge-label">@reward.BadgeLabel</span>
+                            }
+                        </div>
+                        <div class="ant-reward-body">
+                            <div class="ant-reward-name">@reward.Name</div>
+                            <div class="ant-reward-footer">
+                                <span class="ant-reward-pts">@reward.PointsCost.ToString("N0", _ptsCulture) πόντοι</span>
+                                <span class="ant-reward-kind">@RewardKindGr(reward.RewardKind)</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ═══ MOBILE APP ═══════════════════════════════════════════════════ -->
+<section class="ant-section ant-section-dark" id="app">
+    <div class="ant-section-inner">
+        <div class="ant-app-grid">
+            <div class="ant-app-phones">
+                <div class="ant-phone back" style="animation:none;transform:rotate(-8deg) translateX(-20px)">
+                    <div class="ant-phone-screen ant-phone-screen-stack">
+                        <span class="msr" style="font-size:4rem;margin:auto">celebration</span>
+                    </div>
+                </div>
+
+                <div class="ant-phone front">
+                    <div class="ant-phone-screen ant-phone-screen-stack">
+                        <span class="msr" style="font-size:4rem;margin:auto">qr_code_scanner</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="ant-section-header" style="text-align:left;margin-bottom:1.5rem">
+                    <span class="ant-section-tag">Η Εφαρμογή</span>
+                    <h2>Όλα στο Χέρι σας</h2>
+                </div>
+                <p style="color:rgba(255,255,255,.65);font-size:1rem;line-height:1.7;margin:0 0 1.5rem">
+                    Η εφαρμογή @Brand.Name σχεδιάστηκε για να κάνει τη διαχείριση των πόντων και των δώρων σας
+                    όσο το δυνατόν πιο απλή και ευχάριστη.
+                </p>
+
+                <div class="ant-feature-list">
+                    <div class="ant-feature-item">
+                        <div class="ant-feature-check">✓</div>
+                        <div>
+                            <h4>Σάρωση QR με ένα άγγιγμα</h4>
+                            <p>Ανοίξτε την κάμερα, σκανάρετε και οι πόντοι προστίθενται αυτόματα.</p>
+                        </div>
+                    </div>
+                    <div class="ant-feature-item">
+                        <div class="ant-feature-check">✓</div>
+                        <div>
+                            <h4>Ειδοποιήσεις σε Πραγματικό Χρόνο</h4>
+                            <p>Ενημερωθείτε άμεσα για νέους πόντους, δώρα και αναβαθμίσεις επιπέδου.</p>
+                        </div>
+                    </div>
+                    <div class="ant-feature-item">
+                        <div class="ant-feature-check">✓</div>
+                        <div>
+                            <h4>Εύκολη Εξαργύρωση</h4>
+                            <p>Επιλέξτε το δώρο σας από την εφαρμογή και αφήστε τα υπόλοιπα σε εμάς.</p>
+                        </div>
+                    </div>
+                    <div class="ant-feature-item">
+                        <div class="ant-feature-check">✓</div>
+                        <div>
+                            <h4>Ασφαλής Σύνδεση με OTP</h4>
+                            <p>Χωρίς κωδικούς πρόσβασης. Σύνδεση μόνο με SMS επαλήθευσης.</p>
+                        </div>
+                    </div>
+                </div>
+
+                @if (Brand.HasStoreLinks)
+                {
+                    <div class="ant-store-badges">
+                        <StoreBadges LinkClass="ant-store-badge" />
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ FAQ ══════════════════════════════════════════════════════════ -->
+<section class="ant-section" id="faq">
+    <div class="ant-section-inner">
+        <div class="ant-section-header">
+            <span class="ant-section-tag">FAQ</span>
+            <h2>Συχνές Ερωτήσεις</h2>
+            <p>Βρείτε απαντήσεις στις πιο συνηθισμένες ερωτήσεις σχετικά με το @Brand.Name.</p>
+        </div>
+
+        <div class="ant-faq-list">
+            @foreach (var (faq, idx) in Faqs.Select((f, i) => (f, i)))
+            {
+                <div class="ant-faq-item @(_openFaq == idx ? "open" : "")">
+                    <button class="ant-faq-btn" @onclick="() => ToggleFaq(idx)">
+                        <span>@faq.Q</span>
+                        <span class="ant-faq-chevron">▼</span>
+                    </button>
+                    <div class="ant-faq-answer">@((MarkupString)faq.A)</div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@if (_showDownloadPrompt)
+{
+    <div class="ant-download-backdrop" @onclick="CloseDownloadPrompt">
+        <div class="ant-download-modal" @onclick:stopPropagation="true">
+            <button class="ant-download-close" @onclick="CloseDownloadPrompt" aria-label="Κλείσιμο">✕</button>
+
+            <div class="ant-download-icon"><span class="msr">redeem</span></div>
+
+            <span class="ant-download-tag">Αποκλειστικά στην εφαρμογή</span>
+            <h3>Κατέβασε το @Brand.Name</h3>
+            <p>
+                @if (!string.IsNullOrEmpty(_downloadPromptRewardName))
+                {
+                    <text>Για να εξαργυρώσεις το <strong>@_downloadPromptRewardName</strong>, κατέβασε δωρεάν την εφαρμογή και σκάναρε τις αποδείξεις σου για να συγκεντρώσεις πόντους.</text>
+                }
+                else
+                {
+                    <text>Κατέβασε δωρεάν την εφαρμογή @Brand.Name για να συγκεντρώνεις πόντους και να εξαργυρώνεις δώρα και κουπόνια.</text>
+                }
+            </p>
+
+            <div class="ant-download-badges">
+                <StoreBadges />
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private SiteBrandOptions Brand => BrandOptions.Value;
+
+    private bool _showDownloadPrompt;
+    private string? _downloadPromptRewardName;
+
+    private void ShowDownloadPrompt(string? rewardName)
+    {
+        _downloadPromptRewardName = rewardName;
+        _showDownloadPrompt = true;
+    }
+
+    private void CloseDownloadPrompt()
+    {
+        _showDownloadPrompt = false;
+    }
+
+    private List<PublicCategoryDto> _tiers = [];
+    private List<PublicRewardTypeDto> _rewards = [];
+    private bool _loadingTiers = true;
+    private bool _loadingRewards = true;
+    private int? _openFaq;
+
+    // Formats thousands with a dot separator (e.g. 1.000 πόντοι).
+    private static readonly CultureInfo _ptsCulture = CreatePointsCulture();
+
+    private static CultureInfo CreatePointsCulture()
+    {
+        var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+        culture.NumberFormat.NumberGroupSeparator = ".";
+        culture.NumberFormat.NumberDecimalDigits = 0;
+        return culture;
+    }
+
+    private int CompanyId => int.TryParse(Config["CompanyId"], out var id) ? id : 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var tiersTask = Api.GetCategoriesAsync(CompanyId);
+        var rewardsTask = Api.GetRewardTypesAsync(CompanyId);
+        await Task.WhenAll(tiersTask, rewardsTask);
+        _tiers = tiersTask.Result;
+        _rewards = rewardsTask.Result;
+        _loadingTiers = false;
+        _loadingRewards = false;
+    }
+
+    private void ToggleFaq(int idx) => _openFaq = _openFaq == idx ? null : idx;
+
+    private static string TierIcon(int idx) => idx switch
+    {
+        0 => "military_tech",
+        1 => "stars",
+        2 => "emoji_events",
+        3 => "diamond",
+        _ => "workspace_premium"
+    };
+
+    private static string RewardIcon(string kind) => kind switch
+    {
+        "Discount"    => "local_offer",
+        "Coupon"      => "confirmation_number",
+        "Gift"        => "redeem",
+        "FreeProduct" => "shopping_bag",
+        "Cashback"    => "payments",
+        _             => "redeem"
+    };
+
+    private static string RewardKindGr(string kind) => kind switch
+    {
+        "Discount"    => "Έκπτωση",
+        "Coupon"      => "Κουπόνι",
+        "Gift"        => "Δώρο",
+        "FreeProduct" => "Δωρεάν Προϊόν",
+        "Cashback"    => "Επιστροφή Μετρητών",
+        _             => kind
+    };
+
+    private List<(string Q, string A)> Faqs =>
+    [
+        ($"Πώς εγγράφομαι στο {Brand.Name};",
+         "Στα συνεργαζόμενα καταστήματα ή κατεβάστε την εφαρμογή από το App Store ή Google Play, εισάγετε τον αριθμό κινητού σας και επαληθεύστε με τον κωδικό SMS. Η εγγραφή ολοκληρώνεται σε λιγότερο από 1 λεπτό."),
+
+        ("Πώς κερδίζω πόντους;",
+         "Σκανάρετε το QR code από τις αποδείξεις αγορών σας χρησιμοποιώντας την εφαρμογή. Κάθε αγορά μετατρέπεται αυτόματα σε πόντους."),
+
+        ("Πότε λήγουν οι πόντοι μου;",
+         "Η πολιτική λήξης των πόντων ορίζεται από το πρόγραμμα. Μπορείτε να δείτε την ημερομηνία λήξης των πόντων σας στο ιστορικό συναλλαγών της εφαρμογής."),
+
+        ("Πώς μπορώ να εξαργυρώσω τους πόντους μου;",
+         "Στα συνεργαζόμενα καταστήματα ή ανοίξτε την ενότητα «Δώρα» στην εφαρμογή, επιλέξτε το δώρο που θέλετε. Είναι τόσο απλό!"),
+
+        ("Είναι ασφαλή τα προσωπικά μου δεδομένα;",
+         $"Το {Brand.Name} προστατεύει τα προσωπικά σας δεδομένα με κατάλληλα τεχνικά και οργανωτικά μέτρα. Η διαβίβαση των δεδομένων πραγματοποιείται μέσω κρυπτογραφημένων συνδέσεων και τα δεδομένα σας χρησιμοποιούνται σύμφωνα με την Πολιτική Απορρήτου."),
+
+        ("Τι κάνω αν θέλω να διαγράψω τον λογαριασμό μου;",
+         "Μπορείτε να ζητήσετε διαγραφή του λογαριασμού σας μέσα από τις Ρυθμίσεις της εφαρμογής ή <a href='/Home/DeleteAccount' class='ant-link'>εδώ</a>. Όλα τα δεδομένα σας θα διαγραφούν οριστικά εντός 20 ημερών.")
+    ];
+}
+

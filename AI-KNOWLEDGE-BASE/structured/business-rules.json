@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "style": "marketing",
+  "idScheme": "BR-XXX",
+  "rules": [
+    { "id": "BR-001", "name": "Only Genuine Receipts Earn Points", "category": "Fraud Prevention", "statement": "Points are only awarded when a receipt is validated against official receipt data.", "configurable": false, "confidence": "Confirmed" },
+    { "id": "BR-002", "name": "A Receipt Can Be Used Only Once", "category": "Fraud Prevention", "statement": "Each receipt earns points a single time; duplicates are rejected.", "configurable": false, "confidence": "Confirmed" },
+    { "id": "BR-003", "name": "Purchases Must Come From Registered Stores", "category": "Fraud Prevention", "statement": "Only purchases at stores in the programme earn points.", "configurable": "Retailer manages store registration", "confidence": "Confirmed" },
+    { "id": "BR-004", "name": "Daily Receipt Limit", "category": "Fraud Prevention", "statement": "A customer can submit only a limited number of receipts per day.", "configurable": "Max receipts per day; can be lifted for trusted members", "confidence": "Confirmed" },
+    { "id": "BR-005", "name": "Low-Value Receipt Daily Limit", "category": "Fraud Prevention", "statement": "A stricter daily limit applies to very low-value receipts to stop purchase-splitting.", "configurable": "Low-value threshold and daily count", "confidence": "Confirmed" },
+    { "id": "BR-006", "name": "Old Receipts Are Rejected", "category": "Fraud Prevention", "statement": "Receipts older than an allowed age cannot earn points; a separate window applies before registration.", "configurable": "Max receipt age; age allowed before registration", "confidence": "Confirmed" },
+    { "id": "BR-007", "name": "Blacklisted Businesses Are Blocked", "category": "Fraud Prevention", "statement": "Receipts from blacklisted tax numbers are rejected.", "configurable": "Retailer maintains blacklist", "confidence": "Confirmed" },
+    { "id": "BR-008", "name": "Minimum Purchase Value to Earn", "category": "Fraud Prevention", "statement": "A minimum receipt value can be required before earning.", "configurable": "Minimum receipt value", "confidence": "Inferred" },
+    { "id": "BR-020", "name": "Rule-Based Earning", "category": "Points", "statement": "Points are calculated from retailer rules, differing for fuel and general purchases, with priority.", "configurable": "Earning rules and rates", "confidence": "Confirmed" },
+    { "id": "BR-021", "name": "Rounding of Points", "category": "Points", "statement": "Earned points are rounded per retailer preference.", "configurable": "Rounding mode", "confidence": "Confirmed" },
+    { "id": "BR-022", "name": "Fair Issuance Limit", "category": "Points", "statement": "Point issuance is limited within a short rolling window to prevent abuse.", "configurable": "Inferred", "confidence": "Inferred" },
+    { "id": "BR-023", "name": "Complete, Trustworthy Points History", "category": "Points", "statement": "Every points change is recorded so any balance can be explained and audited.", "configurable": false, "confidence": "Confirmed" },
+    { "id": "BR-030", "name": "Minimum Points to Redeem", "category": "Redemption", "statement": "A customer must hold a minimum number of points before redeeming.", "configurable": "Minimum points to redeem", "confidence": "Confirmed" },
+    { "id": "BR-031", "name": "Redemption Increments", "category": "Redemption", "statement": "Redemptions happen in retailer-defined steps.", "configurable": "Redemption step", "confidence": "Inferred" },
+    { "id": "BR-032", "name": "No Double-Spending", "category": "Redemption", "statement": "Points can never be deducted twice for the same redemption.", "configurable": false, "confidence": "Confirmed" },
+    { "id": "BR-040", "name": "Tier Progression", "category": "Tiers", "statement": "Customers move between tiers by lifetime or rolling activity; upgrades/downgrades can be automatic.", "configurable": "Tier thresholds and auto upgrade/downgrade", "confidence": "Confirmed" },
+    { "id": "BR-041", "name": "Points Expiry", "category": "Tiers", "statement": "Points can expire after a set period.", "configurable": "Expiry policy and duration", "confidence": "Confirmed" },
+    { "id": "BR-050", "name": "Consent Is Respected Per Channel", "category": "Privacy", "statement": "Marketing is only sent on channels the customer agreed to; consent can change anytime.", "configurable": "By the customer", "confidence": "Confirmed" },
+    { "id": "BR-051", "name": "Consent History Is Preserved", "category": "Privacy", "statement": "Every consent change is recorded for an auditable trail.", "configurable": false, "confidence": "Confirmed" },
+    { "id": "BR-052", "name": "Account Deletion With Proper Data Handling", "category": "Privacy", "statement": "Account deletion removes personal data while retaining minimum consent proof.", "configurable": false, "confidence": "Confirmed" },
+    { "id": "BR-060", "name": "Programme Changes Are Audited", "category": "Governance", "statement": "Changes to core programme settings are automatically recorded.", "configurable": false, "confidence": "Confirmed" }
+  ]
+}

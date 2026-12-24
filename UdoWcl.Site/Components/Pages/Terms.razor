@@ -1,0 +1,53 @@
+@page "/Home/Terms"
+@rendermode InteractiveServer
+@inject SiteApiClient Api
+@inject IOptions<SiteBrandOptions> BrandOptions
+
+<PageTitle>Όροι Χρήσης &amp; Πολιτική Απορρήτου — @BrandOptions.Value.Name</PageTitle>
+
+<div class="ant-page-hero">
+    <span class="ant-section-tag">Νομικά</span>
+    <h1>Όροι Χρήσης &amp; Πολιτική Απορρήτου</h1>
+</div>
+
+<div class="ant-content-page">
+
+    @if (_loading)
+    {
+        <div style="display:flex;justify-content:center;padding:3rem">
+            <span class="msr" style="font-size:2rem">progress_activity</span>
+        </div>
+    }
+    else if (_doc is null)
+    {
+        <p style="color:var(--neutral-500);margin-top:2rem">
+            Δεν ήταν δυνατή η φόρτωση των όρων.
+            Δοκιμάστε αργότερα.
+        </p>
+    }
+    else
+    {
+        <div class="ant-legal-content">
+            @((MarkupString)_doc.HtmlContent)
+        </div>
+    }
+
+    <div style="margin-top:2.5rem;padding:1.5rem;background:var(--neutral-50);border-radius:var(--radius-md);border:1px solid var(--neutral-300)">
+        <p style="font-size:.85rem;color:var(--neutral-500);margin:0;line-height:1.7">
+            Για οποιαδήποτε ερώτηση
+            επικοινωνήστε μαζί μας <a href="/Home/EmailForm">εδώ</a>
+        </p>
+        <a href="#" onclick="siteConsent.open(); return false;">Ρυθμίσεις cookies</a>
+    </div>
+</div>
+
+@code {
+    private LegalDocumentDto? _doc;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _doc     = await Api.GetLegalDocumentAsync("terms");
+        _loading = false;
+    }
+}

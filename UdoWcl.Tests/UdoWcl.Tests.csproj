@@ -1,0 +1,77 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.Testing" Version="13.6.5" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="coverlet.collector" Version="10.1.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\UdoWcl.AppHost\UdoWcl.AppHost.csproj" />
+    <ProjectReference Include="..\UdoWcl.ApiService\UdoWcl.ApiService.csproj" />
+    <ProjectReference Include="..\UdoWcl.Models\UdoWcl.Models.csproj" />
+  </ItemGroup>
+
+  <!-- MAUI-free mobile sources compiled into the test assembly (the MAUI project
+       targets android/ios only, so it cannot be referenced from net10.0 tests). -->
+  <ItemGroup>
+    <Compile Include="..\UdoWcl.MobileApp\Helpers\JwtAccessToken.cs" Link="MobileApp\JwtAccessToken.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Helpers\ApiErrorKeys.cs" Link="MobileApp\ApiErrorKeys.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Helpers\PopupLifecycleGuard.cs" Link="MobileApp\PopupLifecycleGuard.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Services\ITokenService.cs" Link="MobileApp\ITokenService.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Services\IMemberAuthApi.cs" Link="MobileApp\IMemberAuthApi.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Services\MemberAuthResult.cs" Link="MobileApp\MemberAuthResult.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Services\RegisterMemberBody.cs" Link="MobileApp\RegisterMemberBody.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Services\MemberInfo.cs" Link="MobileApp\MemberInfo.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Models\Api\ApiResult.cs" Link="MobileApp\ApiResult.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Services\RefreshOutcome.cs" Link="MobileApp\RefreshOutcome.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Services\MemberTokenRefresher.cs" Link="MobileApp\MemberTokenRefresher.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Services\AuthTokenRefreshHandler.cs" Link="MobileApp\AuthTokenRefreshHandler.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Messages\UnauthorizedMessage.cs" Link="MobileApp\UnauthorizedMessage.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Services\AuthService.cs" Link="MobileApp\AuthService.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Services\PendingLogoutRetryService.cs" Link="MobileApp\PendingLogoutRetryService.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Services\IContentInteractionApi.cs" Link="MobileApp\IContentInteractionApi.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Services\InteractionTracker.cs" Link="MobileApp\InteractionTracker.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Services\IScanApi.cs" Link="MobileApp\IScanApi.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Services\IScanNavigation.cs" Link="MobileApp\IScanNavigation.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Services\IExceptionReporter.cs" Link="MobileApp\IExceptionReporter.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\ViewModels\ScanViewModel.cs" Link="MobileApp\ScanViewModel.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Models\Api\ApiDtos.cs" Link="MobileApp\ApiDtos.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Helpers\ApiErrorLocalizer.cs" Link="MobileApp\ApiErrorLocalizer.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Helpers\SpecialOfferTextFormatter.cs" Link="MobileApp\SpecialOfferTextFormatter.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Helpers\LocalizationResourceManager.cs" Link="MobileApp\LocalizationResourceManager.cs" />
+    <Compile Include="..\UdoWcl.MobileApp\Resources\Strings\AppResources.Designer.cs" Link="MobileApp\AppResources.Designer.cs" />
+    <EmbeddedResource Include="..\UdoWcl.MobileApp\Resources\Strings\AppResources.resx" Link="MobileApp\AppResources.resx">
+      <ManifestResourceName>UdoWcl.MobileApp.Resources.Strings.AppResources</ManifestResourceName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="System.Net" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Aspire.Hosting.ApplicationModel" />
+    <Using Include="Aspire.Hosting.Testing" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

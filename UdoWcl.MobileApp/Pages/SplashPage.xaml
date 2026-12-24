@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:UdoWcl.MobileApp.Controls"
+             x:Class="UdoWcl.MobileApp.Pages.SplashPage"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="#0B1C2E">
+
+    <Grid>
+        <!-- Full-bleed splash artwork (Resources/Images/loading.png via MauiImage glob) -->
+        <Image Source="loading.png"
+               Aspect="AspectFill"
+               HorizontalOptions="Fill"
+               VerticalOptions="Fill" />
+
+        <!-- Bottom-centered arc loader overlay -->
+        <GraphicsView x:Name="ArcSpinner"
+                      WidthRequest="56"
+                      HeightRequest="56"
+                      HorizontalOptions="Center"
+                      VerticalOptions="End"
+                      Margin="0,0,0,48"
+                      BackgroundColor="Transparent">
+            <GraphicsView.Drawable>
+                <controls:ArcLoaderDrawable />
+            </GraphicsView.Drawable>
+        </GraphicsView>
+    </Grid>
+
+</ContentPage>

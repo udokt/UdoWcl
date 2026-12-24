@@ -1,0 +1,918 @@
+@page "/companies/{CompanyId:int}/redemptions"
+@layout DashboardLayout
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@inject IJSRuntime JS
+@using System.Net.Http.Json
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@using UdoWcl.Web.Models
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.Redemptions> L
+
+<PageTitle>@string.Format("{0} - udo", L["Redemptions"])</PageTitle>
+
+<!-- ??? PAGE HEADER ??? -->
+<FluentStack Orientation="Orientation.Horizontal"
+             VerticalAlignment="VerticalAlignment.Center"
+             Class="rdm-header"
+             Style="gap:14px">
+    <FluentIcon Value="@(new Icons.Regular.Size24.Gift())" Style="width:36px;height:36px;color:var(--accent-fill-rest)" />
+    <div>
+        <h2 class="rdm-page-title">@L["Redemptions"]</h2>
+        <p class="rdm-page-subtitle">@L["PageSubtitle"]</p>
+    </div>
+</FluentStack>
+
+<!-- ??? STEP 1 - REWARD TYPE SELECTOR ??? -->
+<div class="rdm-card">
+    <div class="rdm-section-header">
+        <FluentIcon Value="@(new Icons.Regular.Size16.Filter())" />
+        <span>@L["Step1SelectRewardType"]</span>
+    </div>
+
+    @if (_rewardTypes == null)
+    {
+        <FluentStack Orientation="Orientation.Vertical" Style="gap:8px;margin-top:12px">
+            <FluentSkeleton Shape="SkeletonShape.Rect" Width="200px" Height="16px" Shimmer="true" />
+            <FluentSkeleton Shape="SkeletonShape.Rect" Width="100%" Height="36px" Shimmer="true" />
+        </FluentStack>
+    }
+    else
+    {
+        <FluentStack Orientation="Orientation.Horizontal"
+                     VerticalAlignment="VerticalAlignment.Center"
+                     Wrap="true"
+                     Style="gap:8px;margin-top:12px">
+            <span class="rdm-pill-label">@L["Tier"]</span>
+            <FluentButton Appearance="@(IsUniversalTier() ? Appearance.Accent : Appearance.Outline)"
+                          Size="ButtonSize.Small"
+                          aria-label="@L["ShowUniversalTier"]"
+                          OnClick="@(() => NavigateQuery(UniversalKey, null))">@L["ForAll"]</FluentButton>
+            @foreach (var t in _tiers)
+            {
+                var captured = t;
+                var tierLabel = string.Format(L["ShowTierFormat"], captured.Name);
+                <FluentButton Appearance="@(_selectedTierFilter == captured.Id.ToString() ? Appearance.Accent : Appearance.Outline)"
+                              Size="ButtonSize.Small"
+                              aria-label="@tierLabel"
+                              OnClick="@(() => NavigateQuery(captured.Id.ToString(), _usageFilter))">@captured.Name</FluentButton>
+            }
+        </FluentStack>
+    }
+</div>
+
+<!-- ??? CONTENT - only when a reward type is selected ??? -->
+@if (_selectedTierFilter != null)
+{
+    <!-- KPI CARDS -->
+    <FluentGrid Spacing="4" AdaptiveRendering="true" Class="rdm-kpi-grid">
+        <FluentGridItem xs="12" sm="6" lg="3">
+            <div class="rdm-kpi rdm-kpi--total">
+                @if (_loading)
+                {
+                    <FluentSkeleton Shape="SkeletonShape.Rect" Width="100%" Height="52px" Shimmer="true" />
+                }
+                else
+                {
+                    <FluentStack Orientation="Orientation.Horizontal"
+                                 VerticalAlignment="VerticalAlignment.Center"
+                                 Style="gap:14px">
+                        <div class="rdm-kpi-icon"><FluentIcon Value="@(new Icons.Regular.Size20.Gift())" /></div>
+                        <div>
+                            <div class="rdm-kpi-num">@_allRows.Count</div>
+                            <div class="rdm-kpi-lbl">@L["KpiTotal"]</div>
+                        </div>
+                    </FluentStack>
+                }
+            </div>
+        </FluentGridItem>
+        <FluentGridItem xs="12" sm="6" lg="3">
+            <div class="rdm-kpi rdm-kpi--issued">
+                @if (_loading)
+                {
+                    <FluentSkeleton Shape="SkeletonShape.Rect" Width="100%" Height="52px" Shimmer="true" />
+                }
+                else
+                {
+                    <FluentStack Orientation="Orientation.Horizontal"
+                                 VerticalAlignment="VerticalAlignment.Center"
+                                 Style="gap:14px">
+                        <div class="rdm-kpi-icon"><FluentIcon Value="@(new Icons.Regular.Size20.Send())" /></div>
+                        <div>
+                            <div class="rdm-kpi-num">@_allRows.Count(r => r.Status == "Issued")</div>
+                            <div class="rdm-kpi-lbl">@L["KpiIssued"]</div>
+                        </div>
+                    </FluentStack>
+                }
+            </div>
+        </FluentGridItem>
+        <FluentGridItem xs="12" sm="6" lg="3">
+            <div class="rdm-kpi rdm-kpi--used">
+                @if (_loading)
+                {
+                    <FluentSkeleton Shape="SkeletonShape.Rect" Width="100%" Height="52px" Shimmer="true" />
+                }
+                else
+                {
+                    <FluentStack Orientation="Orientation.Horizontal"
+                                 VerticalAlignment="VerticalAlignment.Center"
+                                 Style="gap:14px">
+                        <div class="rdm-kpi-icon"><FluentIcon Value="@(new Icons.Regular.Size20.CheckmarkCircle())" /></div>
+                        <div>
+                            <div class="rdm-kpi-num">@_allRows.Count(r => r.Status == "Used")</div>
+                            <div class="rdm-kpi-lbl">@L["KpiUsed"]</div>
+                        </div>
+                    </FluentStack>
+                }
+            </div>
+        </FluentGridItem>
+        <FluentGridItem xs="12" sm="6" lg="3">
+            <div class="rdm-kpi rdm-kpi--inactive">
+                @if (_loading)
+                {
+                    <FluentSkeleton Shape="SkeletonShape.Rect" Width="100%" Height="52px" Shimmer="true" />
+                }
+                else
+                {
+                    <FluentStack Orientation="Orientation.Horizontal"
+                                 VerticalAlignment="VerticalAlignment.Center"
+                                 Style="gap:14px">
+                        <div class="rdm-kpi-icon"><FluentIcon Value="@(new Icons.Regular.Size20.DismissCircle())" /></div>
+                        <div>
+                            <div class="rdm-kpi-num">@_allRows.Count(r => r.Status is "Expired" or "Cancelled")</div>
+                            <div class="rdm-kpi-lbl">@L["KpiExpiredCancelled"]</div>
+                        </div>
+                    </FluentStack>
+                }
+            </div>
+        </FluentGridItem>
+    </FluentGrid>
+
+    <!-- ??? FILTER TOOLBAR - universal (no-tier) rewards only ??? -->
+    @if (!_isTiered)
+    {
+        <div class="rdm-card rdm-filter-bar">
+            <FluentStack Orientation="Orientation.Horizontal"
+                         VerticalAlignment="VerticalAlignment.Bottom"
+                         Wrap="true"
+                         Style="gap:12px">
+                <div class="rdm-filter-field">
+                    <label class="rdm-filter-label">@L["FilterSearch"]</label>
+                    <FluentSearch Value="@_searchText"
+                                  ValueChanged="@OnSearchChanged"
+                                  Placeholder="@L["FilterSearchPlaceholder"]"
+                                  aria-label="@L["SearchRedemptions"]"
+                                  Style="min-width:200px" />
+                </div>
+                <div class="rdm-filter-field">
+                    <label class="rdm-filter-label">@L["FilterStore"]</label>
+                    <FluentSelect TOption="string"
+                                  Items="@_storeOptions"
+                                  OptionValue="@(s => s)"
+                                  OptionText="@(s => s)"
+                                  Value="@(_storeFilter ?? string.Empty)"
+                                  ValueChanged="@OnStoreFilterChanged"
+                                  Placeholder="@L["FilterAllStores"]"
+                                  aria-label="@L["FilterByStore"]"
+                                  Style="min-width:160px" />
+                </div>
+                <div class="rdm-filter-field">
+                    <label class="rdm-filter-label">@L["FilterReward"]</label>
+                    <FluentSelect TOption="string"
+                                  Items="@_rewardNameOptions"
+                                  OptionValue="@(s => s)"
+                                  OptionText="@(s => s)"
+                                  Value="@(_rewardNameFilter ?? string.Empty)"
+                                  ValueChanged="@OnRewardNameFilterChanged"
+                                  Placeholder="@L["FilterAllRewards"]"
+                                  aria-label="@L["FilterByRewardName"]"
+                                  Style="min-width:160px" />
+                </div>
+                <div class="rdm-filter-field">
+                    <label class="rdm-filter-label">@L["FilterFrom"]</label>
+                    <FluentDatePicker Value="@_dateFrom"
+                                      ValueChanged="@OnDateFromChanged"
+                                      Culture="@_dateCulture"
+                                      aria-label="@L["FilterFromDate"]" />
+                </div>
+                <div class="rdm-filter-field">
+                    <label class="rdm-filter-label">@L["FilterTo"]</label>
+                    <FluentDatePicker Value="@_dateTo"
+                                      ValueChanged="@OnDateToChanged"
+                                      Culture="@_dateCulture"
+                                      aria-label="@L["FilterToDate"]" />
+                </div>
+                <div class="rdm-filter-field">
+                    <label class="rdm-filter-label">@L["FilterStatus"]</label>
+                    <FluentSelect TOption="string"
+                                  Items="@_statusOptions"
+                                  OptionValue="@(s => s)"
+                                  OptionText="@(s => StatusLabel(s))"
+                                  Value="@(_statusFilter ?? string.Empty)"
+                                  ValueChanged="@OnStatusFilterChanged"
+                                  Placeholder="@L["FilterAllStatuses"]"
+                                  aria-label="@L["FilterByStatus"]"
+                                  Style="min-width:140px" />
+                </div>
+                <FluentButton Appearance="Appearance.Stealth"
+                              IconStart="@(new Icons.Regular.Size16.Dismiss())"
+                              aria-label="@L["ClearAllFilters"]"
+                              OnClick="ClearFilters">@L["Clear"]</FluentButton>
+            </FluentStack>
+        </div>
+    }
+    else
+    {
+        <div class="rdm-card rdm-filter-bar">
+            <div class="rdm-filter-field">
+                <label class="rdm-filter-label">@L["FilterUsage"]</label>
+                <FluentSelect TOption="string"
+                              Items="@_usageOptions"
+                              OptionValue="@(s => s)"
+                              OptionText="@(s => UsageLabel(s))"
+                              Value="@(_usageFilter ?? DefaultUsage)"
+                              ValueChanged="@OnUsageChanged"
+                              aria-label="@L["FilterUsage"]"
+                              Style="min-width:160px" />
+            </div>
+        </div>
+    }
+
+    <!-- ??? SKELETON ??? -->
+    @if (_loading)
+    {
+        <div class="rdm-card">
+            <FluentStack Orientation="Orientation.Vertical" Style="gap:8px">
+                @for (int i = 0; i < 7; i++)
+                {
+                    <FluentSkeleton Shape="SkeletonShape.Rect" Width="100%" Height="40px" Shimmer="true" />
+                }
+            </FluentStack>
+        </div>
+    }
+    else if (_filteredRows.Count == 0)
+    {
+        <div class="rdm-card rdm-empty">
+            <div class="rdm-empty-body">
+                <FluentIcon Value="@(new Icons.Regular.Size24.Gift())"
+                            Style="width:52px;height:52px;opacity:0.35" />
+                <p class="rdm-empty-title">@L["NoRedemptionsFound"]</p>
+                <p class="rdm-empty-sub">
+                    @if (!_isTiered || _usageFilter != AllUsage)
+                    {
+                        @L["TryAdjustingFilters"]
+                    }
+                    else
+                    {
+                        @L["NoTierCoupons"]
+                    }
+                </p>
+            </div>
+        </div>
+    }
+    else if (!_isTiered)
+    {
+        <div class="rdm-card rdm-grid-card">
+            <FluentStack Orientation="Orientation.Horizontal"
+                         VerticalAlignment="VerticalAlignment.Center"
+                         Class="rdm-grid-topbar"
+                         Style="gap:10px;margin-bottom:0.75rem">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Gift())" />
+                <span class="rdm-grid-title">@L["RedemptionList"]</span>
+                <FluentSpacer />
+                <span class="rdm-grid-count">@_filteredRows.Count @(_filteredRows.Count == 1 ? L["Result"] : L["Results"])</span>
+            </FluentStack>
+            <div class="rdm-grid-wrap">
+                <FluentDataGrid Items="@_filteredRows.AsQueryable()"
+                                Pagination="@_pagination"
+                                ResizableColumns="true"
+                                GridTemplateColumns="1.2fr 1.4fr 1.3fr 1.3fr 1.6fr 1.3fr 0.8fr 0.8fr 1.1fr auto">
+                    <PropertyColumn Property="@(r => r.CouponCode)"        Title="@L["CouponCode"]"   Sortable="true" />
+                    <TemplateColumn Title="@L["Member"]">
+                        <FluentAnchor Href="@($"/companies/{CompanyId}/members/{context.MemberId}")" Appearance="Appearance.Hypertext" title="@context.MemberMobile">@(string.IsNullOrWhiteSpace(context.MemberFullName) ? context.MemberMobile : context.MemberFullName)</FluentAnchor>
+                    </TemplateColumn>
+                    <TemplateColumn Title="@L["RegistrationStore"]">
+                        @(context.MemberRegStoreName ?? L["Dash"])
+                    </TemplateColumn>
+                    <TemplateColumn Title="@L["Store"]">
+                        @(context.RedeemedAtStoreName ?? L["Dash"])
+                    </TemplateColumn>
+                    <PropertyColumn Property="@(r => r.RewardTypeName)"    Title="@L["Reward"]"        Sortable="true" />
+                    <TemplateColumn Title="@L["DateUsed"]">
+                        @(context.UsedAt?.ToLocalTime().ToString("dd/MM/yy HH:mm") ?? L["Dash"])
+                    </TemplateColumn>
+                    <TemplateColumn Title="@L["ValueEuro"]">
+                        @context.Value.ToString("F2")
+                    </TemplateColumn>
+                    <PropertyColumn Property="@(r => r.PointsSpent)"       Title="@L["Points"]"        Sortable="true" />
+                    <TemplateColumn Title="@L["Status"]">
+                        <FluentBadge Appearance="@BadgeFor(context.Status)">@StatusLabel(context.Status)</FluentBadge>
+                    </TemplateColumn>
+                    <TemplateColumn Title="" Align="Align.End">
+                        @if (context.Status == "Issued")
+                        {
+                            <FluentButton IconEnd="@(new Icons.Regular.Size16.CheckmarkCircle())"
+                                          title="@L["MarkUsed"]"
+                                          aria-label="@L["MarkAsUsed"]"
+                                          OnClick="@(() => MarkUsedAsync(context))" />
+                        }
+                    </TemplateColumn>
+                </FluentDataGrid>
+            </div>
+            <FluentPaginator State="@_pagination" />
+        </div>
+    }
+    else
+    {
+        <div class="rdm-card rdm-grid-card">
+            <FluentStack Orientation="Orientation.Horizontal"
+                         VerticalAlignment="VerticalAlignment.Center"
+                         Class="rdm-grid-topbar"
+                         Style="gap:10px;margin-bottom:0.75rem">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Gift())" />
+                <span class="rdm-grid-title">@L["IssuedCoupons"]</span>
+                <FluentBadge Appearance="Appearance.Accent" Style="margin-left:4px">
+                    @ActiveTierName
+                </FluentBadge>
+                <FluentSpacer />
+                <span class="rdm-grid-count">@_filteredRows.Count @(_filteredRows.Count == 1 ? L["Coupon"] : L["Coupons"])</span>
+            </FluentStack>
+            <div class="rdm-grid-wrap">
+                <FluentDataGrid Items="@_filteredRows.AsQueryable()"
+                                ResizableColumns="true"
+                                GridTemplateColumns="1fr 1.5fr 1.4fr 1.3fr 1.2fr 1.1fr 1.1fr 1fr 0.8fr auto">
+                    <TemplateColumn Title="@L["DateIssued"]">
+                        @(context.IssuedAt?.ToLocalTime().ToString("dd/MM/yy HH:mm") ?? L["Dash"])
+                    </TemplateColumn>
+                    <PropertyColumn Property="@(r => r.RewardTypeName)" Title="@L["RewardName"]" Sortable="true" />
+                    <TemplateColumn Title="@L["Member"]">
+                        <FluentAnchor Href="@($"/companies/{CompanyId}/members/{context.MemberId}")" Appearance="Appearance.Hypertext" title="@context.MemberMobile">@(string.IsNullOrWhiteSpace(context.MemberFullName) ? context.MemberMobile : context.MemberFullName)</FluentAnchor>
+                    </TemplateColumn>
+                    <TemplateColumn Title="@L["RegistrationStore"]">
+                        @(context.MemberRegStoreName ?? L["Dash"])
+                    </TemplateColumn>
+                    <PropertyColumn Property="@(r => r.CouponCode)"     Title="@L["CouponCode"]" Sortable="true" />
+                    <TemplateColumn Title="Shop">
+                        @(context.TrackingShopName ?? L["Dash"])
+                    </TemplateColumn>
+                    <TemplateColumn Title="Shipping">
+                        @(context.TrackingShippingDate?.ToLocalTime().ToString("dd/MM/yy") ?? L["Dash"])
+                    </TemplateColumn>
+                    <TemplateColumn Title="Price">
+                        @(context.TrackingPrice.HasValue ? context.TrackingPrice.Value.ToString("F2") + " ?" : L["Dash"])
+                    </TemplateColumn>
+                    <TemplateColumn Title="@L["Status"]">
+                        <FluentBadge Appearance="@BadgeFor(context.Status)">@StatusLabel(context.Status)</FluentBadge>
+                    </TemplateColumn>
+                    <TemplateColumn Title="" Align="Align.End">
+                        @if (context.Status == "Issued")
+                        {
+                            <FluentButton IconEnd="@(new Icons.Regular.Size16.CheckmarkCircle())"
+                                          title="@L["MarkUsed"]"
+                                          aria-label="@L["MarkAsUsed"]"
+                                          OnClick="@(() => MarkUsedAsync(context))" />
+                        }
+                        <FluentButton IconEnd="@(new Icons.Regular.Size16.Tag())"
+                                      title="Order details"
+                                      aria-label="Open order tracking"
+                                      OnClick="@(async () => await OpenTrackingDialogAsync(context))" />
+                        @if (context.Status is "Pending" or "Issued")
+                        {
+                            <AuthorizeView Roles="PlatformAdmin,Operator" Context="authCtx">
+                                <FluentButton IconEnd="@(new Icons.Regular.Size16.Dismiss())"
+                                              title="@L["Cancel"]"
+                                              aria-label="@L["CancelRedemption"]"
+                                              OnClick="@(() => CancelAsync(context.Id))" />
+                            </AuthorizeView>
+                        }
+                        <FluentButton IconEnd="@(new Icons.Regular.Size16.ArrowDownload())"
+                                      title="@L["DownloadPdf"]"
+                                      aria-label="@L["DownloadPdf"]"
+                                      OnClick="@(() => DownloadAuditReportAsync(context.Id))" />
+                    </TemplateColumn>
+                </FluentDataGrid>
+            </div>
+        </div>
+    }
+}
+else if (_rewardTypes != null)
+{
+    <div class="rdm-card rdm-empty">
+        <div class="rdm-empty-body">
+            <FluentIcon Value="@(new Icons.Regular.Size24.Gift())"
+                        Style="width:52px;height:52px;color:var(--accent-fill-rest);opacity:0.45" />
+            <p class="rdm-empty-title">@L["SelectRewardTypeTitle"]</p>
+            <p class="rdm-empty-sub">@L["SelectRewardTypeSub"]</p>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int CompanyId { get; set; }
+    [SupplyParameterFromQuery(Name = "tier")] public string? TierQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "status")] public string? StatusQuery { get; set; }
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    // ??? Reward types & tiers ???????????????????????????????????????????????
+    private const string UniversalKey = "universal";
+    private bool   IsUniversalTier() => _selectedTierFilter == UniversalKey;
+    private List<RewardTypeRow>? _rewardTypes;
+    private List<TierOption>     _tiers = [];
+    private string?              _selectedTierFilter;
+    private bool                 _initialized;
+    private int                  _loadedCompanyId;
+    private string?              _loadedTier;
+    private string?              _loadedUsage;
+    private int                  _syncVersion;
+
+    // IDs of reward types that belong to the currently selected tier
+    private HashSet<int> _activeTierRewardTypeIds = [];
+
+    // true when the selected tier is a real tier (not universal)
+    private bool _isTiered => _selectedTierFilter != null && _selectedTierFilter != UniversalKey;
+    private static bool IsTieredKey(string? tier) => !string.IsNullOrEmpty(tier) && tier != UniversalKey;
+
+    // ??? Data ???????????????????????????????????????????????????????????????
+    private bool                _loading;
+    private List<RedemptionRow> _allRows      = [];
+    private List<RedemptionRow> _filteredRows = [];
+    private List<StoreRow>      _stores       = [];
+
+    // ??? Filters (universal-tier grid only) ?????????????????????????????????
+    private string?   _searchText;
+    private string?   _storeFilter;
+    private string?   _rewardNameFilter;
+    private DateTime? _dateFrom;
+    private DateTime? _dateTo;
+    private string?   _statusFilter;
+    private string?   _usageFilter;
+
+    private static readonly List<string> _statusOptions =
+        ["Pending", "Issued", "Used", "Expired", "Cancelled"];
+    private const string AllUsage     = "all";
+    private const string DefaultUsage = "unused";
+    private static readonly List<string> _usageOptions = [AllUsage, "used", "unused"];
+
+    private readonly PaginationState _pagination = new() { ItemsPerPage = 25 };
+
+    // Displays the From/To pickers as dd/MM/yyyy regardless of browser culture.
+    private static readonly CultureInfo _dateCulture = CreateDateCulture();
+
+    private static CultureInfo CreateDateCulture()
+    {
+        var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+        culture.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
+        return culture;
+    }
+
+    private List<string> _storeOptions =>
+        _allRows
+            .Select(r => r.RedeemedAtStoreName)
+            .Where(s => s is not null)
+            .Select(s => s!)
+            .Distinct()
+            .OrderBy(s => s)
+            .ToList();
+
+    private List<string> _rewardNameOptions =>
+        _allRows
+            .Select(r => r.RewardTypeName)
+            .Distinct()
+            .OrderBy(s => s)
+            .ToList();
+
+    // ??? Computed ???????????????????????????????????????????????????????????
+    // Label for the active tier pill (used in the grid header badge)
+    private string? ActiveTierName => _isTiered
+        ? _tiers.FirstOrDefault(t => t.Id.ToString() == _selectedTierFilter)?.Name
+        : null;
+
+    // ??? Lifecycle ??????????????????????????????????????????????????????????
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!_initialized || _loadedCompanyId != CompanyId) return;
+        await SyncFromQueryAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender && _loadedCompanyId == CompanyId) return;
+        _loadedCompanyId = CompanyId;
+        await Task.WhenAll(LoadRewardTypesAsync(), LoadStoresAsync());
+        _initialized = true;
+        _loadedTier = null;
+        _loadedUsage = "\0";
+        await SyncFromQueryAsync();
+        StateHasChanged();
+    }
+
+    private async Task SyncFromQueryAsync()
+    {
+        var version = ++_syncVersion;
+        var tier = string.IsNullOrWhiteSpace(TierQuery) ? null : TierQuery;
+        var usage = IsTieredKey(tier) ? NormalizeUsage(StatusQuery) : null;
+        if (tier == _loadedTier && usage == _loadedUsage && _selectedTierFilter == tier)
+        {
+            if (_usageFilter != usage)
+            {
+                _usageFilter = usage;
+                ApplyFilters();
+            }
+            return;
+        }
+
+        _loadedTier = tier;
+        _loadedUsage = usage;
+        _usageFilter = usage;
+        _selectedTierFilter = tier;
+        ClearFiltersInternal();
+        if (tier == UniversalKey) SetDefaultDateRange();
+        _activeTierRewardTypeIds = tier is null
+            ? []
+            : (_rewardTypes ?? [])
+                .Where(r => tier == UniversalKey
+                    ? r.MemberCategoryId == null
+                    : int.TryParse(tier, out var tid) && r.MemberCategoryId == tid)
+                .Select(r => r.Id)
+                .ToHashSet();
+
+        if (tier is null)
+        {
+            _allRows = [];
+            _filteredRows = [];
+            return;
+        }
+
+        await LoadRedemptionsAsync();
+        if (version != _syncVersion) return;
+    }
+
+    private static string NormalizeUsage(string? status) =>
+        status is AllUsage or "used" or "unused" ? status : DefaultUsage;
+
+    private void NavigateQuery(string? tier, string? usage)
+    {
+        if (!IsTieredKey(tier)) usage = null;
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
+        {
+            ["tier"] = string.IsNullOrEmpty(tier) ? null : tier,
+            ["status"] = string.IsNullOrEmpty(usage) ? null : usage
+        }));
+    }
+
+    private void OnUsageChanged(string? value) =>
+        NavigateQuery(_selectedTierFilter, string.IsNullOrEmpty(value) ? AllUsage : value);
+
+    private string UsageLabel(string key) => key switch
+    {
+        "used"   => L["UsageUsed"],
+        AllUsage => L["FilterAllCoupons"],
+        _        => L["UsageNotUsed"]
+    };
+
+    private async Task DownloadAuditReportAsync(int id)
+    {
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        var res = await ApiClient.GetRedemptionAuditReportAsync(CompanyId, id);
+        if (!res.IsSuccessStatusCode)
+        {
+            ToastService.ShowError(L["PdfFailed"]);
+            return;
+        }
+
+        var wrapper = await res.Content.ReadFromJsonAsync<ApiWrapper<RedemptionAuditReportModel>>();
+        var report = wrapper?.Data;
+        if (report is null)
+        {
+            ToastService.ShowError(L["PdfFailed"]);
+            return;
+        }
+
+        var dash = L["Dash"].Value;
+        string D(string? value) => string.IsNullOrWhiteSpace(value) ? dash : value;
+        string When(DateTime? value, string format = "dd/MM/yyyy HH:mm") =>
+            value?.ToLocalTime().ToString(format) ?? dash;
+        var fullName = string.Join(" ", new[] { report.MemberFirstName, report.MemberLastName }
+            .Where(s => !string.IsNullOrWhiteSpace(s)));
+
+        var sections = new List<object>
+        {
+            Section(L["SectionMember"],
+                Row(L["MemberFullName"], D(fullName)),
+                Row(L["MemberPhone"], report.MobileNumber)),
+            Section(L["SectionCoupon"],
+                Row(L["RewardName"], report.RewardTypeName),
+                Row(L["Tier"], D(report.TierName)),
+                Row(L["CouponCode"], D(report.CouponCode)),
+                Row(L["Points"], report.PointsSpent.ToString()))
+        };
+
+        var otpRows = new[]
+        {
+            Row(L["SmsSentAt"], report.SmsSentAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")),
+            Row(L["ConfirmedAt"], When(report.ConfirmedAt, "dd/MM/yyyy HH:mm:ss")),
+            Row(L["ProviderMessageId"], D(report.ProviderMessageId)),
+            Row(L["Status"], report.Status)
+        };
+        sections.Add(SectionWithBadge(L["SectionOtpEvidence"], otpRows, StatusBadge(report.Status, otpRows.Length - 1)));
+
+        sections.Add(Section(L["SectionPointsLedger"],
+            Row(L["PointsBefore"], report.PointsBefore.ToString()),
+            Row(L["PointsAfter"], report.PointsAfter?.ToString() ?? dash)));
+
+        if (report.RedemptionId.HasValue)
+        {
+            sections.Add(Section(L["SectionRedemptionLifecycle"],
+                Row(L["IssuedAt"], When(report.IssuedAt)),
+                Row(L["UsedAt"], When(report.UsedAt)),
+                Row(L["ExpiresAt"], When(report.ExpiresAt)),
+                Row(L["Store"], D(report.RedeemedAtStoreName))));
+        }
+
+        try
+        {
+            await JS.InvokeVoidAsync("udowclPdf.downloadAuditReport",
+                $"redemption-audit-{id}.pdf",
+                new
+                {
+                    title = L["ReportTitle"].Value,
+                    companyName = report.CompanyName,
+                    vat = string.IsNullOrWhiteSpace(report.CompanyVatNumber)
+                        ? null
+                        : $"{L["Vat"].Value}: {report.CompanyVatNumber}",
+                    subtitle = $"{L["ConfirmationId"].Value} #{report.ConfirmationId}",
+                    footnote = L["FootnoteText"].Value,
+                    sections
+                });
+        }
+        catch
+        {
+            ToastService.ShowError(L["PdfFailed"]);
+        }
+    }
+
+    private static object Section(LocalizedString title, params string[][] rows) =>
+        new { title = title.Value, rows };
+
+    private static object SectionWithBadge(LocalizedString title, string[][] rows, object badge) =>
+        new { title = title.Value, rows, badge };
+
+    private static object StatusBadge(string? status, int row) => status switch
+    {
+        "Confirmed" => new { row, text = status, bg = new[] { 230, 244, 234 }, fg = new[] { 30, 126, 52 } },
+        "Pending"   => new { row, text = status, bg = new[] { 255, 248, 225 }, fg = new[] { 138, 109, 0 } },
+        _           => new { row, text = status ?? "", bg = new[] { 241, 241, 241 }, fg = new[] { 85, 85, 85 } }
+    };
+
+    private static string[] Row(LocalizedString label, string value) => [label.Value, value];
+
+    private async Task LoadStoresAsync()
+    {
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        var res = await ApiClient.GetStoresAsync(CompanyId);
+        if (!res.IsSuccessStatusCode) return;
+        var wrapper = await res.Content.ReadFromJsonAsync<ApiWrapper<List<StoreRow>>>();
+        _stores = wrapper?.Data ?? [];
+    }
+
+    private async Task LoadRewardTypesAsync()
+    {
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        var res = await ApiClient.GetRewardTypesAsync(CompanyId);
+        if (!res.IsSuccessStatusCode) return;
+        var wrapper = await res.Content.ReadFromJsonAsync<ApiWrapper<List<RewardTypeRow>>>();
+        _rewardTypes = wrapper?.Data ?? [];
+        _tiers = _rewardTypes
+            .Where(r => r.MemberCategoryId != null && r.MemberCategoryName != null)
+            .GroupBy(r => r.MemberCategoryId!.Value)
+            .Select(g => new TierOption(g.Key, g.First().MemberCategoryName!))
+            .ToList();
+    }
+
+    // ??? Data loading ????????????????????????????????????????????????????????
+    private async Task LoadRedemptionsAsync()
+    {
+        _loading = true;
+        StateHasChanged();
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        var res = await ApiClient.GetRedemptionsAsync(CompanyId);
+        if (res.IsSuccessStatusCode)
+        {
+            var wrapper = await res.Content.ReadFromJsonAsync<ApiWrapper<List<ApiRedemptionDto>>>();
+            _allRows = (wrapper?.Data ?? [])
+                .Where(r => _activeTierRewardTypeIds.Contains(r.RewardTypeId))
+                .Select(r => new RedemptionRow(
+                    r.Id, r.MemberId, r.MemberMobile, r.MemberFullName,
+                    r.RewardTypeId, r.RewardTypeName,
+                    r.PointsSpent, r.Value, r.Status, r.CouponCode,
+                    r.IssuedAt, r.UsedAt, r.ExpiresAt,
+                    r.RedeemedAtStoreName, r.RedeemedAtStoreId, r.CreatedAt,
+                    r.Tracking?.ShopName, r.Tracking?.ShippingDate, r.Tracking?.Price,
+                    r.MemberRegStoreName))
+                .ToList();
+        }
+        else
+        {
+            _allRows = [];
+            ToastService.ShowError(L["FailedToLoadRedemptions"]);
+        }
+        ApplyFilters();
+        _loading = false;
+    }
+
+    // ??? Filter handlers ?????????????????????????????????????????????????????
+    private void OnSearchChanged(string? v)        { _searchText       = v;                                       ApplyFilters(); }
+    private void OnStoreFilterChanged(string? v)   { _storeFilter      = string.IsNullOrEmpty(v) ? null : v;     ApplyFilters(); }
+    private void OnRewardNameFilterChanged(string? v) { _rewardNameFilter = string.IsNullOrEmpty(v) ? null : v;  ApplyFilters(); }
+    private void OnStatusFilterChanged(string? v)  { _statusFilter     = string.IsNullOrEmpty(v) ? null : v;     ApplyFilters(); }
+    private void OnDateFromChanged(DateTime? v)    { _dateFrom = v; ApplyFilters(); }
+    private void OnDateToChanged(DateTime? v)      { _dateTo   = v; ApplyFilters(); }
+
+    private void ApplyFilters()
+    {
+        var q = _allRows.AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(_searchText))
+        {
+            var s = _searchText.Trim();
+            q = q.Where(r =>
+                (r.MemberMobile?.Contains(s, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (r.MemberFullName?.Contains(s, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (r.RedeemedAtStoreName?.Contains(s, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (r.CouponCode?.Contains(s, StringComparison.OrdinalIgnoreCase) ?? false));
+        }
+
+        if (!string.IsNullOrEmpty(_storeFilter))
+            q = q.Where(r => r.RedeemedAtStoreName == _storeFilter);
+
+        if (!string.IsNullOrEmpty(_rewardNameFilter))
+            q = q.Where(r => r.RewardTypeName == _rewardNameFilter);
+
+        if (_dateFrom.HasValue)
+        {
+            var from = _dateFrom.Value.Date;
+            q = q.Where(r => (r.IssuedAt ?? r.CreatedAt).ToLocalTime() >= from);
+        }
+        if (_dateTo.HasValue)
+        {
+            var to = _dateTo.Value.Date.AddDays(1);
+            q = q.Where(r => (r.IssuedAt ?? r.CreatedAt).ToLocalTime() < to);
+        }
+
+        if (_isTiered)
+        {
+            if (_usageFilter == "used")
+                q = q.Where(r => r.Status == "Used");
+            else if (_usageFilter == "unused")
+                q = q.Where(r => r.Status is "Issued" or "Pending");
+        }
+        else if (!string.IsNullOrEmpty(_statusFilter))
+            q = q.Where(r => r.Status == _statusFilter);
+
+        _filteredRows = q.ToList();
+        _ = _pagination.SetCurrentPageIndexAsync(0);
+    }
+
+    private void ClearFiltersInternal()
+    {
+        _searchText       = null;
+        _storeFilter      = null;
+        _rewardNameFilter = null;
+        _dateFrom         = null;
+        _dateTo           = null;
+        _statusFilter     = null;
+    }
+
+    private void ClearFilters() { ClearFiltersInternal(); ApplyFilters(); }
+
+    // Universal grid defaults to the current calendar month.
+    private void SetDefaultDateRange()
+    {
+        var today = DateTime.Today;
+        _dateFrom = new DateTime(today.Year, today.Month, 1);
+        _dateTo   = _dateFrom.Value.AddMonths(1).AddDays(-1);
+    }
+
+    // ??? Actions ?????????????????????????????????????????????????????????????
+    private async Task MarkUsedAsync(RedemptionRow row)
+    {
+        if (row.RedeemedAtStoreId is null or 0)
+        {
+            ToastService.ShowError(L["MarkUsedNoStore"]);
+            return;
+        }
+        var res = await ApiClient.UseRedemptionAsync(CompanyId, row.Id, new { StoreId = row.RedeemedAtStoreId.Value });
+        if (res.IsSuccessStatusCode)
+        {
+            ToastService.ShowSuccess(L["MarkedAsUsed"]);
+            await LoadRedemptionsAsync();
+            StateHasChanged();
+        }
+        else
+        {
+            ToastService.ShowError(L["CouldNotMarkAsUsed"]);
+        }
+    }
+
+    private async Task CancelAsync(int id)
+    {
+        var confirm = await DialogService.ShowConfirmationAsync(
+            L["CancelThisRedemption"], L["CancelRedemptionTitle"], L["Keep"], L["Confirm"]);
+        var result = await confirm.Result;
+        if (result.Cancelled) return;
+
+        var res = await ApiClient.CancelRedemptionAsync(CompanyId, id);
+        if (res.IsSuccessStatusCode)
+        {
+            ToastService.ShowSuccess(L["RedemptionCancelled"]);
+            await LoadRedemptionsAsync();
+            StateHasChanged();
+        }
+        else
+        {
+            ToastService.ShowError(L["CouldNotCancelRedemption"]);
+        }
+    }
+
+    private async Task OpenTrackingDialogAsync(RedemptionRow row)
+    {
+        var storeOptions = _stores
+            .Select(s => new CouponTrackingFormModel.StoreOption(s.Id, s.BusinessName))
+            .ToList();
+
+        var model = new CouponTrackingFormModel
+        {
+            CompanyId      = CompanyId,
+            RedemptionId   = row.Id,
+            CouponCode     = row.CouponCode ?? string.Empty,
+            IssuedAt       = row.IssuedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-",
+            RewardTypeName = row.RewardTypeName,
+            MemberMobile   = row.MemberMobile ?? string.Empty,
+            MemberFullName = row.MemberFullName ?? string.Empty,
+            StoreId        = row.RedeemedAtStoreId,
+            Stores         = storeOptions,
+            ShopName       = row.TrackingShopName,
+            ShippingDate   = row.TrackingShippingDate,
+            Price          = row.TrackingPrice
+        };
+
+        var dialog = await DialogService.ShowDialogAsync<CouponTrackingDialog>(
+            model,
+            new DialogParameters { Title = "Order Tracking", Width = "560px" });
+
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            await LoadRedemptionsAsync();
+            StateHasChanged();
+        }
+    }
+
+    private static Appearance BadgeFor(string status) => status switch
+    {
+        "Issued"    => Appearance.Accent,
+        "Used"      => Appearance.Lightweight,
+        "Expired"   => Appearance.Neutral,
+        "Cancelled" => Appearance.Neutral,
+        _           => Appearance.Neutral
+    };
+
+    private string StatusLabel(string status) => status switch
+    {
+        "Pending"   => L["Pending"],
+        "Issued"    => L["Issued"],
+        "Used"      => L["Used"],
+        "Expired"   => L["Expired"],
+        "Cancelled" => L["Cancelled"],
+        _           => status
+    };
+
+    // ??? Local records ????????????????????????????????????????????????????????
+    private record RewardTypeRow(int Id, string Name, int? MemberCategoryId, string? MemberCategoryName);
+    private record TierOption(int Id, string Name);
+    private record RedemptionRow(
+        int Id, int MemberId, string? MemberMobile, string? MemberFullName,
+        int RewardTypeId, string RewardTypeName,
+        int PointsSpent, decimal Value, string Status, string? CouponCode,
+        DateTime? IssuedAt, DateTime? UsedAt, DateTime? ExpiresAt,
+        string? RedeemedAtStoreName, int? RedeemedAtStoreId, DateTime CreatedAt,
+        string? TrackingShopName, DateTime? TrackingShippingDate, decimal? TrackingPrice,
+        string? MemberRegStoreName);
+    private record ApiWrapper<T>(T? Data);
+    private record StoreRow(int Id, string BusinessName);
+    private record ApiTrackingDto(string CouponCode, string? ShopName, DateTime? ShippingDate, decimal? Price);
+    private record ApiRedemptionDto(
+        int Id, int MemberId, string? MemberMobile, string? MemberFullName,
+        int RewardTypeId, string RewardTypeName,
+        int PointsSpent, decimal Value, string Status, string? CouponCode,
+        DateTime? IssuedAt, DateTime? UsedAt, DateTime? ExpiresAt,
+        string? RedeemedAtStoreName, int? RedeemedAtStoreId, DateTime CreatedAt,
+        ApiTrackingDto? Tracking, decimal? FundedCost = null, decimal? EstimatedCost = null,
+        string? MemberRegStoreName = null);
+}

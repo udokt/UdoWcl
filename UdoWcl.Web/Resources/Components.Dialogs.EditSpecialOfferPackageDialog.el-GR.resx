@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Intro" xml:space="preserve"><value>Ένα πακέτο ομαδοποιεί προσφορές ώστε μία αγορά να τις ξεκλειδώνει όλες και το μέλος να επιλέγει μία. Ο κοινός κανόνας παρακάτω ανήκει στο πακέτο και αντιγράφεται σε κάθε επιλογή.</value></data>
+  <data name="SectionPackage" xml:space="preserve"><value>Πακέτο</value></data>
+  <data name="Active" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="Name" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="Description" xml:space="preserve"><value>Περιγραφή</value></data>
+  <data name="DescriptionHint" xml:space="preserve"><value>Εσωτερική σημείωση για τους χειριστές.</value></data>
+  <data name="SectionOptions" xml:space="preserve"><value>Επιλογές</value></data>
+  <data name="NoOptions" xml:space="preserve"><value>Δεν υπάρχουν ακόμη επιλογές.</value></data>
+  <data name="RemoveOption" xml:space="preserve"><value>Αφαίρεση από το πακέτο</value></data>
+  <data name="PickOffers" xml:space="preserve"><value>Επιλογή προσφορών</value></data>
+  <data name="AddExistingOffers" xml:space="preserve"><value>Προσθήκη υπαρχουσών προσφορών</value></data>
+  <data name="NoGroupableOffers" xml:space="preserve"><value>Δεν υπάρχουν άλλες προσφορές για προσθήκη (ανήκουν σε άλλο πακέτο ή έχουν εκκρεμή καμπάνια).</value></data>
+  <data name="OptionsHint" xml:space="preserve"><value>Κάθε επιλογή κρατά το δικό της προϊόν, τιμή, κόστος μονάδας και προτεραιότητα. Ένα πακέτο χρειάζεται τουλάχιστον 2 επιλογές.</value></data>
+  <data name="CostValue" xml:space="preserve"><value>κόστος {0} €</value></data>
+  <data name="CostUnknown" xml:space="preserve"><value>χωρίς κόστος μονάδας</value></data>
+  <data name="SectionRule" xml:space="preserve"><value>Κοινός κανόνας</value></data>
+  <data name="Trigger" xml:space="preserve"><value>Ξεκλειδώνει με</value></data>
+  <data name="TriggerMinLitres" xml:space="preserve"><value>Ελάχιστα λίτρα</value></data>
+  <data name="TriggerMinSpend" xml:space="preserve"><value>Ελάχιστη αξία</value></data>
+  <data name="ThresholdEuro" xml:space="preserve"><value>Όριο (€)</value></data>
+  <data name="ThresholdLitres" xml:space="preserve"><value>Όριο (λίτρα)</value></data>
+  <data name="FuelCodes" xml:space="preserve"><value>Κωδικοί καυσίμου</value></data>
+  <data name="FuelCodesAllHint" xml:space="preserve"><value>Χωρίς κωδικούς = μετρά κάθε καύσιμο.</value></data>
+  <data name="FuelCodePlaceholder" xml:space="preserve"><value>Κωδικός καυσίμου</value></data>
+  <data name="AddCode" xml:space="preserve"><value>Προσθήκη</value></data>
+  <data name="AllFuels" xml:space="preserve"><value>όλα τα καύσιμα</value></data>
+  <data name="SectionLimits" xml:space="preserve"><value>Όρια</value></data>
+  <data name="MaxUsesEver" xml:space="preserve"><value>Μέγιστες εξαργυρώσεις ανά μέλος</value></data>
+  <data name="MaxIssuesEver" xml:space="preserve"><value>Μέγιστες αγορές που ξεκλειδώνουν ανά μέλος</value></data>
+  <data name="UsesPerWindow" xml:space="preserve"><value>Εξαργυρώσεις ανά περίοδο</value></data>
+  <data name="WindowDays" xml:space="preserve"><value>Περίοδος (ημέρες)</value></data>
+  <data name="LimitsHint" xml:space="preserve"><value>Τα όρια αφορούν όλο το πακέτο: η εξαργύρωση οποιασδήποτε επιλογής καταναλώνει το όριο του μέλους.</value></data>
+  <data name="TierRestriction" xml:space="preserve"><value>Βαθμίδα</value></data>
+  <data name="AllTiers" xml:space="preserve"><value>Όλες οι βαθμίδες</value></data>
+  <data name="SectionValidity" xml:space="preserve"><value>Ισχύς</value></data>
+  <data name="ValidFrom" xml:space="preserve"><value>Ισχύει από</value></data>
+  <data name="ValidTo" xml:space="preserve"><value>Ισχύει έως</value></data>
+  <data name="ValidityHint" xml:space="preserve"><value>Το πακέτο χρειάζεται ημερομηνίες έναρξης και λήξης για να προωθηθεί με καμπάνια.</value></data>
+  <data name="CouponValidHours" xml:space="preserve"><value>Ισχύς κουπονιού (ώρες)</value></data>
+  <data name="CouponValidHoursHint" xml:space="preserve"><value>Κενό = τα κουπόνια ισχύουν έως την ημερομηνία λήξης. Π.χ. 24: ένα αχρησιμοποίητο κουπόνι λήγει 24 ώρες μετά την έκδοσή του (ποτέ μετά τη λήξη της προσφοράς), το απόθεμα αποδεσμεύεται και η επόμενη αγορά του μέλους που πληροί τα κριτήρια μπορεί να ξεκλειδώσει νέο. Τα κουπόνια που έχουν ήδη εκδοθεί κρατούν τη λήξη τους.</value></data>
+  <data name="CouponValidHoursRange" xml:space="preserve"><value>Η ισχύς κουπονιού πρέπει να είναι από 1 έως 720 ώρες ή κενή.</value></data>
+  <data name="DiffCouponHours" xml:space="preserve"><value>ισχύς κουπονιού {0} → {1}</value></data>
+  <data name="HoursValue" xml:space="preserve"><value>{0} ώρες</value></data>
+  <data name="UntilEndDate" xml:space="preserve"><value>έως τη λήξη</value></data>
+  <data name="SectionChanges" xml:space="preserve"><value>Τι αλλάζει με την αποθήκευση</value></data>
+  <data name="ChangesHint" xml:space="preserve"><value>Οι αλλαγές ισχύουν άμεσα στις ενεργές προσφορές.</value></data>
+  <data name="ChangeRuleAllOptions" xml:space="preserve"><value>Ο κοινός κανόνας αντιγράφεται και στις {0} επιλογές.</value></data>
+  <data name="ChangeStationsAdded" xml:space="preserve"><value>{0}: προστίθενται {1} σταθμοί, απενεργοποιημένοι (ορίστε απόθεμα για να προσφερθεί εκεί).</value></data>
+  <data name="DiffTrigger" xml:space="preserve"><value>κανόνας {0} → {1}</value></data>
+  <data name="DiffFuelCodes" xml:space="preserve"><value>καύσιμα {0} → {1}</value></data>
+  <data name="DiffLimits" xml:space="preserve"><value>αλλάζουν τα όρια</value></data>
+  <data name="DiffTier" xml:space="preserve"><value>αλλάζει η βαθμίδα</value></data>
+  <data name="DiffDates" xml:space="preserve"><value>ημερομηνίες {0} → {1}</value></data>
+  <data name="DiffActivated" xml:space="preserve"><value>ενεργοποιείται</value></data>
+  <data name="DiffDeactivated" xml:space="preserve"><value>απενεργοποιείται</value></data>
+  <data name="NameRequired" xml:space="preserve"><value>Συμπληρώστε όνομα.</value></data>
+  <data name="ThresholdRequired" xml:space="preserve"><value>Το όριο πρέπει να είναι μεγαλύτερο από 0.</value></data>
+  <data name="WindowPairRequired" xml:space="preserve"><value>Ορίστε και τις εξαργυρώσεις ανά περίοδο και τις ημέρες, ή κανένα από τα δύο.</value></data>
+  <data name="LimitsPositive" xml:space="preserve"><value>Τα όρια πρέπει να είναι μεγαλύτερα από 0.</value></data>
+  <data name="ValidToBeforeFrom" xml:space="preserve"><value>Η ημερομηνία λήξης είναι πριν από την έναρξη.</value></data>
+  <data name="ConfirmChangesBody" xml:space="preserve"><value>Οι αλλαγές επηρεάζουν άμεσα ενεργές προσφορές. Συνέχεια;</value></data>
+  <data name="ConfirmChangesTitle" xml:space="preserve"><value>Εφαρμογή αλλαγών</value></data>
+  <data name="Save" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="Saved" xml:space="preserve"><value>Το πακέτο αποθηκεύτηκε</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποθήκευση του πακέτου</value></data>
+  <data name="AddOptionsFailed" xml:space="preserve"><value>Το πακέτο αποθηκεύτηκε αλλά κάποιες προσφορές δεν προστέθηκαν</value></data>
+  <data name="RemoveOptionBody" xml:space="preserve"><value>Αφαίρεση «{0}» από το πακέτο; Γίνεται ανεξάρτητη προσφορά και κρατά τις ρυθμίσεις και τους σταθμούς της.</value></data>
+  <data name="RemoveOptionTitle" xml:space="preserve"><value>Αφαίρεση επιλογής</value></data>
+  <data name="RemoveOptionFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αφαίρεση της επιλογής</value></data>
+  <data name="OptionRemoved" xml:space="preserve"><value>Η «{0}» αφαιρέθηκε από το πακέτο</value></data>
+</root>

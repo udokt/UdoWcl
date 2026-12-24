@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CategoryName" xml:space="preserve"><value>Category Name *</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="BadgeIconUrl" xml:space="preserve"><value>Badge Icon URL</value></data>
+  <data name="MinPoints" xml:space="preserve"><value>Min Points *</value></data>
+  <data name="RollingWindowMonths" xml:space="preserve"><value>Rolling Window (months)</value></data>
+  <data name="RollingWindowPlaceholder" xml:space="preserve"><value>0 = lifetime total</value></data>
+  <data name="RollingWindowHelp" xml:space="preserve"><value>0 = use all-time lifetime points | e.g. 12 = last 12 months</value></data>
+  <data name="SendSmsOnTierUpgrade" xml:space="preserve"><value>Send SMS to member upon tier upgrade</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="CategoryNameRequired" xml:space="preserve"><value>Category name is required.</value></data>
+  <data name="MemberCategorySaved" xml:space="preserve"><value>Member category saved.</value></data>
+  <data name="MemberCategorySaveFailed" xml:space="preserve"><value>Failed to save member category.</value></data>
+</root>

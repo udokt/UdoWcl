@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="CampaignsPageTitle" xml:space="preserve"><value>Καμπάνιες</value></data>
+  <data name="CampaignsHeading" xml:space="preserve"><value>Καμπάνιες</value></data>
+  <data name="CreateCampaignTab" xml:space="preserve"><value>Δημιουργία καμπάνιας</value></data>
+  <data name="Step1SelectPurpose" xml:space="preserve"><value>1. Σκοπός</value></data>
+  <data name="Step1SelectChannel" xml:space="preserve"><value>Κανάλι</value></data>
+  <data name="KindOffer" xml:space="preserve"><value>Καμπάνια προσφοράς</value></data>
+  <data name="KindAnnouncement" xml:space="preserve"><value>Ανακοίνωση</value></data>
+  <data name="KindOfferHint" xml:space="preserve"><value>Προωθεί έναν κανόνα πόντων ή μια ειδική προσφορά και κρατά ομάδα ελέγχου ώστε να μετρηθεί η αύξηση.</value></data>
+  <data name="KindAnnouncementHint" xml:space="preserve"><value>Γενικό μήνυμα σε μέλη που έχουν συναινέσει. Χωρίς προσφορά και χωρίς holdout.</value></data>
+  <data name="AnnouncementPlanSummary" xml:space="preserve"><value>{0} μέλη με συναίνεση θα επικοινωνηθούν</value></data>
+  <data name="SendAnnouncementPrompt" xml:space="preserve"><value>Να σταλεί αυτή η ανακοίνωση {0} σε {1} μέλη με συναίνεση; Δεν θα εφαρμοστεί holdout.</value></data>
+  <data name="SendOfferPrompt" xml:space="preserve"><value>Να σταλεί αυτή η καμπάνια προσφοράς {0}; {1} ταιριάζουν → {2} holdout → {3} θα επικοινωνηθούν.</value></data>
+  <data name="Sms" xml:space="preserve"><value>SMS</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Step2ComposeMessage" xml:space="preserve"><value>2. Σύνθεση μηνύματος</value></data>
+  <data name="CampaignName" xml:space="preserve"><value>Όνομα καμπάνιας</value></data>
+  <data name="CampaignNamePlaceholder" xml:space="preserve"><value>π.χ. Black Friday 2024</value></data>
+  <data name="Subject" xml:space="preserve"><value>Θέμα</value></data>
+  <data name="EmailSubjectPlaceholder" xml:space="preserve"><value>Εισαγάγετε θέμα email</value></data>
+  <data name="MessageWithCharacters" xml:space="preserve"><value>Μήνυμα ({0} χαρακτήρες)</value></data>
+  <data name="MessageContent" xml:space="preserve"><value>Περιεχόμενο μηνύματος</value></data>
+  <data name="SmsMessagePlaceholder" xml:space="preserve"><value>Εισαγάγετε μήνυμα SMS (Ελληνικά: 70 χαρακτ./SMS, Αγγλικά: 160 χαρακτ./SMS)</value></data>
+  <data name="EmailMessagePlaceholder" xml:space="preserve"><value>Εισαγάγετε μήνυμα email</value></data>
+  <data name="Step3TargetAudience" xml:space="preserve"><value>4. Στοχευόμενο κοινό</value></data>
+  <data name="StepOfferAndHoldout" xml:space="preserve"><value>3. Προσφορά και holdout</value></data>
+  <data name="PromotedOffer" xml:space="preserve"><value>Προωθούμενη προσφορά (κανόνας πόντων)</value></data>
+  <data name="SelectPointsRule" xml:space="preserve"><value>Επιλέξτε τον έναν κανόνα πόντων που προωθεί η καμπάνια</value></data>
+  <data name="NoEligibleRules" xml:space="preserve"><value>Δεν υπάρχουν ενεργοί κανόνες πόντων με ημερομηνίες. Δημιουργήστε έναν ενεργό κανόνα με Έναρξη και Λήξη πριν στείλετε καμπάνια.</value></data>
+  <data name="ControlPercent" xml:space="preserve"><value>Ποσοστό holdout ελέγχου %</value></data>
+  <data name="ControlPercentShort" xml:space="preserve"><value>Holdout %</value></data>
+  <data name="ControlPercentHint" xml:space="preserve"><value>Προεπιλογή 10%. Αυτό το ποσοστό των μελών δεν επικοινωνείται ώστε να μετρηθεί η αύξηση.</value></data>
+  <data name="SendPlanSummary" xml:space="preserve"><value>{0} ταιριάζουν → {1} holdout → {2} θα επικοινωνηθούν</value></data>
+  <data name="SelectOfferFirst" xml:space="preserve"><value>Επιλέξτε τον κανόνα πόντων που προωθεί η καμπάνια</value></data>
+  <data name="OverlappingOfferWarning" xml:space="preserve"><value>Η καμπάνια "{0}" (#{1}, {2}) προωθεί ήδη αυτόν τον κανόνα. Ακυρώστε την πρώτα ή επιλέξτε άλλη προσφορά.</value></data>
+  <data name="Offer" xml:space="preserve"><value>Προσφορά</value></data>
+  <data name="Kind" xml:space="preserve"><value>Τύπος</value></data>
+  <data name="Preview" xml:space="preserve"><value>Προεπισκόπηση</value></data>
+  <data name="StoreFilters" xml:space="preserve"><value>Φίλτρα καταστημάτων</value></data>
+  <data name="MinStoreVisits" xml:space="preserve"><value>Ελάχ. επισκέψεις σε κατάστημα</value></data>
+  <data name="MinStoreVisitsPlaceholder" xml:space="preserve"><value>π.χ. 2 (πελάτες πολλών καταστημάτων)</value></data>
+  <data name="SearchAndSelectStores" xml:space="preserve"><value>Αναζήτηση και επιλογή καταστημάτων...</value></data>
+  <data name="SpecificStores" xml:space="preserve"><value>Συγκεκριμένα καταστήματα</value></data>
+  <data name="SearchAndSelectStoresToExclude" xml:space="preserve"><value>Αναζήτηση και επιλογή καταστημάτων προς εξαίρεση...</value></data>
+  <data name="ExcludeStores" xml:space="preserve"><value>Εξαίρεση καταστημάτων</value></data>
+  <data name="TransactionFilters" xml:space="preserve"><value>Φίλτρα συναλλαγών</value></data>
+  <data name="MinReceiptCount" xml:space="preserve"><value>Ελάχ. πλήθος αποδείξεων</value></data>
+  <data name="MinReceiptCountPlaceholder" xml:space="preserve"><value>π.χ. 5 (συχνοί πελάτες)</value></data>
+  <data name="MaxReceiptCount" xml:space="preserve"><value>Μέγ. πλήθος αποδείξεων</value></data>
+  <data name="MaxReceiptCountPlaceholder" xml:space="preserve"><value>π.χ. 1 (πρώτη αγορά)</value></data>
+  <data name="RecentActivityDays" xml:space="preserve"><value>Πρόσφατη δραστηριότητα (ημέρες)</value></data>
+  <data name="RecentActivityDaysPlaceholder" xml:space="preserve"><value>π.χ. 30 (ενεργοί τις τελευταίες 30 ημέρες)</value></data>
+  <data name="DormantDays" xml:space="preserve"><value>Αδράνεια (ημέρες)</value></data>
+  <data name="DormantDaysPlaceholder" xml:space="preserve"><value>π.χ. 60 (χωρίς δραστηριότητα για 60+ ημέρες)</value></data>
+  <data name="MinTotalSpend" xml:space="preserve"><value>Ελάχ. συνολική δαπάνη (€)</value></data>
+  <data name="MinTotalSpendPlaceholder" xml:space="preserve"><value>π.χ. 100</value></data>
+  <data name="MinAvgTransactionValue" xml:space="preserve"><value>Ελάχ. μέση αξία συναλλαγής (€)</value></data>
+  <data name="MinAvgTransactionValuePlaceholder" xml:space="preserve"><value>π.χ. 25</value></data>
+  <data name="PointsRewardsFilters" xml:space="preserve"><value>Φίλτρα πόντων &amp; ανταμοιβών</value></data>
+  <data name="MinPointsBalance" xml:space="preserve"><value>Ελάχ. υπόλοιπο πόντων</value></data>
+  <data name="MinPointsBalancePlaceholder" xml:space="preserve"><value>π.χ. 100</value></data>
+  <data name="MaxPointsBalance" xml:space="preserve"><value>Μέγ. υπόλοιπο πόντων</value></data>
+  <data name="MaxPointsBalancePlaceholder" xml:space="preserve"><value>π.χ. 500</value></data>
+  <data name="MinLifetimePoints" xml:space="preserve"><value>Ελάχ. συνολικοί πόντοι ζωής</value></data>
+  <data name="MinLifetimePointsPlaceholder" xml:space="preserve"><value>π.χ. 1000</value></data>
+  <data name="HasRedeemedRewards" xml:space="preserve"><value>Έχει εξαργυρώσει ανταμοιβές</value></data>
+  <data name="RegistrationFilters" xml:space="preserve"><value>Φίλτρα εγγραφής</value></data>
+  <data name="RegisteredInLastDays" xml:space="preserve"><value>Εγγραφή τις τελευταίες (ημέρες)</value></data>
+  <data name="RegisteredInLastDaysPlaceholder" xml:space="preserve"><value>π.χ. 30 (νέα μέλη)</value></data>
+  <data name="SearchAndSelectRegistrationSources" xml:space="preserve"><value>Αναζήτηση και επιλογή πηγών εγγραφής...</value></data>
+  <data name="RegistrationSources" xml:space="preserve"><value>Πηγές εγγραφής</value></data>
+  <data name="RfmSegmentation" xml:space="preserve"><value>Τμηματοποίηση RFM</value></data>
+  <data name="ViewRfmSegmentDetails" xml:space="preserve"><value>Προβολή λεπτομερειών τμήματος RFM</value></data>
+  <data name="SearchBehavioralSegment" xml:space="preserve"><value>Αναζήτηση συμπεριφορικού τμήματος...</value></data>
+  <data name="BehavioralSegment" xml:space="preserve"><value>Συμπεριφορικό τμήμα</value></data>
+  <data name="MembersMatchYourCriteria" xml:space="preserve"><value>μέλη ταιριάζουν με τα κριτήριά σας</value></data>
+  <data name="TotalMembers" xml:space="preserve"><value>σύνολο μελών</value></data>
+  <data name="Reset" xml:space="preserve"><value>Επαναφορά</value></data>
+  <data name="SendNow" xml:space="preserve"><value>Αποστολή τώρα</value></data>
+  <data name="CampaignHistory" xml:space="preserve"><value>Ιστορικό καμπανιών</value></data>
+  <data name="NoCampaignsFound" xml:space="preserve"><value>Δεν βρέθηκαν καμπάνιες. Δημιουργήστε την πρώτη σας καμπάνια παραπάνω.</value></data>
+  <data name="RfmSegmentsAvailable" xml:space="preserve"><value>Διαθέσιμα τμήματα RFM</value></data>
+  <data name="Segment" xml:space="preserve"><value>Τμήμα</value></data>
+  <data name="Code" xml:space="preserve"><value>Κωδικός</value></data>
+  <data name="Logic" xml:space="preserve"><value>Λογική</value></data>
+  <data name="Description" xml:space="preserve"><value>Περιγραφή</value></data>
+  <data name="VipChampions" xml:space="preserve"><value>VIP/Πρωταθλητές</value></data>
+  <data name="VipLogic" xml:space="preserve"><value>5+ αποδείξεις + δαπάνη €500+ + δραστηριότητα τις τελευταίες 30 ημέρες</value></data>
+  <data name="VipDescription" xml:space="preserve"><value>Οι καλύτεροι πελάτες σας</value></data>
+  <data name="AtRisk" xml:space="preserve"><value>Σε κίνδυνο</value></data>
+  <data name="AtRiskLogic" xml:space="preserve"><value>5+ αποδείξεις + δαπάνη €300+ + ΚΑΜΙΑ δραστηριότητα τις τελευταίες 30 ημέρες</value></data>
+  <data name="AtRiskDescription" xml:space="preserve"><value>Πελάτες υψηλής αξίας που αδρανούν</value></data>
+  <data name="NewPromising" xml:space="preserve"><value>Νέοι/Υποσχόμενοι</value></data>
+  <data name="NewPromisingLogic" xml:space="preserve"><value>Εγγραφή &lt; 30 ημέρες + 1+ απόδειξη</value></data>
+  <data name="NewPromisingDescription" xml:space="preserve"><value>Πρόσφατες εγγραφές με ενεργή συμμετοχή</value></data>
+  <data name="Hibernating" xml:space="preserve"><value>Σε χειμερία νάρκη</value></data>
+  <data name="HibernatingLogic" xml:space="preserve"><value>Έχει αποδείξεις ΑΛΛΑ καμία τις τελευταίες 90 ημέρες</value></data>
+  <data name="HibernatingDescription" xml:space="preserve"><value>Ευκαιρία επαναπροσέγγισης</value></data>
+  <data name="Tip" xml:space="preserve"><value>Συμβουλή:</value></data>
+  <data name="TipPreviewAudience" xml:space="preserve"><value>Χρησιμοποιήστε το κουμπί Προεπισκόπηση για να δείτε ακριβώς πόσα μέλη ταιριάζουν σε κάθε τμήμα πριν στείλετε την καμπάνια σας.</value></data>
+  <data name="GotIt" xml:space="preserve"><value>Το κατάλαβα</value></data>
+  <data name="RegSourceWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="RegSourceMobileApp" xml:space="preserve"><value>Εφαρμογή κινητού</value></data>
+  <data name="RegSourcePos" xml:space="preserve"><value>Σημείο πώλησης (κατάστημα)</value></data>
+  <data name="RegSourceTestPage" xml:space="preserve"><value>Δοκιμαστική/διαχειριστική σελίδα</value></data>
+  <data name="None" xml:space="preserve"><value>-- Κανένα --</value></data>
+  <data name="VipSegmentOption" xml:space="preserve"><value>VIP/Πρωταθλητές (υψηλή συχνότητα + δαπάνη + πρόσφατη)</value></data>
+  <data name="AtRiskSegmentOption" xml:space="preserve"><value>Σε κίνδυνο (υψηλή αξία αλλά αδρανές)</value></data>
+  <data name="NewPromisingSegmentOption" xml:space="preserve"><value>Νέοι/Υποσχόμενοι (πρόσφατοι + ενεργοί)</value></data>
+  <data name="HibernatingSegmentOption" xml:space="preserve"><value>Σε χειμερία νάρκη (90+ ημέρες αδράνειας)</value></data>
+  <data name="PlatformAdminMustSelectCompany" xml:space="preserve"><value>Ο PlatformAdmin πρέπει να επιλέξει εταιρεία για να στείλει καμπάνιες</value></data>
+  <data name="NoCompanySelected" xml:space="preserve"><value>Δεν έχει επιλεγεί εταιρεία</value></data>
+  <data name="PreviewFailed" xml:space="preserve"><value>Η προεπισκόπηση απέτυχε: {0}</value></data>
+  <data name="ErrorWithMessage" xml:space="preserve"><value>Σφάλμα: {0}</value></data>
+  <data name="CampaignNameAndContentRequired" xml:space="preserve"><value>Απαιτούνται όνομα καμπάνιας και περιεχόμενο</value></data>
+  <data name="EmailCampaignsRequireSubject" xml:space="preserve"><value>Οι καμπάνιες email απαιτούν θέμα</value></data>
+  <data name="ConfirmSendTitle" xml:space="preserve"><value>Επιβεβαίωση αποστολής</value></data>
+  <data name="Send" xml:space="preserve"><value>Αποστολή</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Άκυρο</value></data>
+  <data name="SendCampaignPrompt" xml:space="preserve"><value>Να σταλεί αυτή η καμπάνια {0} σε {1} μέλη;</value></data>
+  <data name="CampaignSentToMembers" xml:space="preserve"><value>Η καμπάνια στάλθηκε σε {0} μέλη!</value></data>
+  <data name="SendProgressStatus" xml:space="preserve"><value>Κατάσταση: {0}</value></data>
+  <data name="SendProgressProcessed" xml:space="preserve"><value>Επεξεργάστηκαν {0} από {1}</value></data>
+  <data name="SendProgressSent" xml:space="preserve"><value>Απεστάλησαν: {0}</value></data>
+  <data name="SendProgressFailed" xml:space="preserve"><value>Απέτυχαν: {0}</value></data>
+  <data name="Queued" xml:space="preserve"><value>Σε ουρά</value></data>
+  <data name="Sending" xml:space="preserve"><value>Αποστολή</value></data>
+  <data name="Sent" xml:space="preserve"><value>Απεστάλη</value></data>
+  <data name="Failed" xml:space="preserve"><value>Απέτυχε</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Ακυρώθηκε</value></data>
+  <data name="SendFailed" xml:space="preserve"><value>Η αποστολή απέτυχε: {0}</value></data>
+  <data name="FailedToLoadCampaigns" xml:space="preserve"><value>Αποτυχία φόρτωσης καμπανιών: {0}</value></data>
+  <data name="SmsLengthInfo" xml:space="preserve"><value>{0} χαρακτήρες ≈ {1} SMS ({2})</value></data>
+  <data name="GreekUcs2" xml:space="preserve"><value>Ελληνικά/UCS-2</value></data>
+  <data name="EnglishGsm7" xml:space="preserve"><value>Αγγλικά/GSM-7</value></data>
+  <data name="Recipients" xml:space="preserve"><value>Παραλήπτες</value></data>
+  <data name="Delivery" xml:space="preserve"><value>Αποδεκτά / Απορρίφθηκαν / Απέτυχαν</value></data>
+  <data name="DeliverySplitHint" xml:space="preserve"><value>Αποδεκτά από τον πάροχο / απορρίφθηκαν από τον πάροχο / αποτυχία αποστολής</value></data>
+  <data name="HandsetDelivery" xml:space="preserve"><value>Παραδόθηκαν / Απέτυχαν</value></data>
+  <data name="HandsetDeliveryHint" xml:space="preserve"><value>Αναφορές παράδοσης EasySMS (μόνο για λειτουργία· δεν αλλάζει την απόδοση)</value></data>
+  <data name="SentAt" xml:space="preserve"><value>Στάλθηκε</value></data>
+  <data name="Created" xml:space="preserve"><value>Δημιουργήθηκε</value></data>
+  <data name="Actions" xml:space="preserve"><value>Ενέργειες</value></data>
+  <data name="Details" xml:space="preserve"><value>Λεπτομέρειες</value></data>
+  <data name="Pending" xml:space="preserve"><value>Σε εκκρεμότητα</value></data>
+  <data name="SaveDraft" xml:space="preserve"><value>Αποθήκευση προσχεδίου</value></data>
+  <data name="Schedule" xml:space="preserve"><value>Προγραμματισμός</value></data>
+  <data name="ScheduleAt" xml:space="preserve"><value>Ημερομηνία αποστολής</value></data>
+  <data name="ScheduleTime" xml:space="preserve"><value>Ώρα αποστολής</value></data>
+  <data name="ScheduleHint" xml:space="preserve"><value>Αποθηκεύστε προσχέδιο για έλεγχο αργότερα ή επιλέξτε μελλοντική ημερομηνία και ώρα. Η αποστολή τώρα γίνεται αμέσως.</value></data>
+  <data name="EditCampaignTab" xml:space="preserve"><value>Επεξεργασία καμπάνιας</value></data>
+  <data name="EditingCampaign" xml:space="preserve"><value>Επεξεργασία καμπάνιας #{0}. Αποθηκεύστε, προγραμματίστε ή στείλτε όταν είστε έτοιμοι.</value></data>
+  <data name="CampaignSavedDraft" xml:space="preserve"><value>Το προσχέδιο αποθηκεύτηκε. Δεν θα σταλεί μέχρι να το προγραμματίσετε ή να το στείλετε.</value></data>
+  <data name="CampaignScheduled" xml:space="preserve"><value>Η καμπάνια προγραμματίστηκε. Μπορείτε να την επεξεργαστείτε ή να την ακυρώσετε μέχρι να ξεκινήσει η αποστολή.</value></data>
+  <data name="CampaignCancelled" xml:space="preserve"><value>Η καμπάνια ακυρώθηκε.</value></data>
+  <data name="ConfirmScheduleTitle" xml:space="preserve"><value>Επιβεβαίωση προγραμματισμού</value></data>
+  <data name="ConfirmSchedulePrompt" xml:space="preserve"><value>Να προγραμματιστεί η καμπάνια για {0}; Περίπου {1} μέλη θα επικοινωνηθούν τότε.</value></data>
+  <data name="ConfirmCancelTitle" xml:space="preserve"><value>Ακύρωση καμπάνιας</value></data>
+  <data name="ConfirmCancelPrompt" xml:space="preserve"><value>Ακύρωση της "{0}" ({1}); Δεν θα σταλεί.</value></data>
+  <data name="CancelCampaign" xml:space="preserve"><value>Ακύρωση καμπάνιας</value></data>
+  <data name="KeepCampaign" xml:space="preserve"><value>Να μην ακυρωθεί</value></data>
+  <data name="Edit" xml:space="preserve"><value>Επεξεργασία</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Η αποθήκευση απέτυχε: {0}</value></data>
+  <data name="ScheduleFailed" xml:space="preserve"><value>Ο προγραμματισμός απέτυχε: {0}</value></data>
+  <data name="CancelFailed" xml:space="preserve"><value>Η ακύρωση απέτυχε: {0}</value></data>
+  <data name="LoadCampaignFailed" xml:space="preserve"><value>Αποτυχία φόρτωσης καμπάνιας: {0}</value></data>
+  <data name="ScheduledAtMustBeFuture" xml:space="preserve"><value>Επιλέξτε μελλοντική ημερομηνία και ώρα για προγραμματισμό.</value></data>
+  <data name="ScheduledFor" xml:space="preserve"><value>Προγραμματισμένη</value></data>
+  <data name="PromoteTarget" xml:space="preserve"><value>Τι προωθεί αυτή η καμπάνια;</value></data>
+  <data name="TargetPointsRule" xml:space="preserve"><value>Κανόνας πόντων</value></data>
+  <data name="TargetSpecialOffer" xml:space="preserve"><value>Ειδική προσφορά</value></data>
+  <data name="PromotedSpecialOffer" xml:space="preserve"><value>Προωθούμενη ειδική προσφορά</value></data>
+  <data name="SelectSpecialOffer" xml:space="preserve"><value>Επιλέξτε την ειδική προσφορά που προωθεί η καμπάνια</value></data>
+  <data name="SelectSpecialOfferFirst" xml:space="preserve"><value>Επιλέξτε την ειδική προσφορά που προωθεί η καμπάνια</value></data>
+  <data name="NoEligibleSpecialOffers" xml:space="preserve"><value>Δεν υπάρχουν ενεργές ειδικές προσφορές με ημερομηνία λήξης. Ορίστε ημερομηνία Λήξης σε μια ενεργή προσφορά ώστε να μετρηθεί η καμπάνια.</value></data>
+  <data name="OverlappingSpecialOfferWarning" xml:space="preserve"><value>Η καμπάνια "{0}" (#{1}, {2}) προωθεί ήδη αυτή την ειδική προσφορά. Ακυρώστε την πρώτα ή επιλέξτε άλλη προσφορά.</value></data>
+  <data name="ReceiptStoresRulePrefix" xml:space="preserve"><value>Μέλη που σάρωσαν τουλάχιστον</value></data>
+  <data name="ReceiptStoresRuleMiddle" xml:space="preserve"><value>απόδειξη(-εις) σε</value></data>
+  <data name="ReceiptStoresMinAria" xml:space="preserve"><value>Ελάχιστος αριθμός αποδείξεων</value></data>
+  <data name="ReceiptStoresScopeAria" xml:space="preserve"><value>Οποιοδήποτε ή κάθε επιλεγμένο κατάστημα</value></data>
+  <data name="ReceiptStoresPeriodAria" xml:space="preserve"><value>Περίοδος αποδείξεων</value></data>
+  <data name="ReceiptStoresScopeAny" xml:space="preserve"><value>οποιοδήποτε από τα επιλεγμένα καταστήματα (συνολικά)</value></data>
+  <data name="ReceiptStoresScopeEach" xml:space="preserve"><value>κάθε ένα από τα επιλεγμένα καταστήματα</value></data>
+  <data name="ReceiptStoresAnyTime" xml:space="preserve"><value>οποιαδήποτε στιγμή</value></data>
+  <data name="ReceiptStoresLastDays" xml:space="preserve"><value>τις τελευταίες {0} ημέρες</value></data>
+  <data name="IncludeRegisteredAtStores" xml:space="preserve"><value>Συμπερίληψη και μελών που εγγράφηκαν στα επιλεγμένα καταστήματα</value></data>
+  <data name="ReceiptStoresHint" xml:space="preserve"><value>Ο αριθμός αποδείξεων και η περίοδος ισχύουν για τα επιλεγμένα καταστήματα. Τα εξαιρούμενα καταστήματα αφαιρούν όποιον έχει σαρώσει ποτέ απόδειξη εκεί.</value></data>
+  <data name="SearchStores" xml:space="preserve"><value>Αναζήτηση καταστήματος ή πόλης</value></data>
+  <data name="StoreTabAll" xml:space="preserve"><value>Όλα</value></data>
+  <data name="StoreTabIncluded" xml:space="preserve"><value>Συμπεριλαμβάνονται</value></data>
+  <data name="StoreTabExcluded" xml:space="preserve"><value>Εξαιρούνται</value></data>
+  <data name="StoresIncludedCount" xml:space="preserve"><value>{0} συμπεριλαμβάνονται</value></data>
+  <data name="StoresExcludedCount" xml:space="preserve"><value>{0} εξαιρούνται</value></data>
+  <data name="StoresNotUsedCount" xml:space="preserve"><value>{0} χωρίς χρήση</value></data>
+  <data name="ClearAll" xml:space="preserve"><value>Καθαρισμός όλων</value></data>
+  <data name="Clear" xml:space="preserve"><value>Καθαρισμός</value></data>
+  <data name="IncludeAll" xml:space="preserve"><value>Συμπερίληψη όλων</value></data>
+  <data name="ExcludeAll" xml:space="preserve"><value>Εξαίρεση όλων</value></data>
+  <data name="IncludeStore" xml:space="preserve"><value>Συμπερίληψη</value></data>
+  <data name="ExcludeStore" xml:space="preserve"><value>Εξαίρεση</value></data>
+  <data name="NotUsedStore" xml:space="preserve"><value>Χωρίς χρήση</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Ανενεργό</value></data>
+  <data name="AllStores" xml:space="preserve"><value>Όλα τα καταστήματα</value></data>
+  <data name="NotInAGroup" xml:space="preserve"><value>Χωρίς ομάδα</value></data>
+  <data name="StoreMemberCount" xml:space="preserve"><value>{0} μέλη σάρωσαν</value></data>
+  <data name="NoStoresAvailable" xml:space="preserve"><value>Δεν υπάρχουν καταστήματα.</value></data>
+  <data name="NoStoresMatch" xml:space="preserve"><value>Κανένα κατάστημα δεν ταιριάζει.</value></data>
+  <data name="StoreFiltersBadge" xml:space="preserve"><value>{0} συμπεριλαμβάνονται, {1} εξαιρούνται</value></data>
+  <data name="TargetPackage" xml:space="preserve"><value>Πακέτο προσφορών</value></data>
+  <data name="NoEligiblePackages" xml:space="preserve"><value>Δεν υπάρχουν πακέτα προσφορών για προώθηση. Το πακέτο πρέπει να είναι ενεργό, με ημερομηνία λήξης, τουλάχιστον δύο επιλογές και επιλογές που ταιριάζουν με τον κανόνα του.</value></data>
+  <data name="PromotedPackage" xml:space="preserve"><value>Πακέτο που προωθείται</value></data>
+  <data name="SelectPackage" xml:space="preserve"><value>Επιλέξτε πακέτο</value></data>
+  <data name="SelectPackageFirst" xml:space="preserve"><value>Επιλέξτε το πακέτο προσφορών που προωθεί η καμπάνια.</value></data>
+  <data name="PackageTargetHint" xml:space="preserve"><value>Μετρά ανά αγορά: μετατροπή είναι μια αγορά που ξεκλείδωσε το πακέτο, όποια επιλογή κι αν διαλέξει μετά το μέλος.</value></data>
+  <data name="OverlappingPackageWarning" xml:space="preserve"><value>Η καμπάνια &quot;{0}&quot; (#{1}, {2}) προωθεί ήδη αυτό το πακέτο. Ακυρώστε την πρώτα ή επιλέξτε άλλο πακέτο.</value></data>
+  <data name="PackageOptionsCount" xml:space="preserve"><value>{0} επιλογές</value></data>
+</root>

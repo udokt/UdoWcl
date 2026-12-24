@@ -1,0 +1,117 @@
+@page "/companies/{CompanyId:int}/support-info"
+@layout DashboardLayout
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@using System.Net.Http.Json
+
+<PageTitle>Support Info &mdash; udo</PageTitle>
+
+<div class="rs-header">
+    <div class="rs-header-icon">
+        <FluentIcon Value="@(new Icons.Filled.Size24.Chat())" Color="Color.Accent" />
+    </div>
+    <div class="rs-header-text">
+        <h1>Support Info</h1>
+        <p>Email and phone number shown to members in the mobile app (e.g. "Contact us" / delete-account screens).</p>
+    </div>
+</div>
+
+@if (_loading)
+{
+    <div class="rs-loading">
+        <FluentProgressRing />
+    </div>
+}
+else
+{
+    <EditForm Model="_model" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+
+        <div class="rs-grid">
+            <section class="rs-card">
+                <header class="rs-card-header">
+                    <span class="rs-card-icon"><FluentIcon Value="@(new Icons.Regular.Size20.Chat())" /></span>
+                    <div>
+                        <h3>Contact details</h3>
+                        <p>Displayed to members in the MobileApp.</p>
+                    </div>
+                </header>
+                <div class="rs-card-body">
+                    <div class="rs-field-grid">
+                        <div>
+                            <FluentTextField @bind-Value="_model.Email" Label="Support email *" style="width:100%" />
+                            <FluentValidationMessage For="@(() => _model.Email)" />
+                        </div>
+                        <div>
+                            <FluentTextField @bind-Value="_model.Phone" Label="Support phone *" style="width:100%" />
+                            <FluentValidationMessage For="@(() => _model.Phone)" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="rs-save-bar">
+            <span class="rs-save-bar-text">Changes are shown to members immediately.</span>
+            <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent"
+                          IconStart="@(new Icons.Regular.Size16.Save())">
+                Save
+            </FluentButton>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int CompanyId { get; set; }
+
+    private SupportInfoModel _model = new();
+    private bool _loading = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var res = await ApiClient.GetSupportInfoAsync(CompanyId);
+        if (res.IsSuccessStatusCode)
+        {
+            var wrapper = await res.Content.ReadFromJsonAsync<ApiWrapper<SupportInfoDto>>();
+            if (wrapper?.Data is { } s)
+            {
+                _model.Email = s.Email;
+                _model.Phone = s.Phone;
+            }
+        }
+        _loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        var res = await ApiClient.UpdateSupportInfoAsync(CompanyId, new { _model.Email, _model.Phone });
+        if (res.IsSuccessStatusCode)
+            ToastService.ShowSuccess("Support info saved.");
+        else
+            ToastService.ShowError("Failed to save support info.");
+    }
+
+    private class SupportInfoModel
+    {
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required]
+        public string Phone { get; set; } = string.Empty;
+    }
+
+    private record SupportInfoDto(string Email, string Phone);
+    private record ApiWrapper<T>(T? Data);
+}

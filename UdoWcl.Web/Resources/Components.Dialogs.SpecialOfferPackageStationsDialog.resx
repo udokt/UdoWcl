@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Intro" xml:space="preserve"><value>Every station in the package carries all options. Switch a single option off at a station, or change its stock, without affecting the others.</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>Could not load the package stations.</value></data>
+  <data name="NoOptions" xml:space="preserve"><value>Add options to the package first.</value></data>
+  <data name="AddStationTitle" xml:space="preserve"><value>Add a station</value></data>
+  <data name="AllStationsAdded" xml:space="preserve"><value>All stations are already in the package.</value></data>
+  <data name="Station" xml:space="preserve"><value>Station</value></data>
+  <data name="SelectStation" xml:space="preserve"><value>Select a station</value></data>
+  <data name="StockPerOption" xml:space="preserve"><value>Stock per option</value></data>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="AddStationHint" xml:space="preserve"><value>Adds the station to every option with this stock, all switched on. Adjust per option afterwards.</value></data>
+  <data name="StationsTitle" xml:space="preserve"><value>Stations</value></data>
+  <data name="NoStations" xml:space="preserve"><value>No stations yet.</value></data>
+  <data name="FullChoice" xml:space="preserve"><value>Full choice</value></data>
+  <data name="ReducedChoice" xml:space="preserve"><value>Reduced choice</value></data>
+  <data name="ReducedChoiceHint" xml:space="preserve"><value>At least one option is switched off or out of stock here, so members see fewer choices.</value></data>
+  <data name="Unsaved" xml:space="preserve"><value>Unsaved</value></data>
+  <data name="OptionSwitchHint" xml:space="preserve"><value>Offer this option at this station</value></data>
+  <data name="Stock" xml:space="preserve"><value>Stock</value></data>
+  <data name="CellStock" xml:space="preserve"><value>{0} redeemed, {1} left</value></data>
+  <data name="RemoveStation" xml:space="preserve"><value>Remove station</value></data>
+  <data name="GridHint" xml:space="preserve"><value>Stock is the total allocation for the station; it cannot go below what has already been redeemed.</value></data>
+  <data name="SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+  <data name="SaveChangesCount" xml:space="preserve"><value>Save changes ({0})</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="NegativeStock" xml:space="preserve"><value>Stock cannot be negative.</value></data>
+  <data name="StationAdded" xml:space="preserve"><value>Station added</value></data>
+  <data name="AllocationBelowRedeemed" xml:space="preserve"><value>{0}: stock cannot be below the {1} already redeemed.</value></data>
+  <data name="ChangesSaved" xml:space="preserve"><value>Changes saved</value></data>
+  <data name="SaveFailedFor" xml:space="preserve"><value>Could not save: {0}</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Could not save the changes</value></data>
+  <data name="RemoveStationBody" xml:space="preserve"><value>Remove «{0}» from every option in the package? The package will no longer be offered at this station.</value></data>
+  <data name="RemoveStationTitle" xml:space="preserve"><value>Remove station</value></data>
+  <data name="RemoveFailed" xml:space="preserve"><value>Could not remove the station</value></data>
+  <data name="StationRemoved" xml:space="preserve"><value>«{0}» removed</value></data>
+  <data name="DiscardConfirmBody" xml:space="preserve"><value>You have {0} unsaved station change(s). Discard them?</value></data>
+  <data name="Discard" xml:space="preserve"><value>Discard</value></data>
+  <data name="KeepEditing" xml:space="preserve"><value>Keep editing</value></data>
+  <data name="DiscardConfirmTitle" xml:space="preserve"><value>Unsaved changes</value></data>
+</root>

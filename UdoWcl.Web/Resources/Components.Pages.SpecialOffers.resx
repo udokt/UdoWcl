@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve"><value>Special Offers</value></data>
+  <data name="NewOffer" xml:space="preserve"><value>New offer</value></data>
+  <data name="Intro" xml:space="preserve"><value>A qualifying fuel receipt unlocks an optional product the member may buy for cash at the same store.</value></data>
+  <data name="ReportUnavailable" xml:space="preserve"><value>Usage figures are temporarily unavailable. Offers can still be managed.</value></data>
+  <data name="ColOffer" xml:space="preserve"><value>Offer</value></data>
+  <data name="ColProduct" xml:space="preserve"><value>Product</value></data>
+  <data name="ColTrigger" xml:space="preserve"><value>Trigger</value></data>
+  <data name="ColPrice" xml:space="preserve"><value>Price</value></data>
+  <data name="ColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="ColUsed" xml:space="preserve"><value>Used (30 days)</value></data>
+  <data name="ColTakeUp" xml:space="preserve"><value>Take-up</value></data>
+  <data name="ColStock" xml:space="preserve"><value>Stock</value></data>
+  <data name="ColActions" xml:space="preserve"><value>Actions</value></data>
+  <data name="UsedHint" xml:space="preserve"><value>Coupons used in the last 30 days, counted by date of use.</value></data>
+  <data name="TakeUpHint" xml:space="preserve"><value>Of the coupons issued in the last 30 days whose outcome is known: used ÷ (used + expired). Shown once at least 10 coupons have an outcome.</value></data>
+  <data name="TakeUpNotEnough" xml:space="preserve"><value>Not enough data</value></data>
+  <data name="StockSummary" xml:space="preserve"><value>{0} store(s) · {1} left</value></data>
+  <data name="DaysOfCover" xml:space="preserve"><value>≈ {0} days at the current pace</value></data>
+  <data name="LowStock" xml:space="preserve"><value>Low stock: a store has 5 or fewer units left</value></data>
+  <data name="ViewReport" xml:space="preserve"><value>View report</value></data>
+  <data name="StoresAndStock" xml:space="preserve"><value>Stores &amp; stock</value></data>
+  <data name="StoresAndStockTitle" xml:space="preserve"><value>Stores &amp; stock — {0}</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="NewOfferTitle" xml:space="preserve"><value>New special offer</value></data>
+  <data name="EditOfferTitle" xml:space="preserve"><value>Edit special offer</value></data>
+  <data name="DeleteConfirm" xml:space="preserve"><value>Delete this special offer? If coupons were already issued it is deactivated instead.</value></data>
+  <data name="DeleteConfirmTitle" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Toast_LoadFailed" xml:space="preserve"><value>Failed to load special offers.</value></data>
+  <data name="Toast_Deleted" xml:space="preserve"><value>Special offer removed.</value></data>
+  <data name="Toast_DeleteFailed" xml:space="preserve"><value>Failed to delete special offer.</value></data>
+  <data name="OfferStatus_Live" xml:space="preserve"><value>Live</value></data>
+  <data name="OfferStatus_Scheduled" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="OfferStatus_Ended" xml:space="preserve"><value>Ended</value></data>
+  <data name="OfferStatus_OutOfStock" xml:space="preserve"><value>Out of stock</value></data>
+  <data name="OfferStatus_Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="NewPackage" xml:space="preserve"><value>New package</value></data>
+  <data name="NewPackageHint" xml:space="preserve"><value>Group offers into one package: one qualifying purchase unlocks every option and the member picks one.</value></data>
+  <data name="PackagesTitle" xml:space="preserve"><value>Offer packages (member chooses one)</value></data>
+  <data name="OffersTitle" xml:space="preserve"><value>Offers</value></data>
+  <data name="PackageActive" xml:space="preserve"><value>Active</value></data>
+  <data name="PackageNeedsTwoOptions" xml:space="preserve"><value>Needs at least 2 options to be offered as a choice</value></data>
+  <data name="PackageDrift" xml:space="preserve"><value>Some options no longer match the package rule — open Edit package and save to realign</value></data>
+  <data name="FullChoiceHint" xml:space="preserve"><value>Stations where every option is switched on and in stock right now.</value></data>
+  <data name="FullChoiceStations" xml:space="preserve"><value>{0}/{1} stations full choice</value></data>
+  <data name="ReducedChoiceSomewhere" xml:space="preserve"><value>Reduced choice at some stations</value></data>
+  <data name="PackageStations" xml:space="preserve"><value>Stations &amp; stock per option</value></data>
+  <data name="NewOption" xml:space="preserve"><value>New option in this package</value></data>
+  <data name="EditPackage" xml:space="preserve"><value>Edit package</value></data>
+  <data name="Ungroup" xml:space="preserve"><value>Ungroup</value></data>
+  <data name="PackageBadge" xml:space="preserve"><value>Package: {0}</value></data>
+  <data name="PackageBadgeHint" xml:space="preserve"><value>Trigger, limits, dates and stations are managed by the package.</value></data>
+  <data name="NewPackageTitle" xml:space="preserve"><value>New offer package</value></data>
+  <data name="EditPackageTitle" xml:space="preserve"><value>Edit package — {0}</value></data>
+  <data name="PackageStationsTitle" xml:space="preserve"><value>Stations &amp; stock — {0}</value></data>
+  <data name="NewOptionTitle" xml:space="preserve"><value>New option in {0}</value></data>
+  <data name="UngroupConfirm" xml:space="preserve"><value>Ungroup «{0}»? The offers stay as they are and become independent offers again. Not possible once the package has issued coupons or has campaigns.</value></data>
+  <data name="UngroupConfirmTitle" xml:space="preserve"><value>Ungroup package</value></data>
+  <data name="Toast_Ungrouped" xml:space="preserve"><value>Package ungrouped</value></data>
+  <data name="Toast_UngroupHasHistory" xml:space="preserve"><value>This package already has coupons or campaigns, so it is kept for reporting. Switch it off instead.</value></data>
+  <data name="Toast_UngroupFailed" xml:space="preserve"><value>Could not ungroup the package</value></data>
+</root>

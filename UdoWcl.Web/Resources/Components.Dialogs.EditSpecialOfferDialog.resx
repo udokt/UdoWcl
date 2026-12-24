@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="SectionOffer" xml:space="preserve"><value>Offer</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="OfferName" xml:space="preserve"><value>Offer name</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="DescriptionHint" xml:space="preserve"><value>Short text shown with the offer in the mobile app.</value></data>
+  <data name="SectionProduct" xml:space="preserve"><value>Product</value></data>
+  <data name="ProductName" xml:space="preserve"><value>Product name</value></data>
+  <data name="CashPrice" xml:space="preserve"><value>Price with coupon (€)</value></data>
+  <data name="CashPriceHint" xml:space="preserve"><value>What the member pays at the till for the product with the coupon (0 = free).</value></data>
+  <data name="ProductDescription" xml:space="preserve"><value>Product description</value></data>
+  <data name="SectionTrigger" xml:space="preserve"><value>Qualifying condition</value></data>
+  <data name="Trigger" xml:space="preserve"><value>Condition</value></data>
+  <data name="TriggerMinLitres" xml:space="preserve"><value>Minimum litres</value></data>
+  <data name="TriggerMinSpend" xml:space="preserve"><value>Minimum spend (€)</value></data>
+  <data name="ThresholdLitres" xml:space="preserve"><value>Threshold (litres)</value></data>
+  <data name="ThresholdEuro" xml:space="preserve"><value>Threshold (€)</value></data>
+  <data name="Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="PriorityHint" xml:space="preserve"><value>When a fill-up qualifies for several offers, higher-priority offers are shown first.</value></data>
+  <data name="FuelCodes" xml:space="preserve"><value>Fuel codes</value></data>
+  <data name="FuelCodesAllHint" xml:space="preserve"><value>none selected = all fuels</value></data>
+  <data name="CustomCode" xml:space="preserve"><value>custom</value></data>
+  <data name="FuelCodePlaceholder" xml:space="preserve"><value>Other code, e.g. 10</value></data>
+  <data name="AddCode" xml:space="preserve"><value>Add</value></data>
+  <data name="SectionLimits" xml:space="preserve"><value>Limits per member</value></data>
+  <data name="MaxUsesEver" xml:space="preserve"><value>Max uses per member (ever)</value></data>
+  <data name="MaxIssuesEver" xml:space="preserve"><value>Max coupons per member (ever)</value></data>
+  <data name="UsesPerWindow" xml:space="preserve"><value>Uses per period</value></data>
+  <data name="WindowDays" xml:space="preserve"><value>Period (days)</value></data>
+  <data name="LimitsHint" xml:space="preserve"><value>Leave empty for no limit. "Uses per period" and "Period" go together, e.g. 1 use every 7 days.</value></data>
+  <data name="TierRestriction" xml:space="preserve"><value>Tier restriction</value></data>
+  <data name="AllTiers" xml:space="preserve"><value>All tiers</value></data>
+  <data name="SectionValidity" xml:space="preserve"><value>Validity</value></data>
+  <data name="ValidFrom" xml:space="preserve"><value>Valid from</value></data>
+  <data name="ValidTo" xml:space="preserve"><value>Valid to</value></data>
+  <data name="ValidityHint" xml:space="preserve"><value>Leave empty for no start or end date.</value></data>
+  <data name="CouponValidHours" xml:space="preserve"><value>Coupon valid for (hours)</value></data>
+  <data name="CouponValidHoursHint" xml:space="preserve"><value>Empty = coupons last until the end date. E.g. 24: an unused coupon expires 24 hours after it is issued (never after the end date), its stock is freed, and the member&apos;s next qualifying purchase can unlock a new one. Coupons already issued keep their expiry.</value></data>
+  <data name="CouponValidHoursRange" xml:space="preserve"><value>Coupon validity must be between 1 and 720 hours, or empty.</value></data>
+  <data name="SectionAppContent" xml:space="preserve"><value>App content</value></data>
+  <data name="ThumbnailUrl" xml:space="preserve"><value>Thumbnail URL (list)</value></data>
+  <data name="ImageUrl" xml:space="preserve"><value>Image URL (popup)</value></data>
+  <data name="Terms" xml:space="preserve"><value>Terms and conditions</value></data>
+  <data name="TermsHint" xml:space="preserve"><value>Shown in the app as expandable terms; leave empty to hide them.</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="OfferNameRequired" xml:space="preserve"><value>Offer name is required.</value></data>
+  <data name="ProductNameRequired" xml:space="preserve"><value>Product name is required.</value></data>
+  <data name="CashPriceNegative" xml:space="preserve"><value>Price cannot be negative.</value></data>
+  <data name="ThresholdRequired" xml:space="preserve"><value>Threshold must be greater than zero.</value></data>
+  <data name="WindowPairRequired" xml:space="preserve"><value>"Uses per period" and "Period (days)" must be set together.</value></data>
+  <data name="LimitsPositive" xml:space="preserve"><value>Limits must be greater than zero, or left empty.</value></data>
+  <data name="ValidToBeforeFrom" xml:space="preserve"><value>"Valid to" cannot be earlier than "Valid from".</value></data>
+  <data name="Saved" xml:space="preserve"><value>Special offer saved.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Failed to save special offer.</value></data>
+  <data name="ManagedByPackage" xml:space="preserve"><value>This option belongs to the package «{0}». Trigger, fuel codes, limits, tier, dates and stations are set on the package.</value></data>
+  <data name="UnitCost" xml:space="preserve"><value>Unit cost (€)</value></data>
+  <data name="UnitCostHint" xml:space="preserve"><value>What one unit costs you. Optional — used only for cost reporting; members never see it.</value></data>
+  <data name="PackagePriorityHint" xml:space="preserve"><value>Priority orders this option among the member&apos;s coupons. Everything else is shared by the package.</value></data>
+  <data name="UnitCostNegative" xml:space="preserve"><value>Unit cost cannot be negative.</value></data>
+</root>

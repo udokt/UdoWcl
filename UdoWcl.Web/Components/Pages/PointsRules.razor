@@ -1,0 +1,165 @@
+@page "/companies/{CompanyId:int}/points-rules"
+@layout DashboardLayout
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@using Microsoft.Extensions.Localization
+@using System.Net.Http.Json
+@using UdoWcl.Web.Models
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.PointsRules> L
+
+<PageTitle>@string.Format(L["PageTitle"], "udo")</PageTitle>
+
+<FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center"
+             Style="margin-bottom:1rem">
+    <h2 style="margin:0;flex:1">
+        <FluentIcon Value="@(new Icons.Regular.Size24.TargetArrow())" Style="vertical-align:middle;margin-right:6px" />
+        @L["PointsRules"]
+    </h2>
+
+        <FluentButton Appearance="Appearance.Accent"
+                      IconStart="@(new Icons.Regular.Size16.Add())"
+                      OnClick="@(() => OpenEditAsync(null))">@L["NewRule"]</FluentButton>
+
+</FluentStack>
+
+<div style="border:1px solid var(--neutral-stroke-rest);border-radius:var(--layer-corner-radius);overflow:hidden">
+    <FluentDataGrid Items="@_rules" ResizableColumns="true"
+                    GridTemplateColumns="2fr 1fr 1fr 1fr 1fr 1fr auto"
+                    Loading="@(_rules == null)">
+        <PropertyColumn Property="@(r => r.Name)"           Title='@L["Name"]'        Sortable="true" />
+        <PropertyColumn Property="@(r => r.TriggerType)"    Title='@L["Trigger"]'     Sortable="true" />
+        <PropertyColumn Property="@(r => r.BasePointsPerUnit)" Title='@L["PtsPerUnit"]' Sortable="true" />
+        <PropertyColumn Property="@(r => r.Multiplier)"     Title='@L["Multiplier"]'  Sortable="true" />
+        <TemplateColumn Title='@L["FuelCodes"]'>
+            @if (context.FuelCodes is { Count: > 0 })
+            {
+                @foreach (var fc in context.FuelCodes)
+                {
+                    <FluentBadge Appearance="Appearance.Neutral" Style="margin-right:2px">@fc</FluentBadge>
+                }
+            }
+            else
+            {
+                <span style="color:var(--neutral-foreground-hint)">@L["All"]</span>
+            }
+        </TemplateColumn>
+        <TemplateColumn Title='@L["ExcludedStores"]'>
+            @{
+                var excluded = context.ExcludedStoreIds;
+            }
+            @if (excluded is { Count: > 0 })
+            {
+                if (excluded.Count <= 3)
+                {
+                    @foreach (var id in excluded)
+                    {
+                        <FluentBadge Appearance="Appearance.Neutral" Style="margin-right:2px">@StoreName(id)</FluentBadge>
+                    }
+                }
+                else
+                {
+                    <FluentBadge Appearance="Appearance.Neutral">@string.Format(L["ExcludedStoreCount"], excluded.Count)</FluentBadge>
+                }
+            }
+            else
+            {
+                <span style="color:var(--neutral-foreground-hint)">@L["None"]</span>
+            }
+        </TemplateColumn>
+        <TemplateColumn Title='@L["Active"]'>
+            <FluentBadge Appearance="@(context.IsActive ? Appearance.Accent : Appearance.Neutral)">
+                @(context.IsActive ? L["Yes"] : L["No"])
+            </FluentBadge>
+        </TemplateColumn>
+        <TemplateColumn Title='@L["Actions"]' Align="Align.End">
+
+                <FluentButton IconEnd="@(new Icons.Regular.Size16.Edit())" title='@L["Edit"]'
+                              OnClick="@(() => OpenEditAsync(context))" />
+                <FluentButton IconEnd="@(new Icons.Regular.Size16.Delete())" title='@L["Delete"]'
+                              OnClick="@(() => DeleteAsync(context.Id))" />
+
+        </TemplateColumn>
+    </FluentDataGrid>
+</div>
+
+@code {
+    [Parameter] public int CompanyId { get; set; }
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private IQueryable<RuleRow>? _rules;
+    private Dictionary<int, string> _storeNames = [];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        var storesRes = await ApiClient.GetStoresAsync(CompanyId);
+        if (storesRes.IsSuccessStatusCode)
+        {
+            var stores = await storesRes.Content.ReadFromJsonAsync<ApiWrapper<List<StoreNameRow>>>();
+            _storeNames = (stores?.Data ?? [])
+                .ToDictionary(s => s.Id, s => s.BusinessName);
+        }
+
+        var res = await ApiClient.GetPointsRulesAsync(CompanyId);
+        if (res.IsSuccessStatusCode)
+        {
+            var wrapper = await res.Content.ReadFromJsonAsync<ApiWrapper<List<RuleRow>>>();
+            _rules = (wrapper?.Data ?? []).AsQueryable();
+        }
+    }
+
+    private string StoreName(int id) =>
+        _storeNames.TryGetValue(id, out var name) ? name : id.ToString();
+
+    private async Task OpenEditAsync(RuleRow? rule)
+    {
+        var dialog = await DialogService.ShowDialogAsync<EditPointsRuleDialog>(
+            rule is null
+                ? new PointsRuleDialogRow(0, CompanyId, string.Empty, null, "PerEuro",
+                                         null, null, null, null, 1m, 1m, null, 0, 0,
+                                         null, null, true, null, null, [])
+                : new PointsRuleDialogRow(rule.Id, rule.CompanyId, rule.Name, rule.Description, rule.TriggerType,
+                                         rule.ProductCategoryId, rule.ProductCategoryName,
+                                         rule.MemberCategoryId, rule.MemberCategoryName,
+                                         rule.BasePointsPerUnit, rule.Multiplier, rule.Unit, rule.BonusPoints,
+                                         rule.Priority, rule.ValidFrom, rule.ValidTo, rule.IsActive, rule.SchemeId,
+                                         rule.FuelCodes, rule.ExcludedStoreIds),
+            new DialogParameters { Title = rule is null ? L["NewRule"].Value : L["EditRule"].Value, Width = "720px" });
+
+        var result = await dialog.Result;
+        if (!result.Cancelled) await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        var confirm = await DialogService.ShowConfirmationAsync(
+            L["DeleteThisRule"], L["Delete"], L["Cancel"], L["ConfirmDelete"]);
+        var r = await confirm.Result;
+        if (r.Cancelled) return;
+
+        await ApiClient.DeletePointsRuleAsync(CompanyId, id);
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private record RuleRow(
+        int Id, int CompanyId, string Name, string? Description, string TriggerType,
+        int? ProductCategoryId, string? ProductCategoryName,
+        int? MemberCategoryId, string? MemberCategoryName,
+        decimal BasePointsPerUnit, decimal Multiplier, string? Unit, int BonusPoints,
+        int Priority, DateTime? ValidFrom, DateTime? ValidTo, bool IsActive, int? SchemeId,
+        List<string>? FuelCodes, List<int>? ExcludedStoreIds = null);
+    private record StoreNameRow(int Id, string BusinessName);
+    private record ApiWrapper<T>(T? Data);
+}

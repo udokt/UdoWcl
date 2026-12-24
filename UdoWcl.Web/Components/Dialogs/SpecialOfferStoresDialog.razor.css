@@ -1,0 +1,97 @@
+.sos-root {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.sos-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--neutral-foreground-hint);
+    background: var(--neutral-layer-2);
+    border-radius: calc(var(--layer-corner-radius) * 1px);
+}
+
+.sos-intro strong {
+    color: var(--neutral-foreground-rest);
+}
+
+.sos-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--neutral-stroke-rest);
+    border-radius: calc(var(--layer-corner-radius) * 1px);
+}
+
+.sos-card h4 {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--neutral-foreground-hint);
+}
+
+.sos-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.sos-totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 13px;
+}
+
+.sos-add {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 120px 110px auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.sos-grid-wrap {
+    border: 1px solid var(--neutral-stroke-rest);
+    border-radius: calc(var(--layer-corner-radius) * 1px);
+    overflow-x: auto;
+}
+
+.sos-store {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sos-hint {
+    font-size: 12px;
+    color: var(--neutral-foreground-hint);
+}
+
+.sos-low {
+    font-weight: 600;
+    color: #b45309;
+}
+
+.sos-out {
+    font-weight: 600;
+    color: var(--error);
+}
+
+.sos-muted {
+    color: var(--neutral-foreground-hint);
+}
+
+@media (max-width: 640px) {
+    .sos-add {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

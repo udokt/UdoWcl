@@ -1,0 +1,44 @@
+﻿@inherits LayoutComponentBase
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UdoWcl.Web.Components.Layout.MainLayout> L
+@inject NavigationManager Navigation
+@inject JwtAuthStateProvider AuthProvider
+
+<FluentLayout>
+    <FluentHeader Class="app-header">
+        <img src="udo_logo.svg" alt="udo" style="border-radius: 3px;" height="43"/>
+        <FluentSpacer />
+        <LanguageSwitcher />
+    </FluentHeader>
+    <FluentBodyContent>
+        <div class="content">
+            @Body
+        </div>
+    </FluentBodyContent>
+    <FluentFooter>
+        <span>@string.Format(L["FooterCopyright"], DateTime.Now.Year)</span>
+    </FluentFooter>
+</FluentLayout>
+
+<div id="blazor-error-ui" data-nosnippet>
+    @L["UnhandledError"]
+    <a href="." class="reload">@L["Reload"]</a>
+    <span class="dismiss">@L["Dismiss"]</span>
+</div>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        if (!state.User.IsInRole("Accounts"))
+            return;
+
+        var path = Navigation.ToBaseRelativePath(Navigation.Uri);
+        if (path.StartsWith("creditnotes", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        Navigation.NavigateTo("/creditnotes", forceLoad: false);
+    }
+}

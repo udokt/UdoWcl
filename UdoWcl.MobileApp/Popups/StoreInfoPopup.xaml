@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<mct:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+           xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+           xmlns:loc="clr-namespace:UdoWcl.MobileApp.Helpers"
+           xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+           xmlns:res="clr-namespace:UdoWcl.MobileApp.Resources.Strings"
+           x:Class="UdoWcl.MobileApp.Popups.StoreInfoPopup"
+           CanBeDismissedByTappingOutsideOfPopup="True"
+           BackgroundColor="Transparent"
+           WidthRequest="320">
+
+    <!--
+        Store info card popup.
+        Follows the same mct:Popup pattern as the rest of the project.
+        Design: 4-px brand accent bar → header → info rows → action buttons.
+    -->
+    <Border StrokeShape="RoundRectangle 20"
+            StrokeThickness="0"
+            BackgroundColor="{StaticResource CardBackground}"
+            Padding="0">
+
+        <VerticalStackLayout>
+
+            <!-- ── Branded header (fills rounded-top correctly) ────────── -->
+            <Grid ColumnDefinitions="*,Auto"
+                  BackgroundColor="{StaticResource Primary}"
+                  Padding="20,18,14,18">
+
+                <VerticalStackLayout Grid.Column="0"
+                                     Spacing="3"
+                                     VerticalOptions="Center">
+
+                    <Label x:Name="BusinessNameLabel"
+                           FontSize="17"
+                           FontAttributes="Bold"
+                           CharacterSpacing="-0.3"
+                           TextColor="White"
+                           LineBreakMode="TailTruncation"
+                           MaxLines="1"/>
+
+
+
+                </VerticalStackLayout>
+
+                <!-- Circular ✕ dismiss button -->
+                <Border Grid.Column="1"
+                        WidthRequest="28"
+                        HeightRequest="28"
+                        StrokeShape="Ellipse"
+                        StrokeThickness="0"
+                        BackgroundColor="#33FFFFFF"
+                        VerticalOptions="Start"
+                        Margin="10,2,0,0">
+                    <Label Text="✕"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           TextColor="White"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"/>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnCloseTapped"/>
+                    </Border.GestureRecognizers>
+                </Border>
+
+            </Grid>
+
+            <!-- ── Divider ─────────────────────────────────────────────── -->
+            <BoxView HeightRequest="1"
+                     Margin="20,0"
+                     BackgroundColor="{StaticResource Divider}"/>
+
+            <!-- ── Info rows ───────────────────────────────────────────── -->
+            <VerticalStackLayout Padding="20,14,20,8"
+                                 Spacing="12">
+
+                <!-- Address -->
+                <Grid x:Name="AddressRow"
+                      ColumnDefinitions="32,*"
+                      ColumnSpacing="12">
+                    <Border Grid.Column="0"
+                            WidthRequest="32"
+                            HeightRequest="32"
+                            StrokeShape="RoundRectangle 8"
+                            StrokeThickness="0"
+                            BackgroundColor="{StaticResource Surface}"
+                            VerticalOptions="Start">
+                        <Label Text="&#128205;"
+                               FontSize="15"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+                    </Border>
+                    <Label Grid.Column="1"
+                           x:Name="AddressCityLabel"
+                           FontSize="14"
+                           TextColor="{StaticResource TextSecondary}"
+                           LineBreakMode="WordWrap"
+                           VerticalOptions="Start"/>
+                </Grid>
+
+                <!-- Phone -->
+                <Grid x:Name="PhoneRow"
+                      ColumnDefinitions="32,*"
+                      ColumnSpacing="12">
+                    <Border Grid.Column="0"
+                            WidthRequest="32"
+                            HeightRequest="32"
+                            StrokeShape="RoundRectangle 8"
+                            StrokeThickness="0"
+                            BackgroundColor="{StaticResource Surface}">
+                        <Label Text="📞"
+                               FontSize="15"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+                    </Border>
+                    <Label Grid.Column="1"
+                           x:Name="PhoneLabel"
+                           FontSize="14"
+                           TextColor="{StaticResource TextSecondary}"
+                           VerticalOptions="Center"/>
+                </Grid>
+
+                <!-- Description (hidden until populated) -->
+                <Grid x:Name="DescriptionRow"
+                      ColumnDefinitions="32,*"
+                      ColumnSpacing="12"
+                      IsVisible="False">
+                    <Border Grid.Column="0"
+                            WidthRequest="32"
+                            HeightRequest="32"
+                            StrokeShape="RoundRectangle 8"
+                            StrokeThickness="0"
+                            BackgroundColor="{StaticResource Surface}"
+                            VerticalOptions="Start">
+                        <Label Text="ℹ"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource TextMuted}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+                    </Border>
+                    <Label Grid.Column="1"
+                           x:Name="DescriptionLabel"
+                           FontSize="13"
+                           TextColor="{StaticResource TextSecondary}"
+                           LineBreakMode="WordWrap"
+                           VerticalOptions="Start"/>
+                </Grid>
+
+            </VerticalStackLayout>
+
+            <!-- Special offers available at this store (hidden until populated) -->
+            <VerticalStackLayout x:Name="OffersSection"
+                                 Padding="20,4,20,8"
+                                 Spacing="8"
+                                 IsVisible="False">
+                <Label Text="{loc:Translate SpecialOffer_AvailableHere}"
+                       FontSize="11"
+                       FontAttributes="Bold"
+                       CharacterSpacing="1.1"
+                       TextColor="{StaticResource Accent}"/>
+                <VerticalStackLayout x:Name="OffersList" Spacing="8"/>
+            </VerticalStackLayout>
+
+            <!-- ── Divider before actions ──────────────────────────────── -->
+            <BoxView HeightRequest="1"
+                     Margin="20,0"
+                     BackgroundColor="{StaticResource Divider}"/>
+
+            <!-- ── Action buttons ──────────────────────────────────────── -->
+            <VerticalStackLayout Padding="20,12,20,20"
+                                 Spacing="8">
+
+                <!-- Primary: Open in Maps -->
+                <Button Text="{loc:Translate Map_OpenInMaps}"
+                        Style="{StaticResource PrimaryButton}"
+                        HorizontalOptions="Fill"
+                        Clicked="OnOpenMapsClicked"/>
+
+                <!-- Secondary: dismiss (text-only, no border) -->
+                <Button Text="{loc:Translate Map_Close}"
+                        BackgroundColor="Transparent"
+                        BorderWidth="0"
+                        TextColor="{StaticResource TextSecondary}"
+                        FontSize="14"
+                        HeightRequest="40"
+                        HorizontalOptions="Fill"
+                        Clicked="OnCloseTapped"/>
+
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </Border>
+
+</mct:Popup>

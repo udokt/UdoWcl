@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="CampaignsPageTitle" xml:space="preserve"><value>Campaigns</value></data>
+  <data name="CampaignsHeading" xml:space="preserve"><value>Campaigns</value></data>
+  <data name="CreateCampaignTab" xml:space="preserve"><value>Create Campaign</value></data>
+  <data name="Step1SelectPurpose" xml:space="preserve"><value>1. Purpose</value></data>
+  <data name="Step1SelectChannel" xml:space="preserve"><value>Channel</value></data>
+  <data name="KindOffer" xml:space="preserve"><value>Offer campaign</value></data>
+  <data name="KindAnnouncement" xml:space="preserve"><value>Announcement</value></data>
+  <data name="KindOfferHint" xml:space="preserve"><value>Promotes one points rule or special offer and holds a control group out so lift can be measured.</value></data>
+  <data name="KindAnnouncementHint" xml:space="preserve"><value>General message to opted-in members. No offer and no holdout.</value></data>
+  <data name="AnnouncementPlanSummary" xml:space="preserve"><value>{0} opted-in members will be contacted</value></data>
+  <data name="SendAnnouncementPrompt" xml:space="preserve"><value>Send this {0} announcement to {1} opted-in members? No holdout will be applied.</value></data>
+  <data name="SendOfferPrompt" xml:space="preserve"><value>Send this {0} offer campaign? {1} matching → {2} held out → {3} will be contacted.</value></data>
+  <data name="Sms" xml:space="preserve"><value>SMS</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Step2ComposeMessage" xml:space="preserve"><value>2. Compose Message</value></data>
+  <data name="CampaignName" xml:space="preserve"><value>Campaign Name</value></data>
+  <data name="CampaignNamePlaceholder" xml:space="preserve"><value>e.g., Black Friday 2024</value></data>
+  <data name="Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="EmailSubjectPlaceholder" xml:space="preserve"><value>Enter email subject</value></data>
+  <data name="MessageWithCharacters" xml:space="preserve"><value>Message ({0} characters)</value></data>
+  <data name="MessageContent" xml:space="preserve"><value>Message Content</value></data>
+  <data name="SmsMessagePlaceholder" xml:space="preserve"><value>Enter SMS message (Greek: 70 chars/SMS, English: 160 chars/SMS)</value></data>
+  <data name="EmailMessagePlaceholder" xml:space="preserve"><value>Enter email message</value></data>
+  <data name="Step3TargetAudience" xml:space="preserve"><value>4. Target Audience</value></data>
+  <data name="StepOfferAndHoldout" xml:space="preserve"><value>3. Offer &amp; holdout</value></data>
+  <data name="PromotedOffer" xml:space="preserve"><value>Promoted offer (points rule)</value></data>
+  <data name="SelectPointsRule" xml:space="preserve"><value>Select the one points rule this campaign promotes</value></data>
+  <data name="NoEligibleRules" xml:space="preserve"><value>No active, dated points rules are available. Create an active rule with Valid From and Valid To before sending a campaign.</value></data>
+  <data name="ControlPercent" xml:space="preserve"><value>Control holdout %</value></data>
+  <data name="ControlPercentShort" xml:space="preserve"><value>Holdout %</value></data>
+  <data name="ControlPercentHint" xml:space="preserve"><value>Default 10%. This share of matching members is not contacted so lift can be measured.</value></data>
+  <data name="SendPlanSummary" xml:space="preserve"><value>{0} matching → {1} held out → {2} will be contacted</value></data>
+  <data name="SelectOfferFirst" xml:space="preserve"><value>Select the points rule this campaign promotes</value></data>
+  <data name="OverlappingOfferWarning" xml:space="preserve"><value>Campaign "{0}" (#{1}, {2}) already promotes this rule. Cancel it first or pick another offer.</value></data>
+  <data name="Offer" xml:space="preserve"><value>Offer</value></data>
+  <data name="Kind" xml:space="preserve"><value>Type</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="StoreFilters" xml:space="preserve"><value>Store Filters</value></data>
+  <data name="MinStoreVisits" xml:space="preserve"><value>Min. Store Visits</value></data>
+  <data name="MinStoreVisitsPlaceholder" xml:space="preserve"><value>e.g., 2 (multi-store shoppers)</value></data>
+  <data name="SearchAndSelectStores" xml:space="preserve"><value>Search and select stores...</value></data>
+  <data name="SpecificStores" xml:space="preserve"><value>Specific Stores</value></data>
+  <data name="SearchAndSelectStoresToExclude" xml:space="preserve"><value>Search and select stores to exclude...</value></data>
+  <data name="ExcludeStores" xml:space="preserve"><value>Exclude Stores</value></data>
+  <data name="TransactionFilters" xml:space="preserve"><value>Transaction Filters</value></data>
+  <data name="MinReceiptCount" xml:space="preserve"><value>Min. Receipt Count</value></data>
+  <data name="MinReceiptCountPlaceholder" xml:space="preserve"><value>e.g., 5 (frequent shoppers)</value></data>
+  <data name="MaxReceiptCount" xml:space="preserve"><value>Max. Receipt Count</value></data>
+  <data name="MaxReceiptCountPlaceholder" xml:space="preserve"><value>e.g., 1 (first-time)</value></data>
+  <data name="RecentActivityDays" xml:space="preserve"><value>Recent Activity (days)</value></data>
+  <data name="RecentActivityDaysPlaceholder" xml:space="preserve"><value>e.g., 30 (active in last 30 days)</value></data>
+  <data name="DormantDays" xml:space="preserve"><value>Dormant (days)</value></data>
+  <data name="DormantDaysPlaceholder" xml:space="preserve"><value>e.g., 60 (no activity for 60+ days)</value></data>
+  <data name="MinTotalSpend" xml:space="preserve"><value>Min. Total Spend (€)</value></data>
+  <data name="MinTotalSpendPlaceholder" xml:space="preserve"><value>e.g., 100</value></data>
+  <data name="MinAvgTransactionValue" xml:space="preserve"><value>Min. Avg Transaction (€)</value></data>
+  <data name="MinAvgTransactionValuePlaceholder" xml:space="preserve"><value>e.g., 25</value></data>
+  <data name="PointsRewardsFilters" xml:space="preserve"><value>Points &amp; Rewards Filters</value></data>
+  <data name="MinPointsBalance" xml:space="preserve"><value>Min. Points Balance</value></data>
+  <data name="MinPointsBalancePlaceholder" xml:space="preserve"><value>e.g., 100</value></data>
+  <data name="MaxPointsBalance" xml:space="preserve"><value>Max. Points Balance</value></data>
+  <data name="MaxPointsBalancePlaceholder" xml:space="preserve"><value>e.g., 500</value></data>
+  <data name="MinLifetimePoints" xml:space="preserve"><value>Min. Lifetime Points</value></data>
+  <data name="MinLifetimePointsPlaceholder" xml:space="preserve"><value>e.g., 1000</value></data>
+  <data name="HasRedeemedRewards" xml:space="preserve"><value>Has Redeemed Rewards</value></data>
+  <data name="RegistrationFilters" xml:space="preserve"><value>Registration Filters</value></data>
+  <data name="RegisteredInLastDays" xml:space="preserve"><value>Registered in Last (days)</value></data>
+  <data name="RegisteredInLastDaysPlaceholder" xml:space="preserve"><value>e.g., 30 (new members)</value></data>
+  <data name="SearchAndSelectRegistrationSources" xml:space="preserve"><value>Search and select registration sources...</value></data>
+  <data name="RegistrationSources" xml:space="preserve"><value>Registration Sources</value></data>
+  <data name="RfmSegmentation" xml:space="preserve"><value>RFM Segmentation</value></data>
+  <data name="ViewRfmSegmentDetails" xml:space="preserve"><value>View RFM segment details</value></data>
+  <data name="SearchBehavioralSegment" xml:space="preserve"><value>Search behavioral segment...</value></data>
+  <data name="BehavioralSegment" xml:space="preserve"><value>Behavioral Segment</value></data>
+  <data name="MembersMatchYourCriteria" xml:space="preserve"><value>members match your criteria</value></data>
+  <data name="TotalMembers" xml:space="preserve"><value>total members</value></data>
+  <data name="Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="SendNow" xml:space="preserve"><value>Send Now</value></data>
+  <data name="CampaignHistory" xml:space="preserve"><value>Campaign History</value></data>
+  <data name="NoCampaignsFound" xml:space="preserve"><value>No campaigns found. Create your first campaign above.</value></data>
+  <data name="RfmSegmentsAvailable" xml:space="preserve"><value>RFM Segments Available</value></data>
+  <data name="Segment" xml:space="preserve"><value>Segment</value></data>
+  <data name="Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Logic" xml:space="preserve"><value>Logic</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="VipChampions" xml:space="preserve"><value>VIP/Champions</value></data>
+  <data name="VipLogic" xml:space="preserve"><value>5+ receipts + €500+ spend + activity in last 30 days</value></data>
+  <data name="VipDescription" xml:space="preserve"><value>Your best customers</value></data>
+  <data name="AtRisk" xml:space="preserve"><value>At-Risk</value></data>
+  <data name="AtRiskLogic" xml:space="preserve"><value>5+ receipts + €300+ spend + NO activity in last 30 days</value></data>
+  <data name="AtRiskDescription" xml:space="preserve"><value>High-value customers going dormant</value></data>
+  <data name="NewPromising" xml:space="preserve"><value>New/Promising</value></data>
+  <data name="NewPromisingLogic" xml:space="preserve"><value>Registered &lt; 30 days + 1+ receipt</value></data>
+  <data name="NewPromisingDescription" xml:space="preserve"><value>Recent signups showing engagement</value></data>
+  <data name="Hibernating" xml:space="preserve"><value>Hibernating</value></data>
+  <data name="HibernatingLogic" xml:space="preserve"><value>Has receipts BUT none in last 90 days</value></data>
+  <data name="HibernatingDescription" xml:space="preserve"><value>Win-back opportunity</value></data>
+  <data name="Tip" xml:space="preserve"><value>Tip:</value></data>
+  <data name="TipPreviewAudience" xml:space="preserve"><value>Use the Preview Audience button to see exactly how many members match each segment before sending your campaign.</value></data>
+  <data name="GotIt" xml:space="preserve"><value>Got it</value></data>
+  <data name="RegSourceWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="RegSourceMobileApp" xml:space="preserve"><value>Mobile App</value></data>
+  <data name="RegSourcePos" xml:space="preserve"><value>Point of Sale (In-Store)</value></data>
+  <data name="RegSourceTestPage" xml:space="preserve"><value>Test/Admin Page</value></data>
+  <data name="None" xml:space="preserve"><value>-- None --</value></data>
+  <data name="VipSegmentOption" xml:space="preserve"><value>VIP/Champions (High freq + spend + recent)</value></data>
+  <data name="AtRiskSegmentOption" xml:space="preserve"><value>At-Risk (High value but dormant)</value></data>
+  <data name="NewPromisingSegmentOption" xml:space="preserve"><value>New/Promising (Recent + active)</value></data>
+  <data name="HibernatingSegmentOption" xml:space="preserve"><value>Hibernating (90+ days dormant)</value></data>
+  <data name="PlatformAdminMustSelectCompany" xml:space="preserve"><value>PlatformAdmin must select a company to send campaigns</value></data>
+  <data name="NoCompanySelected" xml:space="preserve"><value>No company selected</value></data>
+  <data name="PreviewFailed" xml:space="preserve"><value>Preview failed: {0}</value></data>
+  <data name="ErrorWithMessage" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="CampaignNameAndContentRequired" xml:space="preserve"><value>Campaign name and content are required</value></data>
+  <data name="EmailCampaignsRequireSubject" xml:space="preserve"><value>Email campaigns require a subject</value></data>
+  <data name="ConfirmSendTitle" xml:space="preserve"><value>Confirm Send</value></data>
+  <data name="Send" xml:space="preserve"><value>Send</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="SendCampaignPrompt" xml:space="preserve"><value>Send this {0} campaign to {1} members?</value></data>
+  <data name="CampaignSentToMembers" xml:space="preserve"><value>Campaign sent to {0} members!</value></data>
+  <data name="SendProgressStatus" xml:space="preserve"><value>Status: {0}</value></data>
+  <data name="SendProgressProcessed" xml:space="preserve"><value>Processed {0} of {1}</value></data>
+  <data name="SendProgressSent" xml:space="preserve"><value>Sent: {0}</value></data>
+  <data name="SendProgressFailed" xml:space="preserve"><value>Failed: {0}</value></data>
+  <data name="Queued" xml:space="preserve"><value>Queued</value></data>
+  <data name="Sending" xml:space="preserve"><value>Sending</value></data>
+  <data name="Sent" xml:space="preserve"><value>Sent</value></data>
+  <data name="Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="SendFailed" xml:space="preserve"><value>Send failed: {0}</value></data>
+  <data name="FailedToLoadCampaigns" xml:space="preserve"><value>Failed to load campaigns: {0}</value></data>
+  <data name="SmsLengthInfo" xml:space="preserve"><value>{0} characters ≈ {1} SMS ({2})</value></data>
+  <data name="GreekUcs2" xml:space="preserve"><value>Greek/UCS-2</value></data>
+  <data name="EnglishGsm7" xml:space="preserve"><value>English/GSM-7</value></data>
+  <data name="Recipients" xml:space="preserve"><value>Recipients</value></data>
+  <data name="Delivery" xml:space="preserve"><value>Accepted / Rejected / Failed</value></data>
+  <data name="DeliverySplitHint" xml:space="preserve"><value>Accepted by provider / rejected by provider / send failed</value></data>
+  <data name="HandsetDelivery" xml:space="preserve"><value>Delivered / Failed</value></data>
+  <data name="HandsetDeliveryHint" xml:space="preserve"><value>Handset delivery reports from EasySMS (ops only; does not change attribution)</value></data>
+  <data name="SentAt" xml:space="preserve"><value>Sent At</value></data>
+  <data name="Created" xml:space="preserve"><value>Created</value></data>
+  <data name="Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="SaveDraft" xml:space="preserve"><value>Save Draft</value></data>
+  <data name="Schedule" xml:space="preserve"><value>Schedule</value></data>
+  <data name="ScheduleAt" xml:space="preserve"><value>Send date</value></data>
+  <data name="ScheduleTime" xml:space="preserve"><value>Send time</value></data>
+  <data name="ScheduleHint" xml:space="preserve"><value>Save a draft to review later, or pick a future date and time to schedule. Send Now still goes out immediately.</value></data>
+  <data name="EditCampaignTab" xml:space="preserve"><value>Edit Campaign</value></data>
+  <data name="EditingCampaign" xml:space="preserve"><value>Editing campaign #{0}. Save draft, schedule, or send when ready.</value></data>
+  <data name="CampaignSavedDraft" xml:space="preserve"><value>Draft saved. It will not send until you schedule or send it.</value></data>
+  <data name="CampaignScheduled" xml:space="preserve"><value>Campaign scheduled. You can edit or cancel it until it starts sending.</value></data>
+  <data name="CampaignCancelled" xml:space="preserve"><value>Campaign cancelled.</value></data>
+  <data name="ConfirmScheduleTitle" xml:space="preserve"><value>Confirm schedule</value></data>
+  <data name="ConfirmSchedulePrompt" xml:space="preserve"><value>Schedule this campaign for {0}? About {1} members will be contacted at that time.</value></data>
+  <data name="ConfirmCancelTitle" xml:space="preserve"><value>Cancel campaign</value></data>
+  <data name="ConfirmCancelPrompt" xml:space="preserve"><value>Cancel "{0}" ({1})? It will not send.</value></data>
+  <data name="CancelCampaign" xml:space="preserve"><value>Cancel campaign</value></data>
+  <data name="KeepCampaign" xml:space="preserve"><value>Keep campaign</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Save failed: {0}</value></data>
+  <data name="ScheduleFailed" xml:space="preserve"><value>Schedule failed: {0}</value></data>
+  <data name="CancelFailed" xml:space="preserve"><value>Cancel failed: {0}</value></data>
+  <data name="LoadCampaignFailed" xml:space="preserve"><value>Failed to load campaign: {0}</value></data>
+  <data name="ScheduledAtMustBeFuture" xml:space="preserve"><value>Choose a future date and time to schedule.</value></data>
+  <data name="ScheduledFor" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="PromoteTarget" xml:space="preserve"><value>What does this campaign promote?</value></data>
+  <data name="TargetPointsRule" xml:space="preserve"><value>Points rule</value></data>
+  <data name="TargetSpecialOffer" xml:space="preserve"><value>Special offer</value></data>
+  <data name="PromotedSpecialOffer" xml:space="preserve"><value>Promoted special offer</value></data>
+  <data name="SelectSpecialOffer" xml:space="preserve"><value>Select the one special offer this campaign promotes</value></data>
+  <data name="SelectSpecialOfferFirst" xml:space="preserve"><value>Select the special offer this campaign promotes</value></data>
+  <data name="NoEligibleSpecialOffers" xml:space="preserve"><value>No active special offers with a Valid To date are available. Set a Valid To date on an active offer so the campaign can be measured.</value></data>
+  <data name="OverlappingSpecialOfferWarning" xml:space="preserve"><value>Campaign "{0}" (#{1}, {2}) already promotes this special offer. Cancel it first or pick another offer.</value></data>
+  <data name="ReceiptStoresRulePrefix" xml:space="preserve"><value>Members who scanned at least</value></data>
+  <data name="ReceiptStoresRuleMiddle" xml:space="preserve"><value>receipt(s) at</value></data>
+  <data name="ReceiptStoresMinAria" xml:space="preserve"><value>Minimum number of receipts</value></data>
+  <data name="ReceiptStoresScopeAria" xml:space="preserve"><value>Any or each selected store</value></data>
+  <data name="ReceiptStoresPeriodAria" xml:space="preserve"><value>Receipt period</value></data>
+  <data name="ReceiptStoresScopeAny" xml:space="preserve"><value>any of the included stores (in total)</value></data>
+  <data name="ReceiptStoresScopeEach" xml:space="preserve"><value>each of the included stores</value></data>
+  <data name="ReceiptStoresAnyTime" xml:space="preserve"><value>any time</value></data>
+  <data name="ReceiptStoresLastDays" xml:space="preserve"><value>in the last {0} days</value></data>
+  <data name="IncludeRegisteredAtStores" xml:space="preserve"><value>Also include members registered at the included stores</value></data>
+  <data name="ReceiptStoresHint" xml:space="preserve"><value>The receipt count and period apply to the included stores. Excluded stores remove anyone who has ever scanned a receipt there.</value></data>
+  <data name="SearchStores" xml:space="preserve"><value>Search store or city</value></data>
+  <data name="StoreTabAll" xml:space="preserve"><value>All</value></data>
+  <data name="StoreTabIncluded" xml:space="preserve"><value>Included</value></data>
+  <data name="StoreTabExcluded" xml:space="preserve"><value>Excluded</value></data>
+  <data name="StoresIncludedCount" xml:space="preserve"><value>{0} included</value></data>
+  <data name="StoresExcludedCount" xml:space="preserve"><value>{0} excluded</value></data>
+  <data name="StoresNotUsedCount" xml:space="preserve"><value>{0} not used</value></data>
+  <data name="ClearAll" xml:space="preserve"><value>Clear all</value></data>
+  <data name="Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="IncludeAll" xml:space="preserve"><value>Include all</value></data>
+  <data name="ExcludeAll" xml:space="preserve"><value>Exclude all</value></data>
+  <data name="IncludeStore" xml:space="preserve"><value>Include</value></data>
+  <data name="ExcludeStore" xml:space="preserve"><value>Exclude</value></data>
+  <data name="NotUsedStore" xml:space="preserve"><value>Not used</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="AllStores" xml:space="preserve"><value>All stores</value></data>
+  <data name="NotInAGroup" xml:space="preserve"><value>Not in a group</value></data>
+  <data name="StoreMemberCount" xml:space="preserve"><value>{0} members scanned</value></data>
+  <data name="NoStoresAvailable" xml:space="preserve"><value>No stores available.</value></data>
+  <data name="NoStoresMatch" xml:space="preserve"><value>No stores match.</value></data>
+  <data name="StoreFiltersBadge" xml:space="preserve"><value>{0} included, {1} excluded</value></data>
+  <data name="TargetPackage" xml:space="preserve"><value>Offer package</value></data>
+  <data name="NoEligiblePackages" xml:space="preserve"><value>No offer packages can be promoted. A package needs to be active, have a Valid To date, at least two options, and options that match its rule.</value></data>
+  <data name="PromotedPackage" xml:space="preserve"><value>Promoted package</value></data>
+  <data name="SelectPackage" xml:space="preserve"><value>Select a package</value></data>
+  <data name="SelectPackageFirst" xml:space="preserve"><value>Select the offer package this campaign promotes.</value></data>
+  <data name="PackageTargetHint" xml:space="preserve"><value>Measured per qualifying purchase: a conversion is a purchase that unlocked the package, whichever option the member then picks.</value></data>
+  <data name="OverlappingPackageWarning" xml:space="preserve"><value>Campaign &quot;{0}&quot; (#{1}, {2}) already promotes this package. Cancel it first or pick another package.</value></data>
+  <data name="PackageOptionsCount" xml:space="preserve"><value>{0} options</value></data>
+</root>

@@ -1,0 +1,246 @@
+@page "/qivos/stats"
+@layout DashboardLayout
+@attribute [Authorize(Roles = "PlatformAdmin,Operator")]
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+
+<PageTitle>Qivos Analytics — udo</PageTitle>
+
+<style>
+    .qs-header { display:flex; align-items:center; gap:.75rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+    .qs-badge  { background:#fef3c7; color:#92400e; padding:.2rem .6rem; border-radius:999px; font-size:.75rem; font-weight:600; }
+
+    /* KPI grid */
+    .qs-kpis { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:1rem; margin-bottom:1.75rem; }
+    .qs-kpi  { background:var(--neutral-layer-1); border:1px solid var(--neutral-stroke-layer-rest); border-radius:10px; padding:1.1rem 1.25rem; }
+    .qs-kpi-label { font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--neutral-foreground-hint-rest); margin-bottom:.35rem; }
+    .qs-kpi-value { font-size:2rem; font-weight:700; line-height:1; }
+    .qs-kpi-sub   { font-size:.78rem; color:var(--neutral-foreground-hint-rest); margin-top:.3rem; }
+    .kpi-blue   { color:#1d4ed8; }
+    .kpi-green  { color:#15803d; }
+    .kpi-amber  { color:#b45309; }
+    .kpi-purple { color:#7c3aed; }
+    .kpi-red    { color:#b91c1c; }
+
+    /* Section cards */
+    .qs-section { background:var(--neutral-layer-1); border:1px solid var(--neutral-stroke-layer-rest); border-radius:10px; padding:1.25rem; margin-bottom:1.25rem; }
+    .qs-section-title { font-size:.82rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--neutral-foreground-hint-rest); margin-bottom:1rem; display:flex; align-items:center; gap:.5rem; }
+
+    /* Activity bar chart */
+    .act-rows { display:flex; flex-direction:column; gap:.65rem; }
+    .act-row  { display:flex; align-items:center; gap:.75rem; }
+    .act-label{ width:70px; font-size:.82rem; font-weight:600; text-align:right; flex-shrink:0; }
+    .act-bar-wrap { flex:1; background:var(--neutral-fill-stealth-rest); border-radius:4px; height:22px; overflow:hidden; }
+    .act-bar  { height:100%; border-radius:4px; transition:width .4s ease; display:flex; align-items:center; padding-left:.5rem; }
+    .act-bar span { font-size:.76rem; font-weight:700; color:white; white-space:nowrap; }
+    .act-pct  { width:50px; font-size:.8rem; color:var(--neutral-foreground-hint-rest); text-align:right; flex-shrink:0; }
+
+    /* Consent donut-style pills */
+    .consent-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.75rem; }
+    .consent-card { border-radius:8px; padding:1rem; text-align:center; }
+    .consent-card .cc-val { font-size:1.8rem; font-weight:700; }
+    .consent-card .cc-lbl { font-size:.78rem; font-weight:600; margin-top:.25rem; }
+    .cc-all     { background:#dcfce7; color:#15803d; }
+    .cc-partial { background:#fef9c3; color:#854d0e; }
+    .cc-none    { background:#fee2e2; color:#b91c1c; }
+
+    /* Category table */
+    .cat-table { width:100%; border-collapse:collapse; font-size:.875rem; }
+    .cat-table th { text-align:left; padding:.4rem .6rem; font-size:.76rem; text-transform:uppercase; letter-spacing:.04em; color:var(--neutral-foreground-hint-rest); border-bottom:2px solid var(--neutral-stroke-layer-rest); }
+    .cat-table td { padding:.45rem .6rem; border-bottom:1px solid var(--neutral-stroke-layer-rest); }
+    .cat-bar-wrap { width:160px; background:var(--neutral-fill-stealth-rest); border-radius:3px; height:10px; display:inline-block; vertical-align:middle; overflow:hidden; }
+    .cat-bar { height:100%; background:#a78bfa; border-radius:3px; }
+
+    @@media (max-width:600px) {
+        .consent-grid { grid-template-columns:1fr; }
+        .qs-kpis { grid-template-columns:repeat(2,1fr); }
+    }
+</style>
+
+<div class="qs-header">
+    <h2 style="margin:0">Qivos Analytics</h2>
+    <span class="qs-badge">Legacy DB</span>
+    @if (_stats is not null)
+    {
+        <span style="color:var(--neutral-foreground-hint-rest);font-size:.83rem;margin-left:auto">
+            Based on @_stats.TotalMembers.ToString("N0") total members
+        </span>
+    }
+</div>
+
+@if (_loading)
+{
+    <div style="display:flex;justify-content:center;padding:4rem"><FluentProgressRing /></div>
+}
+else if (_stats is null)
+{
+    <FluentMessageBar Intent="MessageIntent.Warning">Could not load stats.</FluentMessageBar>
+}
+else
+{
+    var total = (double)_stats.TotalMembers;
+
+    <!-- ── KPI row ── -->
+    <div class="qs-kpis">
+        <div class="qs-kpi">
+            <div class="qs-kpi-label">Total Members</div>
+            <div class="qs-kpi-value kpi-blue">@_stats.TotalMembers.ToString("N0")</div>
+        </div>
+        <div class="qs-kpi">
+            <div class="qs-kpi-label">Active · 30 days</div>
+            <div class="qs-kpi-value kpi-green">@_stats.ActiveLast30Days.ToString("N0")</div>
+            <div class="qs-kpi-sub">@Pct(_stats.ActiveLast30Days, total)% of total</div>
+        </div>
+        <div class="qs-kpi">
+            <div class="qs-kpi-label">Active · 60 days</div>
+            <div class="qs-kpi-value kpi-green">@_stats.ActiveLast60Days.ToString("N0")</div>
+            <div class="qs-kpi-sub">@Pct(_stats.ActiveLast60Days, total)% of total</div>
+        </div>
+        <div class="qs-kpi">
+            <div class="qs-kpi-label">Active · 90 days</div>
+            <div class="qs-kpi-value kpi-amber">@_stats.ActiveLast90Days.ToString("N0")</div>
+            <div class="qs-kpi-sub">@Pct(_stats.ActiveLast90Days, total)% of total</div>
+        </div>
+        <div class="qs-kpi">
+            <div class="qs-kpi-label">Professional</div>
+            <div class="qs-kpi-value kpi-purple">@_stats.ProfessionalMembers.ToString("N0")</div>
+            <div class="qs-kpi-sub">@Pct(_stats.ProfessionalMembers, total)% of total</div>
+        </div>
+        <div class="qs-kpi">
+            <div class="qs-kpi-label">Full Consent</div>
+            <div class="qs-kpi-value kpi-green">@_stats.ConsentAll.ToString("N0")</div>
+            <div class="qs-kpi-sub">@Pct(_stats.ConsentAll, total)% opted in to all</div>
+        </div>
+    </div>
+
+    <!-- ── Activity section ── -->
+    <div class="qs-section">
+        <div class="qs-section-title">
+            <FluentIcon Value="@(new Icons.Regular.Size16.CalendarClock())" />
+            Purchase Activity
+        </div>
+        <div class="act-rows">
+            @foreach (var (label, count, colour) in new[]{
+                ("30 days", _stats.ActiveLast30Days, "#16a34a"),
+                ("60 days", _stats.ActiveLast60Days, "#2563eb"),
+                ("90 days", _stats.ActiveLast90Days, "#d97706")})
+            {
+                var pct = total > 0 ? count / total * 100 : 0;
+                <div class="act-row">
+                    <span class="act-label">@label</span>
+                    <div class="act-bar-wrap">
+                        <div class="act-bar" style="width:@pct.ToString("F1")%;background:@colour">
+                            <span>@count.ToString("N0")</span>
+                        </div>
+                    </div>
+                    <span class="act-pct">@pct.ToString("F1")%</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- ── Consent section ── -->
+    <div class="qs-section">
+        <div class="qs-section-title">
+            <FluentIcon Value="@(new Icons.Regular.Size16.ShieldCheckmark())" />
+            Consent Breakdown
+        </div>
+        <div class="consent-grid">
+            <div class="consent-card cc-all">
+                <div class="cc-val">@_stats.ConsentAll.ToString("N0")</div>
+                <div class="cc-lbl">All consents ✓<br /><small>@Pct(_stats.ConsentAll, total)%</small></div>
+            </div>
+            <div class="consent-card cc-partial">
+                <div class="cc-val">@_stats.ConsentPartial.ToString("N0")</div>
+                <div class="cc-lbl">Partial consent<br /><small>@Pct(_stats.ConsentPartial, total)%</small></div>
+            </div>
+            <div class="consent-card cc-none">
+                <div class="cc-val">@_stats.ConsentNone.ToString("N0")</div>
+                <div class="cc-lbl">All opted out<br /><small>@Pct(_stats.ConsentNone, total)%</small></div>
+            </div>
+        </div>
+        <div style="margin-top:1rem;font-size:.8rem;color:var(--neutral-foreground-hint-rest)">
+            SMS · Email · Vibe — each opt-out flag is counted independently.
+        </div>
+    </div>
+
+    <!-- ── Category breakdown ── -->
+    @if (_stats.CategoryBreakdown.Any())
+    {
+        <div class="qs-section">
+            <div class="qs-section-title">
+                <FluentIcon Value="@(new Icons.Regular.Size16.TagMultiple())" />
+                Member Categories
+            </div>
+            @{
+                var maxCat = (double)_stats.CategoryBreakdown.Max(c => c.Count);
+            }
+            <table class="cat-table">
+                <thead><tr><th>Category</th><th>Members</th><th>%</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var cat in _stats.CategoryBreakdown)
+                    {
+                        var barPct = maxCat > 0 ? cat.Count / maxCat * 100 : 0;
+                        <tr>
+                            <td><strong>@cat.Category</strong></td>
+                            <td>@cat.Count.ToString("N0")</td>
+                            <td>@Pct(cat.Count, total)%</td>
+                            <td>
+                                <div class="cat-bar-wrap">
+                                    <div class="cat-bar" style="width:@barPct.ToString("F1")%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private bool _loading = true;
+    private QivosStatsData? _stats;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            var resp = await ApiClient.GetQivosStatsAsync();
+            if (resp.IsSuccessStatusCode)
+            {
+                var w = await resp.Content.ReadFromJsonAsync<ApiResult<QivosStatsData>>();
+                _stats = w?.Data;
+            }
+        }
+        finally { _loading = false; }
+    }
+
+    private static string Pct(int count, double total) =>
+        total > 0 ? (count / total * 100).ToString("F1") : "0.0";
+
+    // ── Local DTO mirrors ────────────────────────────────────────────────────
+    private record QivosStatsData(
+        int TotalMembers,
+        int ActiveLast30Days,
+        int ActiveLast60Days,
+        int ActiveLast90Days,
+        int ConsentAll,
+        int ConsentPartial,
+        int ConsentNone,
+        int ProfessionalMembers,
+        IEnumerable<CategoryCount> CategoryBreakdown);
+
+    private record CategoryCount(string Category, int Count);
+    private record ApiResult<T>(bool Success, T? Data, string? ErrorMessage);
+}

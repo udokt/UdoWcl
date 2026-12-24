@@ -1,0 +1,385 @@
+@using Microsoft.FluentUI.AspNetCore.Components
+@using System.Net.Http.Json
+@using Microsoft.Extensions.Localization
+@using UdoWcl.Web.Models
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject IStringLocalizer<UdoWcl.Web.Components.Dialogs.SpecialOfferPackageStationsDialog> L
+@implements IDialogContentComponent<SpecialOfferPackageStationsDialogRow>
+
+<div class="sps-root">
+
+    <div class="sps-intro">@L["Intro"]</div>
+
+    @if (_loading)
+    {
+        <FluentProgressRing />
+    }
+    else if (_package is null)
+    {
+        <FluentMessageBar Intent="MessageIntent.Error" AllowDismiss="false">@L["LoadFailed"]</FluentMessageBar>
+    }
+    else if (_package.Options.Count == 0)
+    {
+        <FluentMessageBar Intent="MessageIntent.Warning" AllowDismiss="false">@L["NoOptions"]</FluentMessageBar>
+    }
+    else
+    {
+        @* ── Add station ── *@
+        <section class="sps-card">
+            <h4>@L["AddStationTitle"]</h4>
+            @if (!AvailableStores().Any())
+            {
+                <span class="sps-hint">@L["AllStationsAdded"]</span>
+            }
+            else
+            {
+                <div class="sps-add">
+                    <FluentSelect TOption="string" @bind-Value="_newStoreIdStr" Label="@L["Station"]" Style="width:100%">
+                        <FluentOption TOption="string" Value="">@L["SelectStation"]</FluentOption>
+                        @foreach (var s in AvailableStores())
+                        {
+                            <FluentOption TOption="string" Value="@s.Id.ToString()">@s.BusinessName</FluentOption>
+                        }
+                    </FluentSelect>
+                    <FluentNumberField @bind-Value="_newAllocation" Label="@L["StockPerOption"]" Min="0" Style="width:100%" />
+                    <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())"
+                                  Disabled="@(string.IsNullOrEmpty(_newStoreIdStr) || _busy)"
+                                  OnClick="AddStationAsync">@L["Add"]</FluentButton>
+                </div>
+                <span class="sps-hint">@L["AddStationHint"]</span>
+            }
+        </section>
+
+        @* ── Station × option grid ── *@
+        <section class="sps-card">
+            <h4>@L["StationsTitle"]</h4>
+            @if (_rows.Count == 0)
+            {
+                <FluentMessageBar Intent="MessageIntent.Warning" AllowDismiss="false" Style="width:100%">@L["NoStations"]</FluentMessageBar>
+            }
+            else
+            {
+                <div class="sps-table-wrap">
+                    <table class="sps-table">
+                        <thead>
+                            <tr>
+                                <th>@L["Station"]</th>
+                                @foreach (var o in _package.Options)
+                                {
+                                    <th>
+                                        <div>@o.Name</div>
+                                        <div class="sps-hint">@o.ProductName · @o.CashPrice.ToString("0.00") €</div>
+                                    </th>
+                                }
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in _rows)
+                            {
+                                var r = row;
+                                <tr class="@(r.IsDirty ? "sps-dirty" : null)">
+                                    <td>
+                                        <div class="sps-station">@r.StoreName</div>
+                                        @if (r.FullChoice && !r.IsDirty)
+                                        {
+                                            <span class="sps-badge sps-badge-ok">@L["FullChoice"]</span>
+                                        }
+                                        else if (!r.IsDirty)
+                                        {
+                                            <span class="sps-badge sps-badge-warn" title="@L["ReducedChoiceHint"]">@L["ReducedChoice"]</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="sps-badge">@L["Unsaved"]</span>
+                                        }
+                                    </td>
+                                    @foreach (var o in _package.Options)
+                                    {
+                                        var cell = r.Cells.GetValueOrDefault(o.SpecialOfferId);
+                                        <td>
+                                            @if (cell is not null)
+                                            {
+                                                var c = cell;
+                                                <div class="sps-cell @(c.IsActive ? null : "sps-off")">
+                                                    <FluentSwitch Value="@c.IsActive" ValueChanged="@((bool v) => c.IsActive = v)"
+                                                                  title="@L["OptionSwitchHint"]" />
+                                                    <FluentNumberField TValue="int" Value="@c.Allocation" Min="0"
+                                                                       ValueChanged="@(v => c.Allocation = v)" Style="width:80px"
+                                                                       title="@L["Stock"]" />
+                                                    <span class="sps-hint @StockClass(c)">@string.Format(L["CellStock"], c.RedeemedCount, Math.Max(0, c.Allocation - c.RedeemedCount))</span>
+                                                </div>
+                                            }
+                                        </td>
+                                    }
+                                    <td>
+                                        <FluentButton Appearance="Appearance.Stealth" IconStart="@(new Icons.Regular.Size16.Delete())"
+                                                      title="@L["RemoveStation"]" Disabled="_busy"
+                                                      OnClick="@(() => RemoveStationAsync(r))" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <span class="sps-hint">@L["GridHint"]</span>
+            }
+        </section>
+    }
+</div>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" Disabled="@(DirtyCount == 0 || _busy)" Loading="_busy" OnClick="SaveChangesAsync">
+        @(DirtyCount > 0 ? string.Format(L["SaveChangesCount"], DirtyCount) : L["SaveChanges"])
+    </FluentButton>
+    <FluentButton Appearance="Appearance.Neutral" Disabled="_busy" OnClick="CloseAsync">@L["Close"]</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public SpecialOfferPackageStationsDialogRow Content { get; set; } = default!;
+
+    private const int LowStockThreshold = 5;
+
+    private SpecialOfferPackageRow? _package;
+    private List<StationRow> _rows = [];
+    private List<StoreDto> _stores = [];
+    private string? _newStoreIdStr;
+    private int _newAllocation;
+    private bool _loading = true;
+    private bool _busy;
+
+    private record ApiEnv<T>(T? Data);
+
+    private class Cell
+    {
+        public int SpecialOfferId { get; init; }
+        public int Allocation { get; set; }
+        public bool IsActive { get; set; }
+        public int RedeemedCount { get; init; }
+        public int? MaxIssued { get; init; }
+        public int IssueBuffer { get; init; }
+        public int SavedAllocation { get; init; }
+        public bool SavedIsActive { get; init; }
+        public bool IsDirty => Allocation != SavedAllocation || IsActive != SavedIsActive;
+    }
+
+    private class StationRow
+    {
+        public int StoreId { get; init; }
+        public string StoreName { get; init; } = "";
+        public bool FullChoice { get; init; }
+        public Dictionary<int, Cell> Cells { get; init; } = [];
+        public bool IsDirty => Cells.Values.Any(c => c.IsDirty);
+    }
+
+    private int DirtyCount => _rows.Count(r => r.IsDirty);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+
+        var storeRes = await ApiClient.GetStoresAsync(Content.CompanyId);
+        if (storeRes.IsSuccessStatusCode)
+        {
+            var env = await storeRes.Content.ReadFromJsonAsync<ApiEnv<List<StoreDto>>>();
+            _stores = env?.Data ?? [];
+        }
+
+        await LoadAsync();
+        _loading = false;
+    }
+
+    private async Task LoadAsync(IReadOnlySet<int>? keepEditsFor = null)
+    {
+        var res = await ApiClient.GetSpecialOfferPackageAsync(Content.CompanyId, Content.PackageId);
+        if (!res.IsSuccessStatusCode)
+        {
+            ToastService.ShowError(L["LoadFailed"]);
+            return;
+        }
+
+        var pending = _rows.Where(r => r.IsDirty && (keepEditsFor is null || keepEditsFor.Contains(r.StoreId)))
+                           .ToDictionary(r => r.StoreId);
+        _package = (await res.Content.ReadFromJsonAsync<ApiEnv<SpecialOfferPackageRow>>())?.Data;
+        if (_package is null) return;
+
+        _rows = _package.Stations.Select(s =>
+        {
+            var row = new StationRow
+            {
+                StoreId = s.StoreId,
+                StoreName = s.StoreName ?? $"#{s.StoreId}",
+                FullChoice = s.FullChoice,
+                Cells = s.Options.ToDictionary(o => o.SpecialOfferId, o => new Cell
+                {
+                    SpecialOfferId = o.SpecialOfferId,
+                    Allocation = o.Allocation,
+                    IsActive = o.IsActive,
+                    RedeemedCount = o.RedeemedCount,
+                    MaxIssued = o.MaxIssued,
+                    IssueBuffer = o.IssueBuffer,
+                    SavedAllocation = o.Allocation,
+                    SavedIsActive = o.IsActive
+                })
+            };
+
+            if (pending.TryGetValue(s.StoreId, out var edit))
+            {
+                foreach (var (offerId, cell) in row.Cells)
+                {
+                    if (edit.Cells.TryGetValue(offerId, out var e))
+                    {
+                        cell.Allocation = e.Allocation;
+                        cell.IsActive = e.IsActive;
+                    }
+                }
+            }
+            return row;
+        }).OrderBy(r => r.StoreName).ToList();
+    }
+
+    private IEnumerable<StoreDto> AvailableStores()
+        => _stores.Where(s => _rows.All(r => r.StoreId != s.Id)).OrderBy(s => s.BusinessName);
+
+    private static string? StockClass(Cell c)
+    {
+        var left = c.Allocation - c.RedeemedCount;
+        return !c.IsActive ? null : left <= 0 ? "sps-out" : left <= LowStockThreshold ? "sps-low" : null;
+    }
+
+    private async Task AddStationAsync()
+    {
+        if (_package is null || !int.TryParse(_newStoreIdStr, out var storeId)) return;
+        if (_newAllocation < 0)
+        {
+            ToastService.ShowWarning(L["NegativeStock"]);
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var body = new
+            {
+                StoreId = storeId,
+                Options = _package.Options.Select(o => new
+                {
+                    o.SpecialOfferId,
+                    Allocation = _newAllocation,
+                    MaxIssued = (int?)null,
+                    IssueBuffer = 0,
+                    IsActive = true
+                }).ToList()
+            };
+            if (!await UpsertAsync(body)) return;
+
+            ToastService.ShowSuccess(L["StationAdded"]);
+            _newStoreIdStr = null;
+            _newAllocation = 0;
+            await LoadAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task SaveChangesAsync()
+    {
+        var dirty = _rows.Where(r => r.IsDirty).ToList();
+        foreach (var row in dirty)
+        {
+            // Allocation is the hard cap at use, so it can never drop below what was already handed over.
+            var bad = row.Cells.Values.FirstOrDefault(c => c.Allocation < c.RedeemedCount || c.Allocation < 0);
+            if (bad is not null)
+            {
+                ToastService.ShowWarning(string.Format(L["AllocationBelowRedeemed"], row.StoreName, bad.RedeemedCount));
+                return;
+            }
+        }
+
+        _busy = true;
+        try
+        {
+            var failed = new List<StationRow>();
+            foreach (var row in dirty)
+            {
+                var body = new
+                {
+                    row.StoreId,
+                    // MaxIssued and the buffer are not edited here; send the stored values so they are kept.
+                    Options = row.Cells.Values.Select(c => new
+                    {
+                        c.SpecialOfferId, c.Allocation, c.MaxIssued, c.IssueBuffer, c.IsActive
+                    }).ToList()
+                };
+                if (!await UpsertAsync(body, showError: false)) failed.Add(row);
+            }
+
+            await LoadAsync(failed.Select(r => r.StoreId).ToHashSet());
+
+            if (failed.Count == 0) ToastService.ShowSuccess(L["ChangesSaved"]);
+            else ToastService.ShowError(string.Format(L["SaveFailedFor"], string.Join(", ", failed.Select(r => r.StoreName))));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task<bool> UpsertAsync(object body, bool showError = true)
+    {
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+
+        var res = await ApiClient.UpsertSpecialOfferPackageStationAsync(Content.CompanyId, Content.PackageId, body);
+        if (!res.IsSuccessStatusCode && showError)
+            ToastService.ShowError(L["SaveFailed"]);
+        return res.IsSuccessStatusCode;
+    }
+
+    private async Task RemoveStationAsync(StationRow row)
+    {
+        var confirm = await DialogService.ShowConfirmationAsync(
+            string.Format(L["RemoveStationBody"], row.StoreName), L["RemoveStation"], L["Cancel"], L["RemoveStationTitle"]);
+        if ((await confirm.Result).Cancelled) return;
+
+        _busy = true;
+        try
+        {
+            var token = await AuthProvider.GetTokenAsync();
+            ApiClient.SetToken(token);
+
+            var res = await ApiClient.RemoveSpecialOfferPackageStationAsync(Content.CompanyId, Content.PackageId, row.StoreId);
+            if (!res.IsSuccessStatusCode)
+            {
+                ToastService.ShowError(L["RemoveFailed"]);
+                return;
+            }
+
+            ToastService.ShowSuccess(string.Format(L["StationRemoved"], row.StoreName));
+            await LoadAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task CloseAsync()
+    {
+        if (DirtyCount > 0)
+        {
+            var confirm = await DialogService.ShowConfirmationAsync(
+                string.Format(L["DiscardConfirmBody"], DirtyCount), L["Discard"], L["KeepEditing"], L["DiscardConfirmTitle"]);
+            if ((await confirm.Result).Cancelled) return;
+        }
+
+        await Dialog.CloseAsync();
+    }
+}

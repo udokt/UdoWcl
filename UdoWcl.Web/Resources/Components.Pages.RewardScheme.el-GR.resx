@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="AutoDowngradeTier" xml:space="preserve"><value>Αυτόματη υποβάθμιση επιπέδου</value></data>
+  <data name="AutoUpgradeTier" xml:space="preserve"><value>Αυτόματη αναβάθμιση επιπέδου σε πόντους ζωής</value></data>
+  <data name="Branding" xml:space="preserve"><value>Επωνυμία</value></data>
+  <data name="DefaultPointsPerEuro" xml:space="preserve"><value>Προεπιλεγμένοι Πόντοι / €</value></data>
+  <data name="DefaultPointsPerLitre" xml:space="preserve"><value>Προεπιλεγμένοι Πόντοι / Λίτρο</value></data>
+  <data name="EarningDefaults" xml:space="preserve"><value>Προεπιλεγμένες Αποδόσεις</value></data>
+  <data name="ExpiryMonths" xml:space="preserve"><value>Μήνες Λήξης</value></data>
+  <data name="ExpiryPolicy" xml:space="preserve"><value>Πολιτική Λήξης</value></data>
+  <data name="ExpiryPolicyAnniversary" xml:space="preserve"><value>Επέτειος (1 Ιανουαρίου)</value></data>
+  <data name="ExpiryPolicyNone" xml:space="preserve"><value>Χωρίς Λήξη</value></data>
+  <data name="ExpiryPolicyRolling" xml:space="preserve"><value>Κύλιση</value></data>
+  <data name="FailedToSave" xml:space="preserve"><value>Αποτυχία αποθήκευσης.</value></data>
+  <data name="LimitByReceiptDateHint" xml:space="preserve"><value>Περιορισμός κατά ημερομηνία απόδειξης. Αφήστε κενό για απεριόριστο.</value></data>
+  <data name="MaxReceiptsPerDay" xml:space="preserve"><value>Μέγ. Αποδείξεις / Ημέρα</value></data>
+  <data name="MinPointsToRedeem" xml:space="preserve"><value>Ελάχ. Πόντοι για Εξαργύρωση</value></data>
+  <data name="MinReceiptValueEuro" xml:space="preserve"><value>Ελάχ. Αξία Απόδειξης (€)</value></data>
+  <data name="PointsBehaviour" xml:space="preserve"><value>Συμπεριφορά Πόντων</value></data>
+  <data name="PointsCurrencyName" xml:space="preserve"><value>Όνομα Νομίσματος Πόντων</value></data>
+  <data name="PointsCurrencyNamePlaceholder" xml:space="preserve"><value>π.χ. Πόντοι, Αστέρια, Λίτρα</value></data>
+  <data name="PointsRounding" xml:space="preserve"><value>Στρογγυλοποίηση Πόντων</value></data>
+  <data name="PointsRoundingDown" xml:space="preserve"><value>Στρογγυλοποίηση Προς Κάτω</value></data>
+  <data name="PointsRoundingUp" xml:space="preserve"><value>Στρογγυλοποίηση Μισού Προς Άνω (&gt;= 0.5)</value></data>
+  <data name="RedeemStep" xml:space="preserve"><value>Βήμα Εξαργύρωσης</value></data>
+  <data name="Redemption" xml:space="preserve"><value>Εξαργύρωση</value></data>
+  <data name="EuroPerPoint" xml:space="preserve"><value>Ευρώ ανά Πόντο (€)</value></data>
+  <data name="EuroPerPointHint" xml:space="preserve"><value>Χρηματική αξία ενός πόντου, που χρησιμοποιείται για τον υπολογισμό της απόδοσης των καμπανιών. Αφήστε το κενό για αυτόματη εκτίμηση από τα δεδομένα των τύπων επιβράβευσης.</value></data>
+  <data name="RewardScheme" xml:space="preserve"><value>Σχέδιο Ανταμοιβής</value></data>
+  <data name="RewardSchemeSaved" xml:space="preserve"><value>Σχέδιο ανταμοιβής αποθηκεύτηκε.</value></data>
+  <data name="RewardSchemeSettings" xml:space="preserve"><value>Ρυθμίσεις Σχεδίου Ανταμοιβής</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>Αποθήκευση Ρυθμίσεων</value></data>
+  <data name="SchemeActive" xml:space="preserve"><value>Σχέδιο ενεργό</value></data>
+  <data name="TierAndStatus" xml:space="preserve"><value>Επίπεδο &amp; Κατάσταση</value></data>
+  <data name="Unlimited" xml:space="preserve"><value>Απεριόριστο</value></data>
+  <data name="AadeVerification" xml:space="preserve"><value>Επαλήθευση ΑΑΔΕ</value></data>
+  <data name="AadeVerificationDescription" xml:space="preserve"><value>Αυτόματη συμπεριφορά επανάληψης για αποδείξεις που εκκρεμούν επιβεβαίωση από τη φορολογική αρχή.</value></data>
+  <data name="AadeRetryMaxCount" xml:space="preserve"><value>Μέγιστες Προσπάθειες Επανάληψης</value></data>
+  <data name="AadeRetryMaxCountHint" xml:space="preserve"><value>Αριθμός φορών που μια εκκρεμής απόδειξη ελέγχεται ξανά στην ΑΑΔΕ πριν χαρακτηριστεί ανεπιτυχής.</value></data>
+  <data name="BrandingDescription" xml:space="preserve"><value>Πώς ονομάζεται το νόμισμα πιστότητάς σας στις οθόνες των μελών.</value></data>
+  <data name="EarningDefaultsDescription" xml:space="preserve"><value>Βασικός ρυθμός επιβράβευσης που εφαρμόζεται όταν δεν ταιριάζει κανένας ειδικός κανόνας.</value></data>
+  <data name="ReceiptEligibility" xml:space="preserve"><value>Επιλεξιμότητα Απόδειξης</value></data>
+  <data name="ReceiptEligibilityDescription" xml:space="preserve"><value>Περιορίστε πόσο παλιά μπορεί να είναι μια απόδειξη σε σχέση με την ημερομηνία εγγραφής του μέλους.</value></data>
+  <data name="MaxReceiptAgeDaysBeforeRegistration" xml:space="preserve"><value>Μέγ. Παλαιότητα Απόδειξης Πριν την Εγγραφή (ημέρες)</value></data>
+  <data name="MaxReceiptAgeDaysBeforeRegistrationHint" xml:space="preserve"><value>Αποδείξεις με ημερομηνία περισσότερες από αυτές τις ημέρες πριν την εγγραφή του μέλους θα απορρίπτονται. Αφήστε κενό για κανέναν περιορισμό.</value></data>
+  <data name="MaxReceiptAgeDays" xml:space="preserve"><value>Μέγ. Παλαιότητα Απόδειξης (ημέρες)</value></data>
+  <data name="MaxReceiptAgeDaysHint" xml:space="preserve"><value>Αποδείξεις με ημερομηνία παλαιότερη από αυτές τις ημέρες θα απορρίπτονται, ανεξάρτητα από την ημερομηνία εγγραφής του μέλους. Αφήστε κενό για κανέναν περιορισμό.</value></data>
+  <data name="AadeSmallReceiptCap" xml:space="preserve"><value>Όριο Μικρών Αποδείξεων ΑΑΔΕ</value></data>
+  <data name="AadeSmallReceiptCapDescription" xml:space="preserve"><value>Περιορίζει πόσες αποδείξεις μικρής αξίας ΑΑΔΕ (κάτω από το όριο), με ημερομηνία την ίδια ημέρα, μπορεί να σαρώσει ένα μέλος ανά ημέρα.</value></data>
+  <data name="AadeSmallReceiptMaxPerDay" xml:space="preserve"><value>Μέγ. Μικρές Αποδείξεις / Ημέρα</value></data>
+  <data name="AadeSmallReceiptMaxPerDayHint" xml:space="preserve"><value>Ισχύει μόνο για αποδείξεις ΑΑΔΕ με ημερομηνία την τρέχουσα ημέρα και κάτω από το όριο σε ευρώ. Αφήστε κενό για κανέναν περιορισμό.</value></data>
+  <data name="AadeSmallReceiptThresholdEuro" xml:space="preserve"><value>Όριο Μικρής Απόδειξης (€)</value></data>
+  <data name="Unrestricted" xml:space="preserve"><value>Απεριόριστο</value></data>
+  <data name="PointsBehaviourDescription" xml:space="preserve"><value>Ελέγξτε πώς λήγουν οι πόντοι που κερδίζονται με τον καιρό και πώς στρογγυλοποιούνται οι δεκαδικοί πόντοι.</value></data>
+  <data name="RedemptionDescription" xml:space="preserve"><value>Όρια και βήματα που πρέπει να φτάσουν τα μέλη για να εξαργυρώσουν πόντους για ανταμοιβές.</value></data>
+  <data name="RewardSchemeSubtitle" xml:space="preserve"><value>Ρυθμίστε πώς τα μέλη κερδίζουν και εξαργυρώνουν πόντους πιστότητας για αυτή την εταιρεία.</value></data>
+  <data name="SaveBarHint" xml:space="preserve"><value>Οι αλλαγές ισχύουν για νέες αποδείξεις και εξαργυρώσεις μετά την αποθήκευση.</value></data>
+  <data name="SchemeInactive" xml:space="preserve"><value>Ανενεργό</value></data>
+  <data name="TierAndStatusDescription" xml:space="preserve"><value>Αυτόματη μετακίνηση επιπέδου και συνολική διαθεσιμότητα σχεδίου.</value></data>
+  <data name="LimitByReceiptDateHint" xml:space="preserve"><value>Περιορισμός κατά ημερομηνία απόδειξης. Αφήστε κενό για απεριόριστο.</value></data>
+</root>

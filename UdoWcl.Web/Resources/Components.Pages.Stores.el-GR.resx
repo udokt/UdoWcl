@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="Stores" xml:space="preserve"><value>Καταστήματα</value></data>
+  <data name="StoreSingular" xml:space="preserve"><value>κατάστημα</value></data>
+  <data name="StorePlural" xml:space="preserve"><value>καταστήματα</value></data>
+  <data name="AddStore" xml:space="preserve"><value>Προσθήκη καταστήματος</value></data>
+  <data name="Loading" xml:space="preserve"><value>Φόρτωση καταστημάτων…</value></data>
+  <data name="SelectCompanyFirst" xml:space="preserve"><value>Επιλέξτε εταιρεία από την κεφαλίδα για να δείτε τα καταστήματά της.</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των καταστημάτων.</value></data>
+  <data name="RefreshFailed" xml:space="preserve"><value>Η αλλαγή αποθηκεύτηκε, αλλά η λίστα δεν ανανεώθηκε. Φορτώστε ξανά τη σελίδα για να τη δείτε.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Δοκιμή ξανά</value></data>
+  <data name="NoStoresYet" xml:space="preserve"><value>Η εταιρεία δεν έχει ακόμη καταστήματα. Προσθέστε το πρώτο για να αρχίσει η αποδοχή αποδείξεων.</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>Κανένα κατάστημα δεν ταιριάζει με αυτά τα φίλτρα.</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>Καθαρισμός φίλτρων</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Αναζήτηση επωνυμίας, πόλης, ΑΦΜ, τηλεφώνου…</value></data>
+  <data name="Group" xml:space="preserve"><value>Ομάδα</value></data>
+  <data name="AllGroups" xml:space="preserve"><value>Όλες οι ομάδες</value></data>
+  <data name="Status" xml:space="preserve"><value>Κατάσταση</value></data>
+  <data name="All" xml:space="preserve"><value>Όλα</value></data>
+  <data name="Active" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Ανενεργό</value></data>
+  <data name="KpiStores" xml:space="preserve"><value>Καταστήματα</value></data>
+  <data name="KpiStoresHint" xml:space="preserve"><value>{0} ενεργά · {1} ανενεργά</value></data>
+  <data name="KpiTaxMachines" xml:space="preserve"><value>Φορολογικά μηχανήματα</value></data>
+  <data name="AllStoresCovered" xml:space="preserve"><value>Όλα τα ενεργά καταστήματα έχουν</value></data>
+  <data name="StoresMissingTaxMachine" xml:space="preserve"><value>{0} ενεργά καταστήματα χωρίς μηχάνημα</value></data>
+  <data name="KpiMembers" xml:space="preserve"><value>Εγγεγραμμένα μέλη</value></data>
+  <data name="MembersHint" xml:space="preserve"><value>{0} μέσω καταστήματος · {1} αυτοεγγραφές</value></data>
+  <data name="KpiReceipts" xml:space="preserve"><value>Σαρωμένες αποδείξεις</value></data>
+  <data name="PointsAwardedHint" xml:space="preserve"><value>{0} πόντοι · {1} εξαργυρώσεις</value></data>
+  <data name="StoresWithoutTaxMachine" xml:space="preserve"><value>{0} ενεργά καταστήματα δεν έχουν καταχωρημένο φορολογικό μηχάνημα — οι αποδείξεις τους απορρίπτονται.</value></data>
+  <data name="Show" xml:space="preserve"><value>Εμφάνιση</value></data>
+  <data name="Hide" xml:space="preserve"><value>Απόκρυψη</value></data>
+  <data name="AddTaxMachine" xml:space="preserve"><value>Προσθήκη μηχανήματος</value></data>
+  <data name="ColStore" xml:space="preserve"><value>ΚΑΤΑΣΤΗΜΑ</value></data>
+  <data name="ColContact" xml:space="preserve"><value>ΕΠΙΚΟΙΝΩΝΙΑ</value></data>
+  <data name="ColGroups" xml:space="preserve"><value>ΟΜΑΔΕΣ</value></data>
+  <data name="ColTaxMachines" xml:space="preserve"><value>ΦΟΡ. ΜΗΧΑΝΗΜΑΤΑ</value></data>
+  <data name="ColMembers" xml:space="preserve"><value>ΜΕΛΗ</value></data>
+  <data name="ColReceipts" xml:space="preserve"><value>ΑΠΟΔΕΙΞΕΙΣ</value></data>
+  <data name="ColPoints" xml:space="preserve"><value>ΠΟΝΤΟΙ</value></data>
+  <data name="ColRedeemed" xml:space="preserve"><value>ΕΞΑΡΓΥΡΩΣΕΙΣ</value></data>
+  <data name="ColStatus" xml:space="preserve"><value>ΚΑΤΑΣΤΑΣΗ</value></data>
+  <data name="Actions" xml:space="preserve"><value>Ενέργειες</value></data>
+  <data name="MembersRegisteredTitle" xml:space="preserve"><value>Μέλη εγγεγραμμένα σε αυτό το κατάστημα</value></data>
+  <data name="TotalReceiptsTitle" xml:space="preserve"><value>Συνολικές σαρωμένες αποδείξεις</value></data>
+  <data name="TotalPointsTitle" xml:space="preserve"><value>Συνολικοί πόντοι που απονεμήθηκαν</value></data>
+  <data name="RewardsRedeemedTitle" xml:space="preserve"><value>Ανταμοιβές εξαργυρώθηκαν</value></data>
+  <data name="VAT" xml:space="preserve"><value>ΑΦΜ</value></data>
+  <data name="Owner" xml:space="preserve"><value>Ιδιοκτήτης</value></data>
+  <data name="None" xml:space="preserve"><value>Κανένα</value></data>
+  <data name="ManageTaxMachines" xml:space="preserve"><value>Διαχείριση φορολογικών μηχανημάτων</value></data>
+  <data name="FilterByGroup" xml:space="preserve"><value>Εμφάνιση μόνο αυτής της ομάδας</value></data>
+  <data name="ShowingOf" xml:space="preserve"><value>Εμφανίζονται {0} από {1} καταστήματα</value></data>
+  <data name="StatsPartial" xml:space="preserve"><value>Δεν φορτώθηκαν τα στατιστικά για ορισμένα καταστήματα.</value></data>
+  <data name="StatsFootnote" xml:space="preserve"><value>Τα νούμερα είναι συνολικά από την αρχή λειτουργίας. Οι αποδείξεις και οι πόντοι μετρώνται για τα φορολογικά μηχανήματα που είναι σήμερα καταχωρημένα σε κάθε κατάστημα.</value></data>
+  <data name="Edit" xml:space="preserve"><value>Επεξεργασία</value></data>
+  <data name="TaxMachines" xml:space="preserve"><value>Φορολογικά μηχανήματα</value></data>
+  <data name="Groups" xml:space="preserve"><value>Ομάδες</value></data>
+  <data name="FuelCodes" xml:space="preserve"><value>Κωδικοί Καυσίμων</value></data>
+  <data name="Delete" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Διαγραφή καταστήματος</value></data>
+  <data name="DeleteConfirm" xml:space="preserve"><value>Διαγραφή του καταστήματος «{0}»; Η ενέργεια δεν αναιρείται.</value></data>
+  <data name="StoreCreated" xml:space="preserve"><value>Το κατάστημα «{0}» δημιουργήθηκε.</value></data>
+  <data name="CreateStoreFailed" xml:space="preserve"><value>Αποτυχία δημιουργίας καταστήματος. Ελέγξτε τα στοιχεία και προσπαθήστε ξανά.</value></data>
+  <data name="StoreSaved" xml:space="preserve"><value>Το κατάστημα «{0}» αποθηκεύτηκε.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποθήκευση του καταστήματος. Ελέγξτε τα στοιχεία και προσπαθήστε ξανά.</value></data>
+  <data name="StoreDeleted" xml:space="preserve"><value>Το κατάστημα «{0}» διαγράφηκε.</value></data>
+  <data name="DeleteFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η διαγραφή του καταστήματος.</value></data>
+  <data name="DeleteHasHistory" xml:space="preserve"><value>Το «{0}» δεν μπορεί να διαγραφεί γιατί συνδέεται με αποδείξεις, μέλη ή φορολογικά μηχανήματα.</value></data>
+  <data name="TaxMachinesLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των φορολογικών μηχανημάτων.</value></data>
+  <data name="TaxMachinesSaved" xml:space="preserve"><value>Τα φορολογικά μηχανήματα του «{0}» αποθηκεύτηκαν.</value></data>
+  <data name="TaxMachineAddFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η προσθήκη του μηχανήματος {0}.</value></data>
+  <data name="TaxMachineRemoveFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αφαίρεση του μηχανήματος {0}.</value></data>
+  <data name="SerialInUse" xml:space="preserve"><value>Το μηχάνημα {0} είναι ήδη καταχωρημένο.</value></data>
+  <data name="ErrForbidden" xml:space="preserve"><value>Δεν έχετε δικαίωμα να αλλάξετε αυτό το κατάστημα.</value></data>
+  <data name="ErrStoreNotFound" xml:space="preserve"><value>Το κατάστημα δεν υπάρχει πλέον.</value></data>
+</root>

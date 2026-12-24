@@ -1,0 +1,172 @@
+@page "/Home/EmailForm"
+@rendermode InteractiveServer
+
+@inject UdoWcl.Site.Services.IEmailSender EmailSender
+@inject IConfiguration Configuration
+@inject ILogger<Contact> Logger
+@inject IOptions<SiteBrandOptions> BrandOptions
+
+<PageTitle>Επικοινωνία — @BrandOptions.Value.Name</PageTitle>
+
+<div class="ant-page-hero">
+    <span class="ant-section-tag" style="background:rgba(255,255,255,.15);color:rgba(255,255,255,.9)">Υποστήριξη</span>
+    <h1>Επικοινωνία</h1>
+    <p>Στείλτε μας το μήνυμά σας και θα σας απαντήσουμε ο συντομότερο δυνατό.</p>
+</div>
+
+<div class="ant-content-page">
+    @if (!_submitted)
+    {
+        <div class="ant-delete-card">
+            <p style="font-size:.88rem;color:var(--neutral-500);margin:0 0 1.25rem;line-height:1.7">
+                Παρακαλώ συμπληρώστε τη φόρμα επικοινωνίας, ώστε να μπορέσουμε να σας απαντήσουμε το συντομότερο δυνατό.
+                Το τηλέφωνο επικοινωνίας είναι απαραίτητο για να μπορέσουμε να σας απαντήσουμε.
+                Διαφορετικά μπορείτε να επικοινωνήσετε μαζί μας στο τηλέφωνο <strong>210 2549538</strong>.
+</p>
+
+            <div style="display:flex;flex-direction:column;gap:.75rem">
+                <div>
+                    <label style="font-size:.82rem;font-weight:600;color:var(--neutral-700);display:block;margin-bottom:.35rem">
+                        Ονοματεπώνυμο
+                    </label>
+                    <input @bind="_name" type="text" maxlength="120" placeholder="Το όνομά σας"
+                           style="width:100%;padding:.65rem 1rem;border:1.5px solid var(--neutral-300);border-radius:var(--radius-md);font-size:.9rem;font-family:inherit;outline:none" />
+                </div>
+                <div>
+                    <label style="font-size:.82rem;font-weight:600;color:var(--neutral-700);display:block;margin-bottom:.35rem">
+                        Αριθμός Κινητού
+                    </label>
+                    <input @bind="_mobile" type="tel" placeholder="69XXXXXXXX"
+                           style="width:100%;padding:.65rem 1rem;border:1.5px solid var(--neutral-300);border-radius:var(--radius-md);font-size:.9rem;font-family:inherit;outline:none" />
+                </div>
+                <div>
+                    <label style="font-size:.82rem;font-weight:600;color:var(--neutral-700);display:block;margin-bottom:.35rem">
+                        Email
+                    </label>
+                    <input @bind="_email" type="email" maxlength="200" placeholder="name@example.com"
+                           style="width:100%;padding:.65rem 1rem;border:1.5px solid var(--neutral-300);border-radius:var(--radius-md);font-size:.9rem;font-family:inherit;outline:none" />
+                </div>
+                <div>
+                    <label style="font-size:.82rem;font-weight:600;color:var(--neutral-700);display:block;margin-bottom:.35rem">
+                        Μήνυμα
+                    </label>
+                    <textarea @bind="_message" rows="6" maxlength="4000" placeholder="Πώς μπορούμε να βοηθήσουμε;"
+                              style="width:100%;padding:.65rem 1rem;border:1.5px solid var(--neutral-300);border-radius:var(--radius-md);font-size:.9rem;font-family:inherit;outline:none;resize:vertical"></textarea>
+                </div>
+
+                @if (!string.IsNullOrEmpty(_error))
+                {
+                    <div style="background:rgba(199,23,18,.08);border:1px solid rgba(199,23,18,.2);border-radius:var(--radius-md);padding:.75rem 1rem;font-size:.85rem;color:var(--error-dark)">
+                        @_error
+                    </div>
+                }
+
+                <button class="ant-btn ant-btn-accent" style="align-self:flex-start" @onclick="Submit" disabled="@_busy">
+                    @if (_busy)
+                    {
+                        <span>Αποστολή...</span>
+                    }
+                    else
+                    {
+                        <span><span class="msr">mail</span> Αποστολή Μηνύματος</span>
+                    }
+                </button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="ant-delete-card" style="text-align:center">
+            <div style="font-size:3rem;margin-bottom:1rem"><span class="msr" style="font-size:3rem;color:var(--accent)">check_circle</span></div>
+            <h2 style="font-size:1.4rem;font-weight:800;margin:0 0 .75rem;color:var(--neutral-800)">Το Μήνυμά σας Παρελήφθη</h2>
+            <p style="font-size:.95rem;color:var(--neutral-500);margin:0 0 1.5rem;line-height:1.7">
+                Λάβαμε το μήνυμά σας για τον αριθμό <strong>@_mobile</strong>.<br />
+                Θα επικοινωνήσουμε μαζί σας εντός 2 εργάσιμων ημερών.
+            </p>
+            <a href="/" class="ant-btn ant-btn-accent" style="display:inline-flex">
+                ← Επιστροφή στην Αρχική
+            </a>
+        </div>
+    }
+</div>
+
+@code {
+    private string _name = string.Empty;
+    private string _mobile = string.Empty;
+    private string _email = string.Empty;
+    private string _message = string.Empty;
+    private string _error = string.Empty;
+    private bool _busy;
+    private bool _submitted;
+
+    private async Task Submit()
+    {
+        _error = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            _error = "Παρακαλούμε εισάγετε το ονοματεπώνυμό σας.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_mobile))
+        {
+            _error = "Παρακαλούμε εισάγετε τον αριθμό κινητού σας.";
+            return;
+        }
+
+        var clean = _mobile.Trim();
+        if (!System.Text.RegularExpressions.Regex.IsMatch(clean, @"^69\d{8}$"))
+        {
+            _error = "Ο αριθμός κινητού πρέπει να είναι σε μορφή 69XXXXXXXX (10 ψηφία).";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_email))
+        {
+            _error = "Παρακαλούμε εισάγετε το email σας.";
+            return;
+        }
+
+        if (!System.Net.Mail.MailAddress.TryCreate(_email.Trim(), out _))
+        {
+            _error = "Παρακαλούμε εισάγετε ένα έγκυρο email.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_message))
+        {
+            _error = "Παρακαλούμε γράψτε το μήνυμά σας.";
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var emailText = _email.Trim();
+
+            var subject = "CONTACT REQUEST";
+            var body = $"""
+                <p>Contact request received via the website form.</p>
+                <ul>
+                  <li>Name: {System.Net.WebUtility.HtmlEncode(_name.Trim())}</li>
+                  <li>Mobile: {System.Net.WebUtility.HtmlEncode(clean)}</li>
+                  <li>Email: {System.Net.WebUtility.HtmlEncode(emailText)}</li>
+                  <li>Timestamp (UTC): {DateTime.UtcNow:O}</li>
+                </ul>
+                <p>{System.Net.WebUtility.HtmlEncode(_message.Trim()).Replace("\r\n", "<br />").Replace("\n", "<br />")}</p>
+                """;
+
+            await EmailSender.SendAsync(Configuration["Notifications:ContactTo"]!, subject, body);
+        }
+        catch (Exception ex)
+        {
+            Logger?.LogError(ex, "Failed to send contact notification for {Mobile}", _mobile);
+        }
+        finally
+        {
+            _busy = false;
+            _submitted = true;
+        }
+    }
+}

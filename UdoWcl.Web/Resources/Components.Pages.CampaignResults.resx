@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="CampaignResults" xml:space="preserve"><value>Campaign Results</value></data>
+  <data name="LegendTitle" xml:space="preserve"><value>How to read these figures</value></data>
+  <data name="Control" xml:space="preserve"><value>Held-out group</value></data>
+  <data name="ControlHelp" xml:space="preserve"><value>Members who were deliberately not contacted, so their behaviour shows what would have happened without the message.</value></data>
+  <data name="Qualified" xml:space="preserve"><value>Qualified</value></data>
+  <data name="QualifiedHelp" xml:space="preserve"><value>For an offer, a qualifying fuel purchase — not use of the coupon. Coupon use is shown separately once the new measurement has run.</value></data>
+  <data name="IncrRevenue" xml:space="preserve"><value>Extra fuel revenue</value></data>
+  <data name="IncrRevenueHelp" xml:space="preserve"><value>An estimate from the original formula: the difference in qualifying rate, valued at the average fuel receipt. It is not coupon use and it is not profit.</value></data>
+  <data name="NetValue" xml:space="preserve"><value>Net value</value></data>
+  <data name="NetValueHelp" xml:space="preserve"><value>For a fuel rule, extra revenue minus the euro cost of the points. For an offer, the original figure does not include the product cost — that is labelled separately until the new measurement has a complete cost.</value></data>
+  <data name="SampleSize" xml:space="preserve"><value>Sample size</value></data>
+  <data name="SampleSizeHelp" xml:space="preserve"><value>The star used to mean only that the groups were large enough, not that the difference is proven. A range is shown only when there is enough data, using the method named beside it.</value></data>
+  <data name="NoResultsYet" xml:space="preserve"><value>No campaign results have been measured yet.</value></data>
+  <data name="Window" xml:space="preserve"><value>Window</value></data>
+  <data name="LastCalculated" xml:space="preserve"><value>Last calculated</value></data>
+  <data name="NoEndDate" xml:space="preserve"><value>No end date</value></data>
+  <data name="Contacted" xml:space="preserve"><value>Contacted</value></data>
+  <data name="HeldOut" xml:space="preserve"><value>Held out</value></data>
+  <data name="Assigned" xml:space="preserve"><value>Assigned</value></data>
+  <data name="Delivered" xml:space="preserve"><value>Delivered</value></data>
+  <data name="CouponUsed" xml:space="preserve"><value>Coupon used</value></data>
+  <data name="Purchases" xml:space="preserve"><value>Purchases</value></data>
+  <data name="Used" xml:space="preserve"><value>used</value></data>
+  <data name="Expired" xml:space="preserve"><value>expired</value></data>
+  <data name="Open" xml:space="preserve"><value>open</value></data>
+  <data name="Lost" xml:space="preserve"><value>lost to another offer</value></data>
+  <data name="Voided" xml:space="preserve"><value>voided</value></data>
+  <data name="TakeUp" xml:space="preserve"><value>Take-up</value></data>
+  <data name="TakeUpHidden" xml:space="preserve"><value>not shown (fewer than 10 settled purchases)</value></data>
+  <data name="SawOfferCard" xml:space="preserve"><value>{0} saw the offer card in the app (context only, not the result)</value></data>
+  <data name="Estimate" xml:space="preserve"><value>estimate</value></data>
+  <data name="OfferCostNotMeasured" xml:space="preserve"><value>Offer cost not measured</value></data>
+  <data name="SampleEnough" xml:space="preserve"><value>Sample size: enough</value></data>
+  <data name="SampleTooLittle" xml:space="preserve"><value>Sample size: too little</value></data>
+  <data name="EvidenceInsufficient" xml:space="preserve"><value>Not enough data</value></data>
+  <data name="EvidenceNone" xml:space="preserve"><value>No clear difference</value></data>
+  <data name="EvidencePositive" xml:space="preserve"><value>Likely positive</value></data>
+  <data name="EvidenceNegative" xml:space="preserve"><value>Likely negative</value></data>
+  <data name="RateRange" xml:space="preserve"><value>Rate difference</value></data>
+  <data name="SpendRange" xml:space="preserve"><value>Spend per member</value></data>
+  <data name="NewcombeWilson" xml:space="preserve"><value>95% Newcombe–Wilson</value></data>
+  <data name="Welch" xml:space="preserve"><value>95% Welch</value></data>
+  <data name="MessageNotOffer" xml:space="preserve"><value>This measures the effect of the message, not of the offer. Members who were not contacted can still receive the coupon if they qualify.</value></data>
+  <data name="WindowChanged" xml:space="preserve"><value>The promoted window was changed after this result was frozen. The figures stay as measured.</value></data>
+  <data name="OfferReportLink" xml:space="preserve"><value>Offer report (all members, its own dates)</value></data>
+  <data name="PackageReportLink" xml:space="preserve"><value>Package report (all members, its own dates)</value></data>
+  <data name="QualifyingPurchase" xml:space="preserve"><value>Qualifying purchase</value></data>
+  <data name="QualifyingLitres" xml:space="preserve"><value>Qualifying purchase: at least {0} L</value></data>
+  <data name="QualifyingSpend" xml:space="preserve"><value>Qualifying purchase: at least {0} €</value></data>
+  <data name="TypeFuelRule" xml:space="preserve"><value>Fuel rule</value></data>
+  <data name="TypeOffer" xml:space="preserve"><value>Special offer</value></data>
+  <data name="TypePackage" xml:space="preserve"><value>Offer package</value></data>
+  <data name="TypeCampaign" xml:space="preserve"><value>Campaign</value></data>
+  <data name="StatusRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="StatusEnded" xml:space="preserve"><value>Ended</value></data>
+  <data name="StatusOpenEnded" xml:space="preserve"><value>No end date</value></data>
+  <data name="StatusFinal" xml:space="preserve"><value>Final</value></data>
+</root>

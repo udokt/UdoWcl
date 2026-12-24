@@ -1,0 +1,152 @@
+@page "/legal/terms"
+@layout DashboardLayout
+@using System.Net.Http.Json
+@using UdoWcl.Web.Auth
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@inject IJSRuntime JS
+
+<PageTitle>Όροι Χρήσης — udo</PageTitle>
+
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:1.25rem">
+    <div>
+        <h2 style="margin:0">Όροι Χρήσης &amp; Πολιτική Απορρήτου</h2>
+        @if (_doc is not null)
+        {
+            <small style="color:var(--neutral-foreground-hint-rest)">
+                Έκδοση: @_doc.Version &nbsp;·&nbsp; Τελευταία αλλαγή: @_doc.UpdatedAt.ToString("dd/MM/yyyy HH:mm")
+            </small>
+        }
+    </div>
+    <FluentButton Appearance="Appearance.Accent" OnClick="SaveAsync" Disabled="_saving" IconStart="@(new Icons.Regular.Size16.Save())">
+        @(_saving ? "Αποθήκευση..." : "Αποθήκευση")
+    </FluentButton>
+</div>
+
+@if (_loading)
+{
+    <div style="display:flex;justify-content:center;padding:3rem"><FluentProgressRing /></div>
+}
+else
+{
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start">
+
+        <div>
+            <FluentLabel style="font-weight:600;margin-bottom:.4rem">Τίτλος</FluentLabel>
+            <FluentTextField @bind-Value="_title" style="width:100%;margin-bottom:1rem" />
+
+            <FluentLabel style="font-weight:600;margin-bottom:.4rem">Έκδοση / Ημερομηνία</FluentLabel>
+            <FluentTextField @bind-Value="_version" Placeholder="π.χ. Ιανουάριος 2025" style="width:100%;margin-bottom:1rem" />
+
+            <FluentLabel style="font-weight:600;margin-bottom:.4rem">Περιεχόμενο (HTML)</FluentLabel>
+            <textarea id="legal-html-editor"
+                      style="width:100%;height:520px;font-family:monospace;font-size:.82rem;
+                             padding:.6rem;border:1px solid var(--neutral-stroke-rest);
+                             border-radius:4px;background:var(--neutral-layer-2);
+                             color:var(--neutral-foreground-rest);resize:vertical">
+            </textarea>
+        </div>
+
+        <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem">
+                <FluentLabel style="font-weight:600">Προεπισκόπηση</FluentLabel>
+                <FluentButton Appearance="Appearance.Outline" OnClick="RefreshPreview"
+                              IconStart="@(new Icons.Regular.Size16.ArrowSync())">
+                    Ανανέωση
+                </FluentButton>
+            </div>
+            <div style="border:1px solid var(--neutral-stroke-rest);border-radius:4px;
+                        padding:1.2rem 1.5rem;background:var(--neutral-layer-1);
+                        min-height:570px;overflow-y:auto;line-height:1.7">
+                @((MarkupString)(_previewHtml ?? string.Empty))
+            </div>
+        </div>
+
+    </div>
+}
+
+@code {
+    private bool _loading = true;
+    private bool _saving  = false;
+
+    private string? _title;
+    private string? _version;
+    private string? _htmlContent;
+    private string? _previewHtml;
+
+    private LegalDocumentDto? _doc;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+
+        var resp = await ApiClient.GetLegalDocumentAsync("terms");
+        if (resp.IsSuccessStatusCode)
+        {
+            var wrapper = await resp.Content.ReadFromJsonAsync<ApiResponse<LegalDocumentDto>>();
+            _doc         = wrapper?.Data;
+            _title       = _doc?.Title;
+            _version     = _doc?.Version;
+            _htmlContent = _doc?.HtmlContent;
+            _previewHtml = _doc?.HtmlContent;
+        }
+
+        _loading = false;
+        StateHasChanged();
+
+        // Populate the uncontrolled textarea via JS after render
+        if (!string.IsNullOrEmpty(_htmlContent))
+            await JS.InvokeVoidAsync("eval",
+                $"document.getElementById('legal-html-editor').value = {System.Text.Json.JsonSerializer.Serialize(_htmlContent)};");
+    }
+
+    private async Task SaveAsync()
+    {
+        _htmlContent = await JS.InvokeAsync<string>("eval",
+            "document.getElementById('legal-html-editor').value");
+
+        if (string.IsNullOrWhiteSpace(_title) || string.IsNullOrWhiteSpace(_htmlContent))
+        {
+            ToastService.ShowWarning("Συμπληρώστε τίτλο και περιεχόμενο.");
+            return;
+        }
+
+        _saving = true;
+        StateHasChanged();
+
+        var resp = await ApiClient.UpsertLegalDocumentAsync("terms", new
+        {
+            Title       = _title,
+            HtmlContent = _htmlContent,
+            Version     = _version ?? string.Empty
+        });
+
+        if (resp.IsSuccessStatusCode)
+        {
+            var wrapper = await resp.Content.ReadFromJsonAsync<ApiResponse<LegalDocumentDto>>();
+            _doc = wrapper?.Data;
+            ToastService.ShowSuccess("Οι όροι αποθηκεύτηκαν επιτυχώς.");
+        }
+        else
+        {
+            ToastService.ShowError("Αποτυχία αποθήκευσης. Προσπαθήστε ξανά.");
+        }
+
+        _saving = false;
+        StateHasChanged();
+    }
+
+    private async Task RefreshPreview()
+    {
+        _htmlContent = await JS.InvokeAsync<string>("eval",
+            "document.getElementById('legal-html-editor').value");
+        _previewHtml = _htmlContent;
+    }
+
+    private record ApiResponse<T>(bool Success, T? Data, string? Error);
+    private record LegalDocumentDto(int Id, string Slug, string Title, string HtmlContent, string Version, DateTime UpdatedAt);
+}

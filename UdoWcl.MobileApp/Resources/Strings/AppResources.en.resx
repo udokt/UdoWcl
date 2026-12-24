@@ -1,0 +1,956 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>udo</value>
+  </data>
+  <data name="AppTagline" xml:space="preserve">
+    <value>Sign in to earn and redeem points</value>
+  </data>
+  <data name="Login_Title" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Login_MobileLabel" xml:space="preserve">
+    <value>Mobile number</value>
+  </data>
+  <data name="Login_PrivacyNotice" xml:space="preserve">
+    <value>We use your phone number to verify your identity and manage your loyalty account. By continuing, you acknowledge that you have read our Privacy Notice and Terms of Membership.</value>
+  </data>
+  <data name="Login_SendOtp" xml:space="preserve">
+    <value>Send OTP</value>
+  </data>
+  <data name="Login_VerifyTitle" xml:space="preserve">
+    <value>Verify your number</value>
+  </data>
+  <data name="Login_CodeSentTo" xml:space="preserve">
+    <value>Code sent to </value>
+  </data>
+  <data name="Login_EnterOtp" xml:space="preserve">
+    <value>Enter OTP</value>
+  </data>
+  <data name="Login_Verify" xml:space="preserve">
+    <value>Verify</value>
+  </data>
+  <data name="Login_ChangeNumber" xml:space="preserve">
+    <value>Change number</value>
+  </data>
+  <data name="Login_RegisterTitle" xml:space="preserve">
+    <value>Create your account</value>
+  </data>
+  <data name="Login_RegisterSubtitle" xml:space="preserve">
+    <value>Fill in your details (optional)</value>
+  </data>
+  <data name="Login_FirstName" xml:space="preserve">
+    <value>First name</value>
+  </data>
+  <data name="Login_LastName" xml:space="preserve">
+    <value>Last name</value>
+  </data>
+  <data name="Login_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Login_DateOfBirth" xml:space="preserve">
+    <value>Date of birth</value>
+  </data>
+  <data name="Login_PostCode" xml:space="preserve">
+    <value>Post code</value>
+  </data>
+  <data name="Login_City" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="Login_Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Login_ConsentMarketing" xml:space="preserve">
+    <value>I agree to receive marketing communications by email, SMS, and Viber.</value>
+  </data>
+  <data name="Login_Register" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="Login_MarketingNudgeTitle" xml:space="preserve">
+    <value>Stay informed and get the most out of your loyalty program!</value>
+  </data>
+  <data name="Login_MarketingNudgeIntro" xml:space="preserve">
+    <value>If you choose not to receive updates, you may miss exclusive benefits and opportunities such as:</value>
+  </data>
+  <data name="Login_MarketingBenefit1" xml:space="preserve">
+    <value>• Double or bonus points days.</value>
+  </data>
+  <data name="Login_MarketingBenefit2" xml:space="preserve">
+    <value>• Special offers and discounts exclusively for members.</value>
+  </data>
+  <data name="Login_MarketingBenefit3" xml:space="preserve">
+    <value>• Promotional campaigns with extra benefits and gifts.</value>
+  </data>
+  <data name="Login_MarketingBenefit4" xml:space="preserve">
+    <value>• Contests and prize draws.</value>
+  </data>
+  <data name="Login_MarketingBenefit5" xml:space="preserve">
+    <value>• Personalised offers and updates on new reward opportunities.</value>
+  </data>
+  <data name="Login_MarketingConsentNote" xml:space="preserve">
+    <value>Your consent to receive updates is optional and can be withdrawn at any time from your account settings or by contacting us. Your choice does not affect your participation in the loyalty program or your ability to redeem points or rewards you have already earned.</value>
+  </data>
+  <data name="Login_MarketingComplete" xml:space="preserve">
+    <value>Complete registration</value>
+  </data>
+  <data name="Login_GoBackToRegister" xml:space="preserve">
+    <value>← Back to form</value>
+  </data>
+  <data name="Login_OtpExpiredDuringRegister" xml:space="preserve">
+    <value>Your OTP code has expired. Send a new one to finish your registration — the details you already filled in are kept.</value>
+  </data>
+  <data name="Login_ResendCodeToContinue" xml:space="preserve">
+    <value>Resend code</value>
+  </data>
+  <data name="Login_InvalidMobile" xml:space="preserve">
+    <value>Enter a valid mobile number (69XXXXXXXX)</value>
+  </data>
+  <data name="Login_InvalidOtp" xml:space="preserve">
+    <value>Enter the OTP code</value>
+  </data>
+  <data name="Home_Welcome" xml:space="preserve">
+    <value>Welcome, {0}!</value>
+  </data>
+  <data name="Home_WelcomeGeneric" xml:space="preserve">
+    <value>Welcome!</value>
+  </data>
+  <data name="Home_LoyaltyProgram" xml:space="preserve">
+    <value>Loyalty Program</value>
+  </data>
+  <data name="Home_Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="Home_AvailablePoints" xml:space="preserve">
+    <value>Available Points</value>
+  </data>
+  <data name="Home_EarnMore" xml:space="preserve">
+    <value>Scan receipts to earn more points</value>
+  </data>
+  <data name="Home_AvailableRewards" xml:space="preserve">
+    <value>Available Rewards</value>
+  </data>
+  <data name="Home_NoRewards" xml:space="preserve">
+    <value>No rewards available right now.</value>
+  </data>
+  <data name="Home_NoRewardsHint" xml:space="preserve">
+    <value>Check back soon for new rewards.</value>
+  </data>
+  <data name="Home_Pts" xml:space="preserve">
+    <value> pts</value>
+  </data>
+  <data name="Home_Tab_ForEveryone" xml:space="preserve">
+    <value>For Everyone</value>
+  </data>
+  <data name="Home_Tab_Professional" xml:space="preserve">
+    <value>Professional</value>
+  </data>
+  <data name="Home_ForEveryoneInfo" xml:space="preserve">
+    <value>🏪 Please visit one of our stores</value>
+  </data>
+  <data name="Home_ProIneligible" xml:space="preserve">
+    <value>Please continue shopping with us for these presents.</value>
+  </data>
+  <data name="Home_NoProRewards" xml:space="preserve">
+    <value>No professional rewards available.</value>
+  </data>
+  <data name="Home_PointsFor" xml:space="preserve">
+    <value> points for </value>
+  </data>
+  <data name="Home_Coupons" xml:space="preserve">
+    <value>Coupons</value>
+  </data>
+  <data name="Home_Gifts" xml:space="preserve">
+    <value>Gifts</value>
+  </data>
+  <data name="Home_Stations" xml:space="preserve">
+    <value>Stations</value>
+  </data>
+  <data name="Home_Activity" xml:space="preserve">
+    <value>Activity</value>
+  </data>
+  <data name="Home_ReadyToRedeem" xml:space="preserve">
+    <value>Ready to redeem</value>
+  </data>
+  <data name="Home_SpecialOffers" xml:space="preserve">
+    <value>Special offers</value>
+  </data>
+  <data name="Home_SeeAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Home_Promotions" xml:space="preserve">
+    <value>Promotions</value>
+  </data>
+  <data name="Home_Updating" xml:space="preserve">
+    <value>Updating...</value>
+  </data>
+  <data name="SpecialOffer_Unlocked" xml:space="preserve">
+    <value>YOU'VE UNLOCKED AN OFFER</value>
+  </data>
+  <data name="SpecialOffer_AlmostThere" xml:space="preserve">
+    <value>ALMOST THERE</value>
+  </data>
+  <data name="SpecialOffer_AvailableHere" xml:space="preserve">
+    <value>OFFERS AVAILABLE HERE</value>
+  </data>
+  <data name="SpecialOffer_Title" xml:space="preserve">
+    <value>Your offer</value>
+  </data>
+  <data name="SpecialOffer_ChooseOne" xml:space="preserve">
+    <value>Choose one at the till</value>
+  </data>
+  <data name="SpecialOffer_OptionsCount" xml:space="preserve">
+    <value>{0} options — choose one at the till</value>
+  </data>
+  <data name="SpecialOffer_OnlyAt" xml:space="preserve">
+    <value>Only at</value>
+  </data>
+  <data name="SpecialOffer_ExpiresIn" xml:space="preserve">
+    <value>Expires in {0}</value>
+  </data>
+  <data name="SpecialOffer_ExpiresSoon" xml:space="preserve">
+    <value>Expiring soon</value>
+  </data>
+  <data name="SpecialOffer_NoExpiry" xml:space="preserve">
+    <value>No expiry date</value>
+  </data>
+  <data name="SpecialOffer_PayCash" xml:space="preserve">
+    <value>Pay cash at the till</value>
+  </data>
+  <data name="SpecialOffer_ShowToCashier" xml:space="preserve">
+    <value>Show this screen to the cashier</value>
+  </data>
+  <data name="SpecialOffer_CashierCompletes" xml:space="preserve">
+    <value>The cashier completes the redemption when you pay and collect the product. There is nothing else to do in the app.</value>
+  </data>
+  <data name="SpecialOffer_ChooseOneNote" xml:space="preserve">
+    <value>You can pick only one of the options below. The rest are cancelled.</value>
+  </data>
+  <data name="SpecialOffer_Store" xml:space="preserve">
+    <value>Store</value>
+  </data>
+  <data name="SpecialOffer_Expires" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="SpecialOffer_TriggerFuel" xml:space="preserve">
+    <value>Fuel {0}L+</value>
+  </data>
+  <data name="SpecialOffer_TriggerSpend" xml:space="preserve">
+    <value>Spend €{0}+</value>
+  </data>
+  <data name="SpecialOffer_NearMissFuel" xml:space="preserve">
+    <value>Fuel {0}L more in a single visit unlocks {1} for €{2}</value>
+  </data>
+  <data name="SpecialOffer_NearMissSpend" xml:space="preserve">
+    <value>Spend €{0} more in a single visit unlocks {1} for €{2}</value>
+  </data>
+  <data name="SpecialOffer_NearMissGeneric" xml:space="preserve">
+    <value>One more visit unlocks {0} for €{1}</value>
+  </data>
+  <data name="SpecialOffer_ViewDetails" xml:space="preserve">
+    <value>View details</value>
+  </data>
+  <data name="Promo_Detail_Title" xml:space="preserve">
+    <value>Offer</value>
+  </data>
+  <data name="Promo_OpenReward" xml:space="preserve">
+    <value>Open offer</value>
+  </data>
+  <data name="Promo_OpenRewards" xml:space="preserve">
+    <value>Open offers</value>
+  </data>
+  <data name="Promo_OpenStores" xml:space="preserve">
+    <value>See the stores</value>
+  </data>
+  <data name="Promo_OpenUrl" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Home_RecentActivity" xml:space="preserve">
+    <value>Recent activity</value>
+  </data>
+  <data name="Home_History" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="Reward_Detail_Title" xml:space="preserve">
+    <value>Reward Details</value>
+  </data>
+  <data name="Reward_CanRedeem" xml:space="preserve">
+    <value>✅ You have enough points!</value>
+  </data>
+  <data name="Reward_NeedMorePoints" xml:space="preserve">
+    <value>You need {0} more points.</value>
+  </data>
+  <data name="Reward_Redeem" xml:space="preserve">
+    <value>Redeem</value>
+  </data>
+  <data name="Reward_Redeeming" xml:space="preserve">
+    <value>Redeeming...</value>
+  </data>
+  <data name="Reward_CouponCode" xml:space="preserve">
+    <value>Coupon Code:</value>
+  </data>
+  <data name="Reward_TermsAndConditions" xml:space="preserve">
+    <value>Terms &amp; Conditions</value>
+  </data>
+  <data name="Reward_RedeemError" xml:space="preserve">
+    <value>Redemption failed. Please try again.</value>
+  </data>
+  <data name="Reward_Close" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="Reward_VisitStore" xml:space="preserve">
+    <value>Please visit one of our stores to redeem this coupon!</value>
+  </data>
+  <data name="Reward_ConfirmRedeemTitle" xml:space="preserve">
+    <value>Confirm Redemption</value>
+  </data>
+  <data name="Reward_ConfirmRedeemMessage" xml:space="preserve">
+    <value>Are you sure you want to redeem {0} points for "{1}"?</value>
+  </data>
+  <data name="Reward_SmsSentMessage" xml:space="preserve">
+    <value>We've sent you an SMS with your coupon code.</value>
+  </data>
+  <data name="Reward_OtpConfirmTitle" xml:space="preserve">
+    <value>Confirm with code</value>
+  </data>
+  <data name="Reward_OtpConfirmMessage" xml:space="preserve">
+    <value>We sent a confirmation code to {0}. Enter it to complete your redemption.</value>
+  </data>
+  <data name="Reward_KeepShopping" xml:space="preserve">
+    <value>Please continue shopping with us for this reward!</value>
+  </data>
+  <data name="Reward_ValidFrom" xml:space="preserve">
+    <value>Valid from:</value>
+  </data>
+  <data name="Reward_ValidTo" xml:space="preserve">
+    <value>Valid to:</value>
+  </data>
+  <data name="Reward_WrongTier" xml:space="preserve">
+    <value>This reward isn't available for your current tier.</value>
+  </data>
+  <data name="Reward_NotYetValid" xml:space="preserve">
+    <value>This reward isn't available yet.</value>
+  </data>
+  <data name="Reward_Expired" xml:space="preserve">
+    <value>This reward has expired.</value>
+  </data>
+  <data name="Reward_DetailsRefreshing" xml:space="preserve">
+    <value>Refreshing details...</value>
+  </data>
+  <data name="Reward_DetailsUnavailable" xml:space="preserve">
+    <value>Couldn't refresh details. Please try again later.</value>
+  </data>
+  <data name="Scan_Instructions" xml:space="preserve">
+    <value>Point the camera at the receipt QR code</value>
+  </data>
+  <data name="Scan_Processing" xml:space="preserve">
+    <value>Processing receipt...</value>
+  </data>
+  <data name="Scan_ScanAnother" xml:space="preserve">
+    <value>Scan another receipt</value>
+  </data>
+  <data name="Scan_CameraPermissionDeniedTitle" xml:space="preserve">
+    <value>Camera Access Denied</value>
+  </data>
+  <data name="Scan_CameraPermissionDeniedMessage" xml:space="preserve">
+    <value>To scan QR codes, please enable camera access in your device Settings.</value>
+  </data>
+  <data name="Scan_OpenSettings" xml:space="preserve">
+    <value>Open Settings</value>
+  </data>
+  <data name="Scan_NoSession" xml:space="preserve">
+    <value>No session found. Please log in again.</value>
+  </data>
+  <data name="Scan_NoAccount" xml:space="preserve">
+    <value>No account found</value>
+  </data>
+  <data name="Scan_SuccessTitle" xml:space="preserve">
+    <value>Success! 🎉</value>
+  </data>
+  <data name="Scan_SuccessMessage" xml:space="preserve">
+    <value>You earned {0} points!
+Value: {1}€</value>
+  </data>
+  <data name="Scan_FailureTitle" xml:space="preserve">
+    <value>Failed ❌</value>
+  </data>
+  <data name="Scan_PendingTitle" xml:space="preserve">
+    <value>Pending ⏳</value>
+  </data>
+  <data name="Scan_PendingMessage" xml:space="preserve">
+    <value>AADE has not received this receipt yet. Your points will be credited automatically once it is registered.</value>
+  </data>
+  <data name="Scan_ViewPending" xml:space="preserve">
+    <value>View pending receipts</value>
+  </data>
+  <data name="Transactions_PendingHeader" xml:space="preserve">
+    <value>Pending receipts</value>
+  </data>
+  <data name="PendingReceipt_Waiting" xml:space="preserve">
+    <value>Waiting for AADE registration</value>
+  </data>
+  <data name="PendingReceipt_Credited" xml:space="preserve">
+    <value>Credited +{0} points</value>
+  </data>
+  <data name="PendingReceipt_GaveUp" xml:space="preserve">
+    <value>Not registered with AADE. Please contact the store.</value>
+  </data>
+  <data name="PendingReceipt_Rejected" xml:space="preserve">
+    <value>This receipt was not credited.</value>
+  </data>
+  <data name="Transactions_Title" xml:space="preserve">
+    <value>Points History</value>
+  </data>
+  <data name="Transactions_NoTransactions" xml:space="preserve">
+    <value>No transactions yet</value>
+  </data>
+  <data name="Transactions_NoTransactionsHint" xml:space="preserve">
+    <value>Your points and rewards will show up here.</value>
+  </data>
+  <data name="Map_NoStores" xml:space="preserve">
+    <value>No stores found</value>
+  </data>
+  <data name="Map_NoStoresHint" xml:space="preserve">
+    <value>There are no mapped stores in your area yet.</value>
+  </data>
+  <data name="TxKind_PointsEarned" xml:space="preserve">
+    <value>Points Earned</value>
+  </data>
+  <data name="TxKind_PointsRedeemed" xml:space="preserve">
+    <value>Points Redeemed</value>
+  </data>
+  <data name="TxKind_PointsExpired" xml:space="preserve">
+    <value>Points Expired</value>
+  </data>
+  <data name="TxKind_BirthdayBonus" xml:space="preserve">
+    <value>Birthday Bonus</value>
+  </data>
+  <data name="TxKind_WelcomeBonus" xml:space="preserve">
+    <value>Welcome Bonus</value>
+  </data>
+  <data name="TxKind_Referral" xml:space="preserve">
+    <value>Referral</value>
+  </data>
+  <data name="TxKind_ManualAdjustment" xml:space="preserve">
+    <value>Manual Adjustment</value>
+  </data>
+  <data name="Scan_PointsUnit" xml:space="preserve">
+    <value>pts</value>
+  </data>
+  <data name="Transactions_ExpiresOn" xml:space="preserve">
+    <value>Expires: {0}</value>
+  </data>
+  <data name="Profile_Title" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Profile_Balance" xml:space="preserve">
+    <value>Balance</value>
+  </data>
+  <data name="Profile_Lifetime" xml:space="preserve">
+    <value>Lifetime</value>
+  </data>
+  <data name="Profile_AccountInfo" xml:space="preserve">
+    <value>Account Info</value>
+  </data>
+  <data name="Profile_Mobile" xml:space="preserve">
+    <value>Mobile</value>
+  </data>
+  <data name="Profile_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Profile_Settings" xml:space="preserve">
+    <value>My acccount</value>
+  </data>
+  <data name="Profile_ComsOptions" xml:space="preserve">
+    <value>Communication Preferences</value>
+  </data>
+  <data name="Profile_Faq" xml:space="preserve">
+    <value>FAQ</value>
+  </data>
+  <data name="Profile_Terms" xml:space="preserve">
+    <value>Terms of Use &amp; Privacy Policy</value>
+  </data>
+  <data name="Profile_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Profile_SignOut" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="Profile_DarkMode" xml:space="preserve">
+    <value>Dark Mode</value>
+  </data>
+  <data name="Profile_DarkModeSub" xml:space="preserve">
+    <value>Switch between light and dark theme</value>
+  </data>
+  <data name="Profile_DeleteAccount" xml:space="preserve">
+    <value>Delete Account</value>
+  </data>
+  <data name="Coms_Title" xml:space="preserve">
+    <value>Communication Preferences</value>
+  </data>
+  <data name="Coms_Subtitle" xml:space="preserve">
+    <value>Select your preferred communication channels</value>
+  </data>
+  <data name="Coms_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Coms_Saved" xml:space="preserve">
+    <value>Preferences saved.</value>
+  </data>
+  <data name="Coms_Error" xml:space="preserve">
+    <value>Error: </value>
+  </data>
+  <data name="Coms_LoadError" xml:space="preserve">
+    <value>We couldn't load your preferences.</value>
+  </data>
+  <data name="Common_Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="Common_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="DeleteAccount_ConfirmTitle" xml:space="preserve">
+    <value>Delete Account</value>
+  </data>
+  <data name="DeleteAccount_ConfirmMessage" xml:space="preserve">
+    <value>Are you sure you want to request the deletion of your account? Your account will be deactivated immediately and permanently deleted in 20 days.</value>
+  </data>
+  <data name="DeleteAccount_ConfirmYes" xml:space="preserve">
+    <value>Yes, Delete</value>
+  </data>
+  <data name="DeleteAccount_ScheduledTitle" xml:space="preserve">
+    <value>Request Received</value>
+  </data>
+  <data name="DeleteAccount_ScheduledMessage" xml:space="preserve">
+    <value>Your account has been deactivated.</value>
+  </data>
+  <data name="DeleteAccount_Title" xml:space="preserve">
+    <value>Delete Account</value>
+  </data>
+  <data name="DeleteAccount_PendingTitle" xml:space="preserve">
+    <value>⏳ Deletion Pending</value>
+  </data>
+  <data name="DeleteAccount_PendingPre" xml:space="preserve">
+    <value>Your account deletion has already been scheduled for </value>
+  </data>
+  <data name="DeleteAccount_PendingPost" xml:space="preserve">
+    <value>.</value>
+  </data>
+  <data name="DeleteAccount_PendingHint" xml:space="preserve">
+    <value>To cancel, please contact support.</value>
+  </data>
+  <data name="DeleteAccount_WarningTitle" xml:space="preserve">
+    <value>⚠️ Delete Account</value>
+  </data>
+  <data name="DeleteAccount_WarnBullet1Pre" xml:space="preserve">
+    <value>• Your account will be </value>
+  </data>
+  <data name="DeleteAccount_WarnBullet1Bold" xml:space="preserve">
+    <value>deactivated immediately</value>
+  </data>
+  <data name="DeleteAccount_WarnBulletsMid" xml:space="preserve">
+    <value>.
+• You will not be able to sign in or earn points.
+• You will receive a confirmation email.
+• You have </value>
+  </data>
+  <data name="DeleteAccount_WarnDaysBold" xml:space="preserve">
+    <value>20 days</value>
+  </data>
+  <data name="DeleteAccount_WarnBulletsEnd" xml:space="preserve">
+    <value> grace period to cancel.
+• After the deadline, your data will be permanently deleted.</value>
+  </data>
+  <data name="DeleteAccount_ContactHint" xml:space="preserve">
+    <value>To cancel within the grace period:</value>
+  </data>
+  <data name="DeleteAccount_ActionButton" xml:space="preserve">
+    <value>Request Deletion</value>
+  </data>
+  <data name="Faq_Title" xml:space="preserve">
+    <value>FAQ</value>
+  </data>
+  <data name="Faq_Subtitle" xml:space="preserve">
+    <value>Find answers to the most common questions about our loyalty programme.</value>
+  </data>
+  <data name="Faq_Loading" xml:space="preserve">
+    <value>Loading questions...</value>
+  </data>
+  <data name="Faq_Empty" xml:space="preserve">
+    <value>No questions yet</value>
+  </data>
+  <data name="Faq_EmptyHint" xml:space="preserve">
+    <value>Check back soon — answers are on their way.</value>
+  </data>
+  <data name="Tab_Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Tab_Scan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="A11y_ScanTorchToggle" xml:space="preserve">
+    <value>Toggle flashlight</value>
+  </data>
+  <data name="A11y_ScanZoomSlider" xml:space="preserve">
+    <value>Camera zoom control</value>
+  </data>
+  <data name="A11y_OtpEntry" xml:space="preserve">
+    <value>6-digit verification code entry field</value>
+  </data>
+  <data name="A11y_ShowQrCode" xml:space="preserve">
+    <value>Show my loyalty QR code</value>
+  </data>
+  <data name="A11y_ConsentSmsToggle" xml:space="preserve">
+    <value>SMS notifications toggle</value>
+  </data>
+  <data name="A11y_ConsentEmailToggle" xml:space="preserve">
+    <value>Email notifications toggle</value>
+  </data>
+  <data name="A11y_ConsentViberToggle" xml:space="preserve">
+    <value>Viber notifications toggle</value>
+  </data>
+  <data name="Tab_Transactions" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="Tab_Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Tab_Map" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="Lang_Greek" xml:space="preserve">
+    <value>Greek</value>
+  </data>
+  <data name="Lang_English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="NoInternet_Message" xml:space="preserve">
+    <value>No internet connection</value>
+  </data>
+  <data name="NoInternet_Restored" xml:space="preserve">
+    <value>Connection restored</value>
+  </data>
+  <data name="Profile_IncompleteBanner" xml:space="preserve">
+    <value>Complete your profile</value>
+  </data>
+  <data name="Profile_IncompleteSub" xml:space="preserve">
+    <value>Add your name and address to get the most out of the loyalty program.</value>
+  </data>
+  <data name="Profile_CompleteNow" xml:space="preserve">
+    <value>Complete now</value>
+  </data>
+  <data name="Session_Expired" xml:space="preserve">
+    <value>Session expired. Please log in again.</value>
+  </data>
+  <data name="Member_NotLoggedIn" xml:space="preserve">
+    <value>Member not logged in</value>
+  </data>
+  <data name="CompleteProfile_Title" xml:space="preserve">
+    <value>Complete Profile</value>
+  </data>
+  <data name="CompleteProfile_Subtitle" xml:space="preserve">
+    <value>These details help us serve you better.</value>
+  </data>
+  <data name="CompleteProfile_FirstName" xml:space="preserve">
+    <value>First Name</value>
+  </data>
+  <data name="CompleteProfile_LastName" xml:space="preserve">
+    <value>Last Name</value>
+  </data>
+  <data name="CompleteProfile_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="CompleteProfile_BirthDate" xml:space="preserve">
+    <value>Date of Birth</value>
+  </data>
+  <data name="CompleteProfile_Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="CompleteProfile_City" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="CompleteProfile_PostCode" xml:space="preserve">
+    <value>Post Code</value>
+  </data>
+  <data name="CompleteProfile_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="CompleteProfile_Saved" xml:space="preserve">
+    <value>Profile updated!</value>
+  </data>
+  <data name="CompleteProfile_FirstNameRequired" xml:space="preserve">
+    <value>First name is required.</value>
+  </data>
+  <data name="CompleteProfile_LastNameRequired" xml:space="preserve">
+    <value>Last name is required.</value>
+  </data>
+  <data name="CompleteProfile_EmailRequired" xml:space="preserve">
+    <value>Email is required.</value>
+  </data>
+  <data name="CompleteProfile_AddressRequired" xml:space="preserve">
+    <value>Address is required.</value>
+  </data>
+  <data name="CompleteProfile_PostCodeRequired" xml:space="preserve">
+    <value>Postal code is required.</value>
+  </data>
+  <data name="CompleteProfile_PostCodeNotFound" xml:space="preserve">
+    <value>Postal code not found.</value>
+  </data>
+  <data name="CompleteProfile_BirthDateInvalid" xml:space="preserve">
+    <value>Please enter a valid date of birth.</value>
+  </data>
+  <data name="Map_OpenInMaps" xml:space="preserve">
+    <value>Open in Maps</value>
+  </data>
+  <data name="Map_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ApiError_Generic" xml:space="preserve">
+    <value>An unexpected error occurred. Please try again.</value>
+  </data>
+  <data name="ApiError_SessionRefreshUnavailable" xml:space="preserve">
+    <value>Couldn't refresh your session. Check your connection and try again.</value>
+  </data>
+  <data name="ApiError_QrParseError" xml:space="preserve">
+    <value>The QR code could not be read. Please try again.</value>
+  </data>
+  <data name="ApiError_AadeUnavailable" xml:space="preserve">
+    <value>AADE is not responding right now. Your receipt is fine — please scan it again in a few minutes.</value>
+  </data>
+  <data name="ApiError_ProviderNotSupported" xml:space="preserve">
+    <value>This receipt type is not supported.</value>
+  </data>
+  <data name="ApiError_MemberNotFound" xml:space="preserve">
+    <value>Member account not found. Please log in again.</value>
+  </data>
+  <data name="ApiError_ReceiptAlreadyQueued" xml:space="preserve">
+    <value>This receipt has already been submitted.</value>
+  </data>
+  <data name="ApiError_ReceiptPendingAade" xml:space="preserve">
+    <value>AADE has not received this receipt yet. Your points will be credited automatically once it is registered.</value>
+  </data>
+  <data name="ApiError_ReceiptNotSent" xml:space="preserve">
+    <value>The receipt could not be submitted. Please try again.</value>
+  </data>
+  <data name="ApiError_StoreNotMember" xml:space="preserve">
+    <value>This store is not part of the loyalty program.</value>
+  </data>
+  <data name="ApiError_NewTaxMachine" xml:space="preserve">
+    <value>This tax machine has not been registered yet.</value>
+  </data>
+  <data name="ApiError_ReceiptAlreadyExists" xml:space="preserve">
+    <value>This receipt has already been scanned.</value>
+  </data>
+  <data name="ApiError_DailyReceiptLimitReached" xml:space="preserve">
+    <value>Daily receipt limit reached. Try again tomorrow.</value>
+  </data>
+  <data name="ApiError_ReceiptTooOldForMember" xml:space="preserve">
+    <value>The receipt predates your permitted registration date.</value>
+  </data>
+  <data name="ApiError_ReceiptTooOld" xml:space="preserve">
+    <value>This receipt is too old to be submitted.</value>
+  </data>
+  <data name="ApiError_AadeSmallReceiptDailyLimitReached" xml:space="preserve">
+    <value>You've reached today's limit for small receipts.</value>
+  </data>
+  <data name="ApiError_TaxMachineNotRegistered" xml:space="preserve">
+    <value>This tax machine is not registered.</value>
+  </data>
+  <data name="ApiError_ProfileNotCompleted" xml:space="preserve">
+    <value>Please complete your profile before redeeming rewards.</value>
+  </data>
+  <data name="ApiError_RewardNotFound" xml:space="preserve">
+    <value>This reward is no longer available.</value>
+  </data>
+  <data name="ApiError_TierNotEligible" xml:space="preserve">
+    <value>You are not eligible for this reward.</value>
+  </data>
+  <data name="ApiError_InsufficientPoints" xml:space="preserve">
+    <value>You do not have enough points for this reward.</value>
+  </data>
+  <data name="ApiError_BelowMinimumRedeemThreshold" xml:space="preserve">
+    <value>You have not reached the minimum points required to redeem.</value>
+  </data>
+  <data name="ApiError_MaxRedemptionsReached" xml:space="preserve">
+    <value>You have already reached the maximum redemptions for this reward.</value>
+  </data>
+  <data name="ApiError_InvalidOrExpiredOtp" xml:space="preserve">
+    <value>The code is invalid or has expired. Please request a new one.</value>
+  </data>
+  <data name="ApiError_EmailAlreadyExists" xml:space="preserve">
+    <value>This email address is already in use.</value>
+  </data>
+  <data name="ApiError_StoreNotFound" xml:space="preserve">
+    <value>Store not found.</value>
+  </data>
+  <data name="ApiError_CompanyNotFound" xml:space="preserve">
+    <value>Company not found.</value>
+  </data>
+  <data name="ApiError_MaxIssuedPerMemberReached" xml:space="preserve">
+    <value>You have reached the daily limit for issuing this reward.</value>
+  </data>
+  <data name="ApiError_BannedVat" xml:space="preserve">
+    <value>Invoice under price list. Points cannot be added.</value>
+  </data>
+  <data name="ApiError_MobileAlreadyRegistered" xml:space="preserve">
+    <value>This mobile number is already registered.</value>
+  </data>
+  <data name="ApiError_TooManyRequests" xml:space="preserve">
+    <value>Too many attempts. Please try again later.</value>
+  </data>
+  <data name="ApiError_OtpDeliveryFailed" xml:space="preserve">
+    <value>We couldn't send the SMS code. Please try again shortly.</value>
+  </data>
+  <data name="ApiError_ScanFailed" xml:space="preserve">
+    <value>The receipt could not be processed. Please try again.</value>
+  </data>
+  <data name="ApiError_AlreadyPendingDeletion" xml:space="preserve">
+    <value>An account deletion request is already pending.</value>
+  </data>
+  <data name="ApiError_AlreadyUsed" xml:space="preserve">
+    <value>This reward has already been used.</value>
+  </data>
+  <data name="ApiError_ConcurrencyConflict" xml:space="preserve">
+    <value>The record has been modified by someone else. Please refresh and try again.</value>
+  </data>
+  <data name="Version_ForceTitle" xml:space="preserve">
+    <value>Update Required</value>
+  </data>
+  <data name="Version_ForceMessage" xml:space="preserve">
+    <value>This version of the app is no longer supported. Please update to version {0} or later to continue.</value>
+  </data>
+  <data name="Version_SoftTitle" xml:space="preserve">
+    <value>New Version Available</value>
+  </data>
+  <data name="Version_SoftMessage" xml:space="preserve">
+    <value>A new version ({0}) is available. Would you like to update now?</value>
+  </data>
+  <data name="Version_UpdateButton" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Version_LaterButton" xml:space="preserve">
+    <value>Later</value>
+  </data>
+</root>

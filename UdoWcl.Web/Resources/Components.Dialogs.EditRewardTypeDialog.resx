@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="RewardName" xml:space="preserve"><value>Reward Name *</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="RewardKind" xml:space="preserve"><value>Reward Kind</value></data>
+  <data name="RewardKindDiscount" xml:space="preserve"><value>Discount (€ off)</value></data>
+  <data name="RewardKindCoupon" xml:space="preserve"><value>Coupon (generated code)</value></data>
+  <data name="TierRestriction" xml:space="preserve"><value>Tier Restriction</value></data>
+  <data name="AllTiers" xml:space="preserve"><value>All tiers</value></data>
+  <data name="PointsCost" xml:space="preserve"><value>Points Cost *</value></data>
+  <data name="EuroValue" xml:space="preserve"><value>€ Value</value></data>
+  <data name="FundedCost" xml:space="preserve"><value>Your Funded Cost (€)</value></data>
+  <data name="FundedCostHint" xml:space="preserve"><value>Your own share of a cost-shared reward, e.g. €2 of a €4 fuel discount. Used to price points for campaign ROI.</value></data>
+  <data name="EstimatedCost" xml:space="preserve"><value>Estimated Cost (€)</value></data>
+  <data name="EstimatedCostHint" xml:space="preserve"><value>Estimated purchase cost of the gift. The actual cost is recorded automatically when the item ships.</value></data>
+  <data name="MaxRedemptions" xml:space="preserve"><value>Max Redemptions</value></data>
+  <data name="MaxIssuedPerMemberDay" xml:space="preserve"><value>Max Issued / Member / Day</value></data>
+  <data name="Unlimited" xml:space="preserve"><value>Unlimited</value></data>
+  <data name="ValidFrom" xml:space="preserve"><value>Valid From</value></data>
+  <data name="ValidTo" xml:space="preserve"><value>Valid To</value></data>
+  <data name="TermsAndConditions" xml:space="preserve"><value>Terms &amp; Conditions</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="ImageUrl" xml:space="preserve"><value>Image URL (full — for detail popup)</value></data>
+  <data name="ThumbnailUrl" xml:space="preserve"><value>Thumbnail URL (200×200 px — for homepage card)</value></data>
+  <data name="BadgeLabel" xml:space="preserve"><value>Badge Label</value></data>
+  <data name="ShortDescription" xml:space="preserve"><value>Short Description</value></data>
+  <data name="SvgIcon" xml:space="preserve"><value>SVG Icon (Tab 1 - For Everyone - paste SVG markup)</value></data>
+  <data name="SendSmsOnRedemption" xml:space="preserve"><value>Send SMS to member upon redemption</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="RewardNameRequired" xml:space="preserve"><value>Reward name is required.</value></data>
+  <data name="RewardTypeSaved" xml:space="preserve"><value>Reward type saved.</value></data>
+  <data name="FailedToSave" xml:space="preserve"><value>Failed to save reward type.</value></data>
+</root>

@@ -1,0 +1,880 @@
+@page "/campaigns"
+@layout DashboardLayout
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@inject NavigationManager Navigation
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.Campaigns> L
+@using System.Net.Http.Json
+@using System.Text.Json
+@using UdoWcl.Web.Models
+@using UdoWcl.ServiceDefaults
+
+<PageTitle>@string.Format("{0} — UdoWcl", L["CampaignsPageTitle"])</PageTitle>
+
+<div class="campaigns-page">
+    <div class="page-header">
+        <h2>
+            <FluentIcon Value="@(new Icons.Regular.Size24.MailInbox())"
+                        Style="vertical-align:middle;margin-right:8px" />
+            @L["CampaignsHeading"]
+        </h2>
+    </div>
+
+    <FluentTabs>
+        <FluentTab Label='@L["CreateCampaignTab"]'>
+            <div class="campaign-builder">
+                @* Step 1: Channel Selection *@
+                <FluentCard Class="campaign-section">
+                    <h3>@L["Step1SelectChannel"]</h3>
+                    <FluentRadioGroup @bind-Value="_channel" @bind-Value:after="InvalidatePreview" Orientation="Orientation.Horizontal">
+                        <FluentRadio Value="@("Sms")">
+                            <FluentIcon Value="@(new Icons.Regular.Size20.Phone())" Style="margin-right:8px" />
+                            @L["Sms"]
+                        </FluentRadio>
+                        <FluentRadio Value="@("Email")">
+                            <FluentIcon Value="@(new Icons.Regular.Size20.Mail())" Style="margin-right:8px" />
+                            @L["Email"]
+                        </FluentRadio>
+                    </FluentRadioGroup>
+                </FluentCard>
+
+                @* Step 2: Message Composition *@
+                <FluentCard Class="campaign-section">
+                    <h3>@L["Step2ComposeMessage"]</h3>
+                    <FluentTextField @bind-Value="_campaignName"
+                                     Label='@L["CampaignName"]'
+                                     Placeholder='@L["CampaignNamePlaceholder"]'
+                                     Style="width:100%;margin-bottom:16px" />
+
+                    @if (_channel == "Email")
+                    {
+                        <FluentTextField @bind-Value="_subject"
+                                         Label='@L["Subject"]'
+                                         Placeholder='@L["EmailSubjectPlaceholder"]'
+                                         Style="width:100%;margin-bottom:16px" />
+                    }
+
+                    <FluentTextArea @bind-Value="_content"
+                                    Label='@(_channel == "Sms" ? string.Format(L["MessageWithCharacters"], _content?.Length ?? 0) : L["MessageContent"])'
+                                    Placeholder='@(_channel == "Sms" ? L["SmsMessagePlaceholder"] : L["EmailMessagePlaceholder"])'
+                                    Rows="6"
+                                    Style="width:100%;margin-bottom:8px"
+                                    @oninput="OnContentChanged" />
+
+                    @if (_channel == "Sms")
+                    {
+                        <FluentMessageBar Intent="@GetSmsIntent()" Style="margin-top:8px">
+                            @GetSmsLengthInfo()
+                        </FluentMessageBar>
+                    }
+                </FluentCard>
+
+                @* Offer & holdout *@
+                <FluentCard Class="campaign-section">
+                    <h3>@L["StepOfferAndHoldout"]</h3>
+                    @if (_eligibleRules.Count == 0)
+                    {
+                        <FluentMessageBar Intent="MessageIntent.Warning" Style="margin-bottom:16px">
+                            @L["NoEligibleRules"]
+                        </FluentMessageBar>
+                    }
+                    else
+                    {
+                        <FluentSelect TOption="PointsRuleOption"
+                                      Items="@_eligibleRules"
+                                      OptionText="@(r => r.Text)"
+                                      OptionValue="@(r => r.Value)"
+                                      @bind-Value="_selectedPointsRuleId"
+                                      @bind-Value:after="InvalidatePreview"
+                                      Label="@L["PromotedOffer"]"
+                                      Placeholder="@L["SelectPointsRule"]"
+                                      Style="width:100%;margin-bottom:16px" />
+                    }
+
+                    <FluentNumberField @bind-Value="_controlPercent"
+                                       @bind-Value:after="OnControlPercentChanged"
+                                       Label="@L["ControlPercent"]"
+                                       Min="1"
+                                       Max="100"
+                                       Step="1"
+                                       Style="width:100%" />
+                    <div style="font-size:0.8rem;color:var(--neutral-foreground-hint-rest);margin-top:4px">
+                        @L["ControlPercentHint"]
+                    </div>
+                </FluentCard>
+
+                @* Step 4: Audience Filters *@
+                <FluentCard Class="campaign-section">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                        <h3 style="margin:0">@L["Step3TargetAudience"]</h3>
+                        <FluentButton Appearance="Appearance.Accent"
+                                      IconStart="@(new Icons.Regular.Size16.Eye())"
+                                      OnClick="PreviewAudienceAsync"
+                                      Loading="_previewing">
+                            @L["Preview"]
+                        </FluentButton>
+                    </div>
+
+                    <FluentAccordion>
+                        @* Store Filters *@
+                        <FluentAccordionItem Heading='@L["StoreFilters"]' Expanded="false">
+                            <FluentStack Orientation="Orientation.Vertical" Gap="12">
+                                <FluentNumberField @bind-Value="_filters.MinStoreVisits"
+                                                   Label='@L["MinStoreVisits"]'
+                                                   Placeholder='@L["MinStoreVisitsPlaceholder"]'
+                                                   Min="1"
+                                                   Step="1" />
+
+                                <FluentAutocomplete @bind-SelectedOptions="_selectedStores"
+                                                    TOption="StoreOption"
+                                                    Items="_availableStores"
+                                                    OptionText="@(s => s.Text)"
+                                                    OptionValue="@(s => s.Value)"
+                                                    Multiple="true"
+                                                    Placeholder='@L["SearchAndSelectStores"]'
+                                                    Label='@L["SpecificStores"]'
+                                                    Style="width:100%">
+                                </FluentAutocomplete>
+
+                                <FluentAutocomplete @bind-SelectedOptions="_excludedStores"
+                                                    TOption="StoreOption"
+                                                    Items="_availableStores"
+                                                    OptionText="@(s => s.Text)"
+                                                    OptionValue="@(s => s.Value)"
+                                                    Multiple="true"
+                                                    Placeholder='@L["SearchAndSelectStoresToExclude"]'
+                                                    Label='@L["ExcludeStores"]'
+                                                    Style="width:100%">
+                                </FluentAutocomplete>
+                            </FluentStack>
+                        </FluentAccordionItem>
+
+                        @* Transaction Filters *@
+                        <FluentAccordionItem Heading='@L["TransactionFilters"]' Expanded="false">
+                            <FluentStack Orientation="Orientation.Vertical" Gap="12">
+                                <FluentNumberField @bind-Value="_filters.MinReceiptCount"
+                                                   Label='@L["MinReceiptCount"]'
+                                                   Placeholder='@L["MinReceiptCountPlaceholder"]'
+                                                   Min="1"
+                                                   Step="1" />
+
+                                <FluentNumberField @bind-Value="_filters.MaxReceiptCount"
+                                                   Label='@L["MaxReceiptCount"]'
+                                                   Placeholder='@L["MaxReceiptCountPlaceholder"]'
+                                                   Min="1"
+                                                   Step="1" />
+
+                                <FluentNumberField @bind-Value="_filters.RecentActivityDays"
+                                                   Label='@L["RecentActivityDays"]'
+                                                   Placeholder='@L["RecentActivityDaysPlaceholder"]'
+                                                   Min="1"
+                                                   Step="1" />
+
+                                <FluentNumberField @bind-Value="_filters.DormantDays"
+                                                   Label='@L["DormantDays"]'
+                                                   Placeholder='@L["DormantDaysPlaceholder"]'
+                                                   Min="1"
+                                                   Step="1" />
+
+                                <FluentNumberField @bind-Value="_filters.MinTotalSpend"
+                                                   Label='@L["MinTotalSpend"]'
+                                                   Placeholder='@L["MinTotalSpendPlaceholder"]'
+                                                   Min="0"
+                                                   Step="10" />
+
+                                <FluentNumberField @bind-Value="_filters.MinAvgTransactionValue"
+                                                   Label='@L["MinAvgTransactionValue"]'
+                                                   Placeholder='@L["MinAvgTransactionValuePlaceholder"]'
+                                                   Min="0"
+                                                   Step="5" />
+                            </FluentStack>
+                        </FluentAccordionItem>
+
+                        @* Points Filters *@
+                        <FluentAccordionItem Heading='@L["PointsRewardsFilters"]' Expanded="false">
+                            <FluentStack Orientation="Orientation.Vertical" Gap="12">
+                                <FluentNumberField @bind-Value="_filters.MinPointsBalance"
+                                                   Label='@L["MinPointsBalance"]'
+                                                   Placeholder='@L["MinPointsBalancePlaceholder"]'
+                                                   Min="0"
+                                                   Step="10" />
+
+                                <FluentNumberField @bind-Value="_filters.MaxPointsBalance"
+                                                   Label='@L["MaxPointsBalance"]'
+                                                   Placeholder='@L["MaxPointsBalancePlaceholder"]'
+                                                   Min="0"
+                                                   Step="10" />
+
+                                <FluentNumberField @bind-Value="_filters.MinLifetimePoints"
+                                                   Label='@L["MinLifetimePoints"]'
+                                                   Placeholder='@L["MinLifetimePointsPlaceholder"]'
+                                                   Min="0"
+                                                   Step="100" />
+
+                                <FluentCheckbox @bind-Value="_hasRedeemedRewardsFilterValue"
+                                                Label='@L["HasRedeemedRewards"]'
+                                                @bind-Value:after="OnRedeemedFilterToggled" />
+                            </FluentStack>
+                        </FluentAccordionItem>
+
+                        @* Registration Filters *@
+                        <FluentAccordionItem Heading='@L["RegistrationFilters"]' Expanded="false">
+                            <FluentStack Orientation="Orientation.Vertical" Gap="12">
+                                <FluentNumberField @bind-Value="_filters.RegisteredInLastDays"
+                                                   Label='@L["RegisteredInLastDays"]'
+                                                   Placeholder='@L["RegisteredInLastDaysPlaceholder"]'
+                                                   Min="1"
+                                                   Step="1" />
+
+                                <FluentAutocomplete @bind-SelectedOptions="_selectedRegSources"
+                                                    TOption="RegSourceOption"
+                                                    Items="_availableRegSources"
+                                                    OptionText="@(s => s.Text)"
+                                                    OptionValue="@(s => s.Value)"
+                                                    Multiple="true"
+                                                    Placeholder='@L["SearchAndSelectRegistrationSources"]'
+                                                    Label='@L["RegistrationSources"]'
+                                                    Style="width:100%">
+                                </FluentAutocomplete>
+                            </FluentStack>
+                        </FluentAccordionItem>
+
+                        <FluentAccordionItem Expanded="false">
+                            <HeadingTemplate>
+                                <div style="display:flex;align-items:center;gap:0.5rem">
+                                    <span>@L["RfmSegmentation"]</span>
+                                    <FluentButton Appearance="Appearance.Lightweight" 
+                                                  IconEnd="@(new Icons.Regular.Size16.Info())"
+                                                  OnClick="@(() => _rfmInfoHidden = false)"
+                                                  Title='@L["ViewRfmSegmentDetails"]'
+                                                  Style="padding:0;min-width:auto" />
+                                </div>
+                            </HeadingTemplate>
+                            <ChildContent>
+                                <FluentAutocomplete @bind-Value="_filters.RfmSegment"
+                                                    TOption="RfmOption"
+                                                    Items="_availableRfmSegments"
+                                                    OptionText="@(r => r.Text)"
+                                                    OptionValue="@(r => r.Value)"
+                                                    Placeholder='@L["SearchBehavioralSegment"]'
+                                                    Label='@L["BehavioralSegment"]'
+                                                    Style="width:100%">
+                                </FluentAutocomplete>
+                            </ChildContent>
+                        </FluentAccordionItem>
+                    </FluentAccordion>
+
+                    @if (_previewResult != null)
+                    {
+                        <FluentMessageBar Intent="@(_previewResult.HoldoutForced || !string.IsNullOrEmpty(_previewResult.Warning) ? MessageIntent.Warning : MessageIntent.Success)"
+                                         Style="margin-top:16px">
+                            <strong>@GetPreviewPlanText()</strong>
+                            (@_previewResult.TotalCount @L["TotalMembers"])<br />
+                            <small>@_previewResult.PreviewSummary</small>
+                            @if (!string.IsNullOrEmpty(_previewResult.Warning))
+                            {
+                                <br /><strong>@_previewResult.Warning</strong>
+                            }
+                        </FluentMessageBar>
+                    }
+                </FluentCard>
+
+                @* Send Button *@
+                <FluentCard Class="campaign-section">
+                    <FluentStack Orientation="Orientation.Horizontal" Gap="12" HorizontalAlignment="HorizontalAlignment.Right">
+                        <FluentButton Appearance="Appearance.Outline" OnClick="ResetForm">
+                            @L["Reset"]
+                        </FluentButton>
+                        <FluentButton Appearance="Appearance.Accent"
+                                      IconStart="@(new Icons.Regular.Size16.Send())"
+                                      OnClick="SendCampaignAsync"
+                                      Loading="_sending"
+                                      Disabled="@(!CanSend)">
+                            @L["SendNow"]
+                        </FluentButton>
+                    </FluentStack>
+                </FluentCard>
+            </div>
+        </FluentTab>
+
+        <FluentTab Label='@L["CampaignHistory"]'>
+            <div class="campaign-history">
+                @if (_loadingHistory)
+                {
+                    <FluentProgressRing />
+                }
+                else if (_campaigns is { Count: > 0 })
+                {
+                    <FluentDataGrid Items="@_campaigns.AsQueryable()" GridTemplateColumns="1.5fr 0.7fr 1.3fr 0.6fr 0.7fr 1.1fr 0.8fr 1fr 1fr 0.7fr">
+                        <PropertyColumn Property="@(c => c.Name)" Sortable="true" />
+                        <PropertyColumn Property="@(c => c.Channel)" Sortable="true" />
+                        <TemplateColumn Title='@L["Offer"]' Sortable="true" SortBy="@(GridSort<CampaignDto>.ByAscending(c => c.PointsRuleId))">
+                            @GetRuleName(context.PointsRuleId)
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(c => c.ControlPercent)" Title='@L["ControlPercentShort"]' Sortable="true" />
+                        <PropertyColumn Property="@(c => c.RecipientCount)" Title='@L["Recipients"]' Sortable="true" />
+                        <TemplateColumn Title='@L["Delivery"]' Sortable="true" SortBy="@(GridSort<CampaignDto>.ByDescending(c => c.AcceptedCount))">
+                            @if (context.AcceptedCount == 0 && context.RejectedCount == 0 && context.SendFailedCount == 0)
+                            {
+                                <em>—</em>
+                            }
+                            else
+                            {
+                                <span title="@L["DeliverySplitHint"]">@context.AcceptedCount / @context.RejectedCount / @context.SendFailedCount</span>
+                            }
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(c => c.Status)" Sortable="true" />
+                        <TemplateColumn Title='@L["SentAt"]' Sortable="true" SortBy="@(GridSort<CampaignDto>.ByAscending(c => c.SentAt))">
+                            @if (context.SentAt.HasValue)
+                            {
+                                @context.SentAt.Value.ToLocalTime().ToString("g")
+                            }
+                            else
+                            {
+                                <em>@L["Pending"]</em>
+                            }
+                        </TemplateColumn>
+                        <TemplateColumn Title='@L["Created"]' Sortable="true" SortBy="@(GridSort<CampaignDto>.ByDescending(c => c.CreatedAt))">
+                            @context.CreatedAt.ToLocalTime().ToString("g")
+                        </TemplateColumn>
+                        <TemplateColumn Title='@L["Actions"]'>
+                            <FluentButton Appearance="Appearance.Lightweight"
+                                          IconStart="@(new Icons.Regular.Size16.Eye())"
+                                          OnClick="@(() => ShowCampaignDetails(context))">
+                                @L["Details"]
+                            </FluentButton>
+                        </TemplateColumn>
+                    </FluentDataGrid>
+                }
+                else
+                {
+                    <FluentMessageBar Intent="MessageIntent.Info">
+                        @L["NoCampaignsFound"]
+                    </FluentMessageBar>
+                }
+            </div>
+        </FluentTab>
+    </FluentTabs>
+</div>
+
+@* Campaign Detail Dialog *@
+<CampaignDetailDialog @bind-Hidden="_detailDialogHidden"
+                      CompanyId="@(_companyId ?? 0)"
+                      CampaignId="@_selectedCampaignId"
+                      Campaign="@_selectedCampaign"
+                      PointsRuleName="@GetRuleName(_selectedCampaign?.PointsRuleId)" />
+
+@* RFM Segmentation Info Dialog *@
+<FluentDialog @bind-Hidden="_rfmInfoHidden"
+              Modal="true"
+              TrapFocus="true"
+              Style="--dialog-width:1000px">
+    <FluentDialogHeader>
+        <FluentIcon Value="@(new Icons.Regular.Size20.Info())" Style="margin-right:0.5rem" />
+        @L["RfmSegmentsAvailable"]
+    </FluentDialogHeader>
+    <FluentDialogBody>
+        <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:0.9rem">
+                <thead>
+                    <tr style="background:var(--neutral-layer-2);border-bottom:2px solid var(--neutral-stroke-divider-rest)">
+                        <th style="text-align:left;padding:0.75rem;font-weight:600">@L["Segment"]</th>
+                        <th style="text-align:left;padding:0.75rem;font-weight:600">@L["Code"]</th>
+                        <th style="text-align:left;padding:0.75rem;font-weight:600">@L["Logic"]</th>
+                        <th style="text-align:left;padding:0.75rem;font-weight:600">@L["Description"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border-bottom:1px solid var(--neutral-stroke-divider-rest)">
+                        <td style="padding:0.75rem;font-weight:600;color:var(--accent-fill-rest)">@L["VipChampions"]</td>
+                        <td style="padding:0.75rem"><code style="background:var(--neutral-layer-3);padding:0.25rem 0.5rem;border-radius:4px">VIP</code></td>
+                        <td style="padding:0.75rem;font-family:monospace;font-size:0.85rem">@L["VipLogic"]</td>
+                        <td style="padding:0.75rem">@L["VipDescription"]</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--neutral-stroke-divider-rest)">
+                        <td style="padding:0.75rem;font-weight:600;color:#dc2626">@L["AtRisk"]</td>
+                        <td style="padding:0.75rem"><code style="background:var(--neutral-layer-3);padding:0.25rem 0.5rem;border-radius:4px">AtRisk</code></td>
+                        <td style="padding:0.75rem;font-family:monospace;font-size:0.85rem">@L["AtRiskLogic"]</td>
+                        <td style="padding:0.75rem">@L["AtRiskDescription"]</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--neutral-stroke-divider-rest)">
+                        <td style="padding:0.75rem;font-weight:600;color:#16a34a">@L["NewPromising"]</td>
+                        <td style="padding:0.75rem"><code style="background:var(--neutral-layer-3);padding:0.25rem 0.5rem;border-radius:4px">NewPromising</code></td>
+                        <td style="padding:0.75rem;font-family:monospace;font-size:0.85rem">@L["NewPromisingLogic"]</td>
+                        <td style="padding:0.75rem">@L["NewPromisingDescription"]</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:0.75rem;font-weight:600;color:#9333ea">@L["Hibernating"]</td>
+                        <td style="padding:0.75rem"><code style="background:var(--neutral-layer-3);padding:0.25rem 0.5rem;border-radius:4px">Hibernating</code></td>
+                        <td style="padding:0.75rem;font-family:monospace;font-size:0.85rem">@L["HibernatingLogic"]</td>
+                        <td style="padding:0.75rem">@L["HibernatingDescription"]</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <FluentMessageBar Intent="MessageIntent.Info" Style="margin-top:1rem">
+            <strong>@L["Tip"]</strong> @L["TipPreviewAudience"]
+        </FluentMessageBar>
+    </FluentDialogBody>
+    <FluentDialogFooter>
+        <FluentButton Appearance="Appearance.Accent" OnClick="@(() => _rfmInfoHidden = true)">
+            @L["GotIt"]
+        </FluentButton>
+    </FluentDialogFooter>
+</FluentDialog>
+
+@code {
+    private string _channel = "Sms";
+    private string _kind = "Offer";
+    private string _campaignName = "";
+    private string _subject = "";
+    private string _content = "";
+    private string? _selectedPointsRuleId;
+    private int _controlPercent = 10;
+    private bool IsAnnouncement => _kind == "Announcement";
+    private bool _previewing;
+    private bool _sending;
+    private bool _loadingHistory;
+
+    private CampaignFilterDto _filters = new();
+    private CampaignPreviewResponse? _previewResult;
+    private string? _previewFingerprint;
+    private List<CampaignDto> _campaigns = new();
+    private List<PointsRuleOption> _allRules = [];
+    private List<PointsRuleOption> _eligibleRules = [];
+
+    // UI helpers
+    private bool _hasRedeemedRewardsFilterValue = false;
+    private List<StoreOption> _availableStores = new();
+    private IEnumerable<StoreOption> _selectedStores = Array.Empty<StoreOption>();
+    private IEnumerable<StoreOption> _excludedStores = Array.Empty<StoreOption>();
+
+    private List<RegSourceOption> _availableRegSources = [];
+    private IEnumerable<RegSourceOption> _selectedRegSources = Array.Empty<RegSourceOption>();
+
+    private List<RfmOption> _availableRfmSegments = [];
+    private bool _rfmInfoHidden = true;
+
+    private int? _companyId;
+
+    // Campaign detail dialog state
+    private bool _detailDialogHidden = true;
+    private int _selectedCampaignId;
+    private CampaignDto? _selectedCampaign;
+
+    protected override void OnInitialized()
+    {
+        _availableRegSources = new List<RegSourceOption>
+        {
+            new("Web", L["RegSourceWeb"]),
+            new("MobileApp", L["RegSourceMobileApp"]),
+            new("POS", L["RegSourcePos"]),
+            new("TestPage", L["RegSourceTestPage"])
+        };
+
+        _availableRfmSegments = new List<RfmOption>
+        {
+            new("", L["None"]),
+            new("VIP", L["VipSegmentOption"]),
+            new("AtRisk", L["AtRiskSegmentOption"]),
+            new("NewPromising", L["NewPromisingSegmentOption"]),
+            new("Hibernating", L["HibernatingSegmentOption"])
+        };
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var token = await AuthProvider.GetTokenAsync();
+            if (string.IsNullOrEmpty(token))
+            {
+                Navigation.NavigateTo("/login", forceLoad: true);
+                return;
+            }
+
+            ApiClient.SetToken(token);
+
+            // Extract companyId from token claims
+            var authState = await AuthProvider.GetAuthenticationStateAsync();
+            var companyIdClaim = authState.User.FindFirst("companyId")?.Value;
+            if (!string.IsNullOrEmpty(companyIdClaim))
+                _companyId = int.Parse(companyIdClaim);
+
+            // PlatformAdmin without companyId cannot send campaigns
+            if (!_companyId.HasValue && authState.User.IsInRole("PlatformAdmin"))
+            {
+                ToastService.ShowWarning(L["PlatformAdminMustSelectCompany"]);
+            }
+
+            if (_companyId.HasValue)
+            {
+                await LoadStoresAsync();
+                await LoadPointsRulesAsync();
+            }
+
+            await LoadCampaignsAsync();
+            StateHasChanged();
+        }
+    }
+
+    private bool CanSend =>
+        !_sending
+        && !string.IsNullOrWhiteSpace(_campaignName)
+        && !string.IsNullOrWhiteSpace(_content)
+        && SelectedPointsRuleId > 0
+        && _previewResult != null
+        && _previewFingerprint == BuildPreviewFingerprint();
+
+    private int SelectedPointsRuleId =>
+        int.TryParse(_selectedPointsRuleId, out var id) ? id : 0;
+
+    private void InvalidatePreview()
+    {
+        _previewResult = null;
+        _previewFingerprint = null;
+    }
+
+    private void OnControlPercentChanged()
+    {
+        if (_controlPercent < 1) _controlPercent = 1;
+        if (_controlPercent > 100) _controlPercent = 100;
+        InvalidatePreview();
+    }
+
+    private string BuildPreviewFingerprint()
+    {
+        var storeIds = string.Join(',', _selectedStores.Select(s => s.Value).OrderBy(x => x));
+        var excludeIds = string.Join(',', _excludedStores.Select(s => s.Value).OrderBy(x => x));
+        var sources = string.Join(',', _selectedRegSources.Select(s => s.Value).OrderBy(x => x));
+        return $"{_channel}|{SelectedPointsRuleId}|{_controlPercent}|{storeIds}|{excludeIds}|{sources}|{JsonSerializer.Serialize(_filters)}";
+    }
+
+    private async Task PreviewAudienceAsync()
+    {
+        if (!_companyId.HasValue)
+        {
+            ToastService.ShowError(L["NoCompanySelected"]);
+            return;
+        }
+
+        if (SelectedPointsRuleId <= 0)
+        {
+            ToastService.ShowWarning(L["SelectOfferFirst"]);
+            return;
+        }
+
+        _previewing = true;
+        try
+        {
+            SyncFiltersFromUI();
+            var fingerprint = BuildPreviewFingerprint();
+            var request = new CampaignPreviewRequest(
+                _channel,
+                HasAnyFilter() ? _filters : null,
+                SelectedPointsRuleId,
+                _controlPercent);
+
+            var response = await ApiClient.PreviewCampaignAudienceAsync(_companyId.Value, request);
+            if (response.IsSuccessStatusCode)
+            {
+                var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<CampaignPreviewResponse>>();
+                _previewResult = apiResponse?.Data;
+                _previewFingerprint = fingerprint;
+            }
+            else
+            {
+                _previewResult = null;
+                _previewFingerprint = null;
+                ToastService.ShowError(string.Format(L["PreviewFailed"], await ReadApiErrorAsync(response)));
+            }
+        }
+        catch (Exception ex)
+        {
+            _previewResult = null;
+            _previewFingerprint = null;
+            ToastService.ShowError(string.Format(L["ErrorWithMessage"], ex.Message));
+        }
+        finally
+        {
+            _previewing = false;
+        }
+    }
+
+    private async Task SendCampaignAsync()
+    {
+        if (!_companyId.HasValue)
+        {
+            ToastService.ShowError(L["NoCompanySelected"]);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_campaignName) || string.IsNullOrWhiteSpace(_content))
+        {
+            ToastService.ShowWarning(L["CampaignNameAndContentRequired"]);
+            return;
+        }
+
+        if (SelectedPointsRuleId <= 0)
+        {
+            ToastService.ShowWarning(L["SelectOfferFirst"]);
+            return;
+        }
+
+        if (_channel == "Email" && string.IsNullOrWhiteSpace(_subject))
+        {
+            ToastService.ShowWarning(L["EmailCampaignsRequireSubject"]);
+            return;
+        }
+
+        await PreviewAudienceAsync();
+        if (_previewResult is null)
+            return;
+
+        var confirmDialog = await DialogService.ShowConfirmationAsync(
+            string.Format(L["SendCampaignPrompt"], L[_channel], _previewResult.ContactCount),
+            L["ConfirmSendTitle"],
+            L["Send"],
+            L["Cancel"]);
+
+        var result = await confirmDialog.Result;
+        if (result.Cancelled)
+            return;
+
+        _sending = true;
+        try
+        {
+            SyncFiltersFromUI();
+
+            var request = new CreateCampaignRequest(
+                _campaignName,
+                _channel,
+                _content,
+                _channel == "Email" ? _subject : null,
+                HasAnyFilter() ? _filters : null,
+                null,
+                SelectedPointsRuleId,
+                _controlPercent);
+
+            var response = await ApiClient.CreateCampaignAsync(_companyId.Value, request);
+            if (response.IsSuccessStatusCode)
+            {
+                var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<CampaignDto>>();
+                ToastService.ShowSuccess(string.Format(L["CampaignSentToMembers"], apiResponse?.Data?.RecipientCount ?? 0));
+                ResetForm();
+                await LoadCampaignsAsync();
+            }
+            else
+            {
+                ToastService.ShowError(string.Format(L["SendFailed"], await ReadApiErrorAsync(response)));
+            }
+        }
+        catch (Exception ex)
+        {
+            ToastService.ShowError(string.Format(L["ErrorWithMessage"], ex.Message));
+        }
+        finally
+        {
+            _sending = false;
+        }
+    }
+
+    private async Task LoadCampaignsAsync()
+    {
+        if (!_companyId.HasValue)
+            return;
+
+        _loadingHistory = true;
+        try
+        {
+            var response = await ApiClient.GetCampaignsAsync(_companyId.Value);
+            if (response.IsSuccessStatusCode)
+            {
+                var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<List<CampaignDto>>>();
+                _campaigns = apiResponse?.Data ?? new();
+            }
+        }
+        catch (Exception ex)
+        {
+            ToastService.ShowError(string.Format(L["FailedToLoadCampaigns"], ex.Message));
+        }
+        finally
+        {
+            _loadingHistory = false;
+        }
+    }
+
+    private void SyncFiltersFromUI()
+    {
+        _filters.StoreIds = _selectedStores.Select(s => int.Parse(s.Value)).ToList();
+        if (_filters.StoreIds.Count == 0) _filters.StoreIds = null;
+
+        _filters.ExcludeStoreIds = _excludedStores.Select(s => int.Parse(s.Value)).ToList();
+        if (_filters.ExcludeStoreIds?.Count == 0) _filters.ExcludeStoreIds = null;
+
+        _filters.RegSources = _selectedRegSources.Select(s => s.Value).ToList();
+        if (_filters.RegSources?.Count == 0) _filters.RegSources = null;
+    }
+
+    private bool HasAnyFilter()
+    {
+        return _filters.StoreIds?.Any() == true ||
+               _filters.ExcludeStoreIds?.Any() == true ||
+               _filters.MinStoreVisits.HasValue ||
+               _filters.MinReceiptCount.HasValue ||
+               _filters.MaxReceiptCount.HasValue ||
+               _filters.RecentActivityDays.HasValue ||
+               _filters.DormantDays.HasValue ||
+               _filters.MinTotalSpend.HasValue ||
+               _filters.MinAvgTransactionValue.HasValue ||
+               _filters.MinPointsBalance.HasValue ||
+               _filters.MaxPointsBalance.HasValue ||
+               _filters.MinLifetimePoints.HasValue ||
+               _filters.HasRedeemedRewards.HasValue ||
+               _filters.RegisteredInLastDays.HasValue ||
+               _filters.RegSources?.Any() == true ||
+               !string.IsNullOrEmpty(_filters.RfmSegment);
+    }
+
+    private async Task LoadStoresAsync()
+    {
+        if (!_companyId.HasValue) return;
+
+        try
+        {
+            var response = await ApiClient.GetStoresAsync(_companyId.Value);
+            if (response.IsSuccessStatusCode)
+            {
+                var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<List<StoreDto>>>();
+                var stores = apiResponse?.Data ?? new List<StoreDto>();
+
+                _availableStores = stores
+                    .Where(s => s.IsActive)
+                    .Select(s => new StoreOption(s.Id.ToString(), $"{s.BusinessName} - {s.City}"))
+                    .ToList();
+            }
+        }
+        catch
+        {
+            // Silently fail - stores are optional
+        }
+    }
+
+    private void OnContentChanged(ChangeEventArgs e)
+    {
+        var text = e.Value?.ToString() ?? "";
+        _content = _channel == "Sms" ? SmsTextHelper.ToGsm7Safe(text) : text;
+    }
+
+    private void OnRedeemedFilterToggled()
+    {
+        _filters.HasRedeemedRewards = _hasRedeemedRewardsFilterValue ? true : (bool?)null;
+    }
+
+    private void ResetForm()
+    {
+        _campaignName = "";
+        _subject = "";
+        _content = "";
+        _selectedPointsRuleId = null;
+        _controlPercent = 10;
+        _filters = new();
+        InvalidatePreview();
+        _selectedStores = Array.Empty<StoreOption>();
+        _excludedStores = Array.Empty<StoreOption>();
+        _selectedRegSources = Array.Empty<RegSourceOption>();
+        _hasRedeemedRewardsFilterValue = false;
+    }
+
+    private async Task LoadPointsRulesAsync()
+    {
+        if (!_companyId.HasValue) return;
+
+        try
+        {
+            var response = await ApiClient.GetPointsRulesAsync(_companyId.Value);
+            if (!response.IsSuccessStatusCode) return;
+
+            var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<List<PointsRuleModel>>>();
+            var now = DateTime.UtcNow;
+            _allRules = (apiResponse?.Data ?? [])
+                .Select(r => new PointsRuleOption(r.Id.ToString(), FormatRuleLabel(r), r.Id, r.Name))
+                .ToList();
+            _eligibleRules = (apiResponse?.Data ?? [])
+                .Where(r => r.IsActive && r.ValidFrom.HasValue && r.ValidTo.HasValue && r.ValidTo.Value >= now)
+                .Select(r => new PointsRuleOption(r.Id.ToString(), FormatRuleLabel(r), r.Id, r.Name))
+                .ToList();
+        }
+        catch
+        {
+            // Rules are required to send; preview/send will surface the empty-list message.
+        }
+    }
+
+    private static string FormatRuleLabel(PointsRuleModel rule)
+    {
+        if (rule.ValidFrom.HasValue && rule.ValidTo.HasValue)
+            return $"{rule.Name} ({rule.ValidFrom.Value.ToLocalTime():d} – {rule.ValidTo.Value.ToLocalTime():d})";
+        return rule.Name;
+    }
+
+    private string GetRuleName(int? pointsRuleId)
+    {
+        if (pointsRuleId is null or 0)
+            return "—";
+        var match = _allRules.FirstOrDefault(r => r.Id == pointsRuleId.Value);
+        return match?.Name ?? pointsRuleId.Value.ToString();
+    }
+
+    private static async Task<string> ReadApiErrorAsync(HttpResponseMessage response)
+    {
+        try
+        {
+            var api = await response.Content.ReadFromJsonAsync<ApiResponse<object>>();
+            if (!string.IsNullOrWhiteSpace(api?.ErrorMessage))
+                return api.ErrorMessage;
+        }
+        catch
+        {
+            // fall through to raw body
+        }
+
+        return await response.Content.ReadAsStringAsync();
+    }
+
+    private MessageIntent GetSmsIntent()
+    {
+        var len = _content?.Length ?? 0;
+        int single = SmsTextHelper.IsGsm7(_content) ? 160 : 70;
+        if (len > single) return MessageIntent.Warning;
+        return MessageIntent.Info;
+    }
+
+    private string GetSmsLengthInfo()
+    {
+        var len = _content?.Length ?? 0;
+        var gsm7 = SmsTextHelper.IsGsm7(_content);
+        // GSM-7: 160 single / 153 per segment. UCS-2: 70 single / 67 per segment.
+        int single = gsm7 ? 160 : 70;
+        int multi  = gsm7 ? 153 : 67;
+        int smsCount = len == 0 ? 0 : len <= single ? 1 : (len + multi - 1) / multi;
+
+        return string.Format(L["SmsLengthInfo"], len, smsCount, gsm7 ? L["EnglishGsm7"] : L["GreekUcs2"]);
+    }
+
+    private void ShowCampaignDetails(CampaignDto campaign)
+    {
+        _selectedCampaign = campaign;
+        _selectedCampaignId = campaign.Id;
+        _detailDialogHidden = false;
+    }
+
+    // Helper record types for FluentAutocomplete
+    private record StoreOption(string Value, string Text, bool Selected = false);
+    private record RegSourceOption(string Value, string Text, bool Selected = false);
+    private record RfmOption(string Value, string Text);
+    private record PointsRuleOption(string Value, string Text, int Id, string Name);
+}

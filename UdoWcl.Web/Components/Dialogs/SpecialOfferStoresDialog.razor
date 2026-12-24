@@ -1,0 +1,406 @@
+@using Microsoft.FluentUI.AspNetCore.Components
+@using System.Net.Http.Json
+@using Microsoft.Extensions.Localization
+@using UdoWcl.Web.Models
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject IStringLocalizer<UdoWcl.Web.Components.Dialogs.SpecialOfferStoresDialog> L
+@implements IDialogContentComponent<SpecialOfferStoresDialogRow>
+
+<div class="sos-root">
+
+	<div class="sos-intro">
+		<div><strong>@L["AllocationTerm"]</strong> — @L["AllocationExplain"]</div>
+		<div><strong>@L["BufferTerm"]</strong> — @L["BufferExplain"]</div>
+	</div>
+
+	@if (Content.ManagedByPackage)
+	{
+		<FluentMessageBar Intent="MessageIntent.Info" AllowDismiss="false" Style="width:100%">
+			@L["ManagedByPackage"]
+		</FluentMessageBar>
+	}
+	else
+	{
+	@* ── Add store ── *@
+	<section class="sos-card">
+		<h4>@L["AddStoreTitle"]</h4>
+		@if (_loading)
+		{
+			<FluentProgressRing Width="20px" />
+		}
+		else if (!AvailableStores().Any())
+		{
+			<span class="sos-hint">@L["AllStoresAdded"]</span>
+		}
+		else
+		{
+			<div class="sos-add">
+				<FluentSelect TOption="string" @bind-Value="_newStoreIdStr" Label="@L["Store"]" Style="width:100%">
+					<FluentOption TOption="string" Value="">@L["SelectStore"]</FluentOption>
+					@foreach (var s in AvailableStores())
+					{
+						<FluentOption TOption="string" Value="@s.Id.ToString()">@s.BusinessName</FluentOption>
+					}
+				</FluentSelect>
+				<FluentNumberField @bind-Value="_newAllocation" Label="@L["Allocation"]" Min="0" Style="width:100%" />
+				<FluentNumberField @bind-Value="_newBuffer" Label="@L["Buffer"]" Min="0" Style="width:100%" />
+				<FluentButton Appearance="Appearance.Accent"
+							  IconStart="@(new Icons.Regular.Size16.Add())"
+							  Disabled="@(string.IsNullOrEmpty(_newStoreIdStr) || _busy)"
+							  OnClick="AddAsync">@L["Add"]</FluentButton>
+			</div>
+		}
+	</section>
+	}
+
+	@* ── Participating stores ── *@
+	<section class="sos-card">
+		<div class="sos-card-head">
+			<h4>@L["ParticipatingStores"]</h4>
+			@if (_rows.Count > 0)
+			{
+				<div class="sos-totals">
+					<span>@string.Format(L["TotalsStores"], _rows.Count(r => r.IsActive), _rows.Count)</span>
+					<span>@L["Allocation"]: <strong>@_rows.Where(r => r.IsActive).Sum(r => r.Allocation)</strong></span>
+					<span>@L["Redeemed"]: <strong>@_rows.Sum(r => r.RedeemedCount)</strong></span>
+					<span>@L["Remaining"]: <strong>@_rows.Where(r => r.IsActive).Sum(r => r.Remaining)</strong></span>
+				</div>
+			}
+		</div>
+
+		@if (_loading)
+		{
+			<FluentProgressRing />
+		}
+		else if (_rows.Count == 0)
+		{
+			<FluentMessageBar Intent="MessageIntent.Warning" AllowDismiss="false" Style="width:100%">
+				@L["NoStores"]
+			</FluentMessageBar>
+		}
+		else
+		{
+			<div class="sos-grid-wrap">
+				<FluentDataGrid Items="@_rows.AsQueryable()"
+								GridTemplateColumns="minmax(150px,1.6fr) 110px 100px 90px 90px 90px 70px 52px">
+					<TemplateColumn Title="@L["Store"]" Sortable="true" SortBy="@_sortByName">
+						<span class="sos-store">
+							@context.StoreName
+							@if (context.IsDirty)
+							{
+								<FluentBadge Appearance="Appearance.Accent" title="@L["UnsavedChanges"]">@L["Unsaved"]</FluentBadge>
+							}
+						</span>
+					</TemplateColumn>
+					<TemplateColumn Title="@L["Allocation"]">
+						<FluentNumberField TValue="int" Value="@context.Allocation" Min="0"
+										   ValueChanged="@(v => context.Allocation = v)"
+										   Style="width:90px" />
+					</TemplateColumn>
+					<TemplateColumn Title="@L["Buffer"]">
+						<FluentNumberField TValue="int" Value="@context.IssueBuffer" Min="0"
+										   ValueChanged="@(v => context.IssueBuffer = v)"
+										   Style="width:80px" />
+					</TemplateColumn>
+					<TemplateColumn Title="@L["Redeemed"]" Align="Align.End">@context.RedeemedCount</TemplateColumn>
+					<TemplateColumn Title="@L["OpenCoupons"]" Align="Align.End">
+						<span title="@L["OpenCouponsHint"]">@context.LiveIssuedCount</span>
+					</TemplateColumn>
+					<TemplateColumn Title="@L["Remaining"]" Align="Align.End">
+						<span class="@RemainingClass(context)">@context.Remaining</span>
+					</TemplateColumn>
+					<TemplateColumn Title="@L["Active"]" Align="Align.Center">
+						<FluentSwitch Value="@context.IsActive"
+									  ValueChanged="@((bool v) => context.IsActive = v)"
+									  title="@L["ActiveHint"]" />
+					</TemplateColumn>
+					<TemplateColumn Align="Align.End">
+						@if (!Content.ManagedByPackage)
+						{
+							<FluentButton Appearance="Appearance.Stealth"
+										  IconStart="@(new Icons.Regular.Size16.Delete())"
+										  title="@L["Remove"]"
+										  Disabled="_busy"
+										  OnClick="@(() => RemoveAsync(context))" />
+						}
+					</TemplateColumn>
+				</FluentDataGrid>
+			</div>
+			<span class="sos-hint">@L["GridHint"]</span>
+		}
+	</section>
+</div>
+
+<FluentDialogFooter>
+	<FluentButton Appearance="Appearance.Accent"
+				  Disabled="@(DirtyCount == 0 || _busy)"
+				  Loading="_busy"
+				  OnClick="SaveChangesAsync">
+		@(DirtyCount > 0 ? string.Format(L["SaveChangesCount"], DirtyCount) : L["SaveChanges"])
+	</FluentButton>
+	<FluentButton Appearance="Appearance.Neutral" Disabled="_busy" OnClick="CloseAsync">@L["Close"]</FluentButton>
+</FluentDialogFooter>
+
+@code {
+	[CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+	[Parameter] public SpecialOfferStoresDialogRow Content { get; set; } = default!;
+
+	private const int LowStockThreshold = 5;
+
+	private List<EditableRow> _rows = [];
+	private List<StoreDto> _stores = [];
+	private string? _newStoreIdStr;
+	private int _newAllocation;
+	private int _newBuffer;
+	private bool _loading = true;
+	private bool _busy;
+
+	private readonly GridSort<EditableRow> _sortByName =
+		GridSort<EditableRow>.ByAscending(r => r.StoreName);
+
+	private record ApiEnv<T>(T? Data);
+
+	private class EditableRow
+	{
+		public int StoreId { get; init; }
+		public string? StoreName { get; init; }
+		public int Allocation { get; set; }
+		public int IssueBuffer { get; set; }
+		public bool IsActive { get; set; }
+		public int? MaxIssued { get; init; }
+		public int RedeemedCount { get; init; }
+		public int LiveIssuedCount { get; init; }
+
+		public int SavedAllocation { get; init; }
+		public int SavedIssueBuffer { get; init; }
+		public bool SavedIsActive { get; init; }
+
+		public int Remaining => Math.Max(0, Allocation - RedeemedCount);
+
+		public bool IsDirty => Allocation != SavedAllocation
+							|| IssueBuffer != SavedIssueBuffer
+							|| IsActive != SavedIsActive;
+	}
+
+	private int DirtyCount => _rows.Count(r => r.IsDirty);
+
+	protected override async Task OnInitializedAsync()
+	{
+		var token = await AuthProvider.GetTokenAsync();
+		ApiClient.SetToken(token);
+
+		var storeRes = await ApiClient.GetStoresAsync(Content.CompanyId);
+		if (storeRes.IsSuccessStatusCode)
+		{
+			var env = await storeRes.Content.ReadFromJsonAsync<ApiEnv<List<StoreDto>>>();
+			_stores = env?.Data ?? [];
+		}
+
+		await LoadRowsAsync();
+		_loading = false;
+	}
+
+	/// <summary>
+	/// Reloads stock from the API. Unsaved edits are carried over for the given stores
+	/// (default: every row that still has unsaved edits).
+	/// </summary>
+	private async Task LoadRowsAsync(IReadOnlySet<int>? keepEditsFor = null)
+	{
+		var res = await ApiClient.GetSpecialOfferStoresAsync(Content.CompanyId, Content.SpecialOfferId);
+		if (!res.IsSuccessStatusCode)
+		{
+			ToastService.ShowError(L["LoadFailed"]);
+			return;
+		}
+
+		var pending = _rows
+			.Where(r => r.IsDirty && (keepEditsFor is null || keepEditsFor.Contains(r.StoreId)))
+			.ToDictionary(r => r.StoreId);
+		var env = await res.Content.ReadFromJsonAsync<ApiEnv<List<SpecialOfferStoreRow>>>();
+
+		_rows = (env?.Data ?? []).Select(r =>
+		{
+			var row = new EditableRow
+			{
+				StoreId = r.StoreId,
+				StoreName = r.StoreName ?? string.Format(L["StoreFallback"], r.StoreId),
+				Allocation = r.Allocation,
+				IssueBuffer = r.IssueBuffer,
+				IsActive = r.IsActive,
+				MaxIssued = r.MaxIssued,
+				RedeemedCount = r.RedeemedCount,
+				LiveIssuedCount = r.LiveIssuedCount,
+				SavedAllocation = r.Allocation,
+				SavedIssueBuffer = r.IssueBuffer,
+				SavedIsActive = r.IsActive
+			};
+
+			if (pending.TryGetValue(r.StoreId, out var edit))
+			{
+				row.Allocation = edit.Allocation;
+				row.IssueBuffer = edit.IssueBuffer;
+				row.IsActive = edit.IsActive;
+			}
+
+			return row;
+		}).OrderBy(r => r.StoreName).ToList();
+	}
+
+	private IEnumerable<StoreDto> AvailableStores()
+		=> _stores.Where(s => _rows.All(r => r.StoreId != s.Id)).OrderBy(s => s.BusinessName);
+
+	private static string RemainingClass(EditableRow row)
+		=> !row.IsActive ? "sos-muted"
+		 : row.Remaining == 0 ? "sos-out"
+		 : row.Remaining <= LowStockThreshold ? "sos-low"
+		 : string.Empty;
+
+	private string? ValidateRow(int allocation, int buffer, int redeemed, string? storeName)
+	{
+		if (allocation < 0 || buffer < 0)
+			return string.Format(L["NegativeValues"], storeName);
+		// Allocation is the hard cap at use, so it can never drop below what was already handed over.
+		if (allocation < redeemed)
+			return string.Format(L["AllocationBelowRedeemed"], storeName, redeemed);
+		return null;
+	}
+
+	private async Task AddAsync()
+	{
+		if (!int.TryParse(_newStoreIdStr, out var storeId))
+		{
+			ToastService.ShowWarning(L["SelectStoreWarning"]);
+			return;
+		}
+
+		var storeName = _stores.FirstOrDefault(s => s.Id == storeId)?.BusinessName;
+		if (ValidateRow(_newAllocation, _newBuffer, 0, storeName) is { } error)
+		{
+			ToastService.ShowWarning(error);
+			return;
+		}
+
+		_busy = true;
+		try
+		{
+			if (!await UpsertAsync(storeId, _newAllocation, _newBuffer, maxIssued: null, isActive: true))
+			{
+				ToastService.ShowError(L["AddFailed"]);
+				return;
+			}
+
+			ToastService.ShowSuccess(string.Format(L["StoreAdded"], storeName));
+			_newStoreIdStr = null;
+			_newAllocation = 0;
+			_newBuffer = 0;
+			await LoadRowsAsync();
+		}
+		finally
+		{
+			_busy = false;
+		}
+	}
+
+	private async Task SaveChangesAsync()
+	{
+		var dirty = _rows.Where(r => r.IsDirty).ToList();
+		foreach (var row in dirty)
+		{
+			if (ValidateRow(row.Allocation, row.IssueBuffer, row.RedeemedCount, row.StoreName) is { } error)
+			{
+				ToastService.ShowWarning(error);
+				return;
+			}
+		}
+
+		_busy = true;
+		try
+		{
+			var failed = new List<EditableRow>();
+			foreach (var row in dirty)
+			{
+				// MaxIssued is not editable here; send the stored value so an explicit cap is not wiped.
+				var ok = await UpsertAsync(row.StoreId, row.Allocation, row.IssueBuffer, row.MaxIssued, row.IsActive);
+				if (!ok) failed.Add(row);
+			}
+
+			// Only the rows that failed keep their edits; saved rows show the server's values.
+			await LoadRowsAsync(failed.Select(r => r.StoreId).ToHashSet());
+
+			if (failed.Count == 0)
+				ToastService.ShowSuccess(L["ChangesSaved"]);
+			else
+				ToastService.ShowError(string.Format(L["SaveFailedFor"],
+					string.Join(", ", failed.Select(r => r.StoreName))));
+		}
+		finally
+		{
+			_busy = false;
+		}
+	}
+
+	private async Task<bool> UpsertAsync(int storeId, int allocation, int buffer, int? maxIssued, bool isActive)
+	{
+		var token = await AuthProvider.GetTokenAsync();
+		ApiClient.SetToken(token);
+
+		var body = new
+		{
+			StoreId = storeId,
+			Allocation = allocation,
+			MaxIssued = maxIssued,
+			IssueBuffer = buffer,
+			IsActive = isActive
+		};
+
+		var res = await ApiClient.UpsertSpecialOfferStoreAsync(Content.CompanyId, Content.SpecialOfferId, body);
+		return res.IsSuccessStatusCode;
+	}
+
+	private async Task RemoveAsync(EditableRow row)
+	{
+		var confirm = await DialogService.ShowConfirmationAsync(
+			string.Format(L["RemoveConfirmBody"], row.StoreName),
+			L["Remove"], L["Cancel"], L["RemoveConfirmTitle"]);
+		if ((await confirm.Result).Cancelled) return;
+
+		_busy = true;
+		try
+		{
+			var token = await AuthProvider.GetTokenAsync();
+			ApiClient.SetToken(token);
+
+			var res = await ApiClient.RemoveSpecialOfferStoreAsync(
+				Content.CompanyId, Content.SpecialOfferId, row.StoreId);
+
+			if (!res.IsSuccessStatusCode)
+			{
+				ToastService.ShowError(L["RemoveFailed"]);
+				return;
+			}
+
+			_rows.Remove(row);
+			ToastService.ShowSuccess(string.Format(L["StoreRemoved"], row.StoreName));
+		}
+		finally
+		{
+			_busy = false;
+		}
+	}
+
+	private async Task CloseAsync()
+	{
+		if (DirtyCount > 0)
+		{
+			var confirm = await DialogService.ShowConfirmationAsync(
+				string.Format(L["DiscardConfirmBody"], DirtyCount),
+				L["Discard"], L["KeepEditing"], L["DiscardConfirmTitle"]);
+			if ((await confirm.Result).Cancelled) return;
+		}
+
+		await Dialog.CloseAsync();
+	}
+}

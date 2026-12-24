@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PageTitle" xml:space="preserve"><value>Offer package</value></data>
+  <data name="BackToOffers" xml:space="preserve"><value>Special offers</value></data>
+  <data name="NotFound" xml:space="preserve"><value>This package was not found.</value></data>
+  <data name="Stations" xml:space="preserve"><value>Stations &amp; stock</value></data>
+  <data name="StationsDialogTitle" xml:space="preserve"><value>Stations &amp; stock — {0}</value></data>
+  <data name="Subtitle" xml:space="preserve"><value>{0} options, member chooses one</value></data>
+  <data name="Last7" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="Last30" xml:space="preserve"><value>Last 30 days</value></data>
+  <data name="Last90" xml:space="preserve"><value>Last 90 days</value></data>
+  <data name="From" xml:space="preserve"><value>From</value></data>
+  <data name="To" xml:space="preserve"><value>To</value></data>
+  <data name="Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="RangeInvalid" xml:space="preserve"><value>Choose a range of up to 366 days with the start before the end.</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>Could not load the package report.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Status_Live" xml:space="preserve"><value>Live</value></data>
+  <data name="Status_Scheduled" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="Status_Ended" xml:space="preserve"><value>Ended</value></data>
+  <data name="Status_Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="Status_OutOfStock" xml:space="preserve"><value>Out of stock</value></data>
+  <data name="KpiPurchases" xml:space="preserve"><value>Qualifying purchases</value></data>
+  <data name="KpiPurchasesHint" xml:space="preserve"><value>Purchases in the range that unlocked the package. One purchase counts once, however many options it offered.</value></data>
+  <data name="KpiUsed" xml:space="preserve"><value>Redeemed</value></data>
+  <data name="KpiUsedHint" xml:space="preserve"><value>Qualifying purchases where the member redeemed one of the options.</value></data>
+  <data name="KpiTakeUp" xml:space="preserve"><value>Take-up</value></data>
+  <data name="KpiTakeUpHint" xml:space="preserve"><value>Redeemed ÷ (redeemed + expired). Purchases still open, voided or lost to another offer are excluded.</value></data>
+  <data name="NotEnoughData" xml:space="preserve"><value>Shown from 10 outcomes</value></data>
+  <data name="KpiFullChoice" xml:space="preserve"><value>Full choice</value></data>
+  <data name="KpiFullChoiceHint" xml:space="preserve"><value>Purchases where every current option was offered (none switched off or out of stock at that station).</value></data>
+  <data name="OfPurchases" xml:space="preserve"><value>{0} of {1} purchases</value></data>
+  <data name="KpiMembers" xml:space="preserve"><value>Members</value></data>
+  <data name="KpiCash" xml:space="preserve"><value>Cash collected</value></data>
+  <data name="KpiCashHint" xml:space="preserve"><value>What members paid for redeemed options, at the price when the coupon was issued.</value></data>
+  <data name="KpiNetCost" xml:space="preserve"><value>Net cost</value></data>
+  <data name="KpiNetCostHint" xml:space="preserve"><value>Product cost − cash collected. Not shown while any redeemed option has no unit cost.</value></data>
+  <data name="ProductCostSub" xml:space="preserve"><value>Product cost {0}</value></data>
+  <data name="CostUnknownCount" xml:space="preserve"><value>{0} redeemed without a known cost</value></data>
+  <data name="CostUnknownHint" xml:space="preserve"><value>Redeemed with no unit cost recorded. Set the unit cost on the offer for future coupons.</value></data>
+  <data name="KpiStock" xml:space="preserve"><value>Stock left</value></data>
+  <data name="OutcomeTitle" xml:space="preserve"><value>What happened to each qualifying purchase</value></data>
+  <data name="NoPurchases" xml:space="preserve"><value>No qualifying purchases in this range.</value></data>
+  <data name="Outcome_Used" xml:space="preserve"><value>Redeemed</value></data>
+  <data name="Outcome_Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Outcome_Lost" xml:space="preserve"><value>Another offer picked</value></data>
+  <data name="Outcome_Voided" xml:space="preserve"><value>Voided</value></data>
+  <data name="Outcome_Open" xml:space="preserve"><value>Still open</value></data>
+  <data name="ChoiceTitle" xml:space="preserve"><value>Which option members chose</value></data>
+  <data name="ColOption" xml:space="preserve"><value>Option</value></data>
+  <data name="ColOffered" xml:space="preserve"><value>Offered</value></data>
+  <data name="ColOfferedHint" xml:space="preserve"><value>Qualifying purchases where this option was available.</value></data>
+  <data name="ColChosen" xml:space="preserve"><value>Chosen</value></data>
+  <data name="ColShare" xml:space="preserve"><value>Choice share</value></data>
+  <data name="ColShareHint" xml:space="preserve"><value>Share of all redemptions in the package.</value></data>
+  <data name="ColCash" xml:space="preserve"><value>Cash</value></data>
+  <data name="ColCost" xml:space="preserve"><value>Product cost</value></data>
+  <data name="ColStock" xml:space="preserve"><value>Stock left</value></data>
+  <data name="ColUnavailable" xml:space="preserve"><value>Unavailable at</value></data>
+  <data name="ColUnavailableHint" xml:space="preserve"><value>Stations where this option is switched off or out of stock right now.</value></data>
+  <data name="UnitCostShort" xml:space="preserve"><value>cost</value></data>
+  <data name="FormerOption" xml:space="preserve"><value>No longer in the package</value></data>
+  <data name="StationsTitle" xml:space="preserve"><value>By station</value></data>
+  <data name="NoStations" xml:space="preserve"><value>No stations yet.</value></data>
+  <data name="ColStation" xml:space="preserve"><value>Station</value></data>
+  <data name="ColOptionsOff" xml:space="preserve"><value>Options unavailable</value></data>
+  <data name="ColOptionsOffHint" xml:space="preserve"><value>Options switched off or out of stock at this station right now.</value></data>
+  <data name="FootPurchase" xml:space="preserve"><value>A qualifying purchase is one receipt that unlocked the package; it is counted once, however many options it offered. Dates are Greek calendar dates.</value></data>
+  <data name="FootTakeUp" xml:space="preserve"><value>Take-up = redeemed ÷ (redeemed + expired), shown from 10 outcomes.</value></data>
+  <data name="FootLost" xml:space="preserve"><value>Another offer picked = the member redeemed a competing offer outside this package from the same purchase.</value></data>
+  <data name="FootCost" xml:space="preserve"><value>Costs use the unit cost recorded when each coupon was issued, so later price changes do not rewrite history.</value></data>
+</root>

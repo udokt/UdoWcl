@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="Redemptions" xml:space="preserve"><value>Redemptions</value></data>
+  <data name="PageSubtitle" xml:space="preserve"><value>Track coupon redemptions and reward usage across all stores</value></data>
+  <data name="Step1SelectRewardType" xml:space="preserve"><value>Step 1 — Select Reward Type</value></data>
+  <data name="Tier" xml:space="preserve"><value>Tier:</value></data>
+  <data name="ForAll" xml:space="preserve"><value>For all</value></data>
+  <data name="ShowUniversalTier" xml:space="preserve"><value>Show universal reward types</value></data>
+  <data name="ShowTierFormat" xml:space="preserve"><value>Show {0} tier</value></data>
+
+  <data name="KpiTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="KpiIssued" xml:space="preserve"><value>Issued</value></data>
+  <data name="KpiUsed" xml:space="preserve"><value>Used</value></data>
+  <data name="KpiExpiredCancelled" xml:space="preserve"><value>Expired / Cancelled</value></data>
+
+  <data name="FilterSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="FilterSearchPlaceholder" xml:space="preserve"><value>Store, member, coupon...</value></data>
+  <data name="FilterStore" xml:space="preserve"><value>Store</value></data>
+  <data name="FilterAllStores" xml:space="preserve"><value>All stores</value></data>
+  <data name="FilterReward" xml:space="preserve"><value>Reward</value></data>
+  <data name="FilterAllRewards" xml:space="preserve"><value>All rewards</value></data>
+  <data name="FilterFrom" xml:space="preserve"><value>From</value></data>
+  <data name="FilterTo" xml:space="preserve"><value>To</value></data>
+  <data name="FilterStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="FilterAllStatuses" xml:space="preserve"><value>All statuses</value></data>
+  <data name="ClearAllFilters" xml:space="preserve"><value>Clear all filters</value></data>
+  <data name="Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="SearchRedemptions" xml:space="preserve"><value>Search redemptions</value></data>
+  <data name="FilterByStore" xml:space="preserve"><value>Filter by store</value></data>
+  <data name="FilterByRewardName" xml:space="preserve"><value>Filter by reward name</value></data>
+  <data name="FilterFromDate" xml:space="preserve"><value>Filter from date</value></data>
+  <data name="FilterToDate" xml:space="preserve"><value>Filter to date</value></data>
+  <data name="FilterByStatus" xml:space="preserve"><value>Filter by status</value></data>
+
+  <data name="NoRedemptionsFound" xml:space="preserve"><value>No redemptions found</value></data>
+  <data name="TryAdjustingFilters" xml:space="preserve"><value>Try adjusting the search or date filters, or check if any coupons have been issued for this reward.</value></data>
+  <data name="NoTierCoupons" xml:space="preserve"><value>No coupons have been issued for this tier reward yet.</value></data>
+
+  <data name="RedemptionList" xml:space="preserve"><value>Redemption List</value></data>
+  <data name="Result" xml:space="preserve"><value>result</value></data>
+  <data name="Results" xml:space="preserve"><value>results</value></data>
+  <data name="IssuedCoupons" xml:space="preserve"><value>Issued Coupons</value></data>
+  <data name="Coupon" xml:space="preserve"><value>coupon</value></data>
+  <data name="Coupons" xml:space="preserve"><value>coupons</value></data>
+
+  <data name="CouponCode" xml:space="preserve"><value>Coupon Code</value></data>
+  <data name="MemberPhone" xml:space="preserve"><value>Member Phone</value></data>
+  <data name="Member" xml:space="preserve"><value>Member</value></data>
+  <data name="Store" xml:space="preserve"><value>Store</value></data>
+  <data name="Reward" xml:space="preserve"><value>Reward</value></data>
+  <data name="DateUsed" xml:space="preserve"><value>Date Used</value></data>
+  <data name="ValueEuro" xml:space="preserve"><value>€ Value</value></data>
+  <data name="Points" xml:space="preserve"><value>Points</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="DateIssued" xml:space="preserve"><value>Date Issued</value></data>
+  <data name="RewardName" xml:space="preserve"><value>Reward Name</value></data>
+  <data name="Dash" xml:space="preserve"><value>—</value></data>
+
+  <data name="MarkUsed" xml:space="preserve"><value>Mark Used</value></data>
+  <data name="MarkAsUsed" xml:space="preserve"><value>Mark as used</value></data>
+  <data name="PrintAuditReport" xml:space="preserve"><value>Print audit report</value></data>
+  <data name="RegistrationStore" xml:space="preserve"><value>Registration store</value></data>
+  <data name="FilterUsage" xml:space="preserve"><value>Used</value></data>
+  <data name="UsageUsed" xml:space="preserve"><value>Used</value></data>
+  <data name="UsageNotUsed" xml:space="preserve"><value>Not used</value></data>
+  <data name="FilterAllCoupons" xml:space="preserve"><value>All coupons</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="CancelRedemption" xml:space="preserve"><value>Cancel redemption</value></data>
+
+  <data name="SelectRewardTypeTitle" xml:space="preserve"><value>Select a reward type to continue</value></data>
+  <data name="SelectRewardTypeSub" xml:space="preserve"><value>Choose a reward type from the selector above to view its redemption history and analytics.</value></data>
+
+  <data name="FailedToLoadRedemptions" xml:space="preserve"><value>Failed to load redemptions.</value></data>
+  <data name="MarkedAsUsed" xml:space="preserve"><value>Marked as used.</value></data>
+  <data name="MarkUsedNoStore" xml:space="preserve"><value>Cannot mark as used: no store is associated with this coupon. Open order tracking and set a store first.</value></data>
+  <data name="CouldNotMarkAsUsed" xml:space="preserve"><value>Could not mark as used.</value></data>
+  <data name="CancelThisRedemption" xml:space="preserve"><value>Cancel this redemption? Points are not returned.</value></data>
+  <data name="CancelRedemptionTitle" xml:space="preserve"><value>Cancel Redemption</value></data>
+  <data name="Keep" xml:space="preserve"><value>Keep</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="RedemptionCancelled" xml:space="preserve"><value>Redemption cancelled.</value></data>
+  <data name="CouldNotCancelRedemption" xml:space="preserve"><value>Could not cancel redemption.</value></data>
+
+  <data name="Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Issued" xml:space="preserve"><value>Issued</value></data>
+  <data name="Used" xml:space="preserve"><value>Used</value></data>
+  <data name="Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+<data name="ReportTitle" xml:space="preserve"><value>Redemption Audit Report</value></data>
+<data name="Vat" xml:space="preserve"><value>VAT</value></data>
+<data name="ConfirmationId" xml:space="preserve"><value>Confirmation</value></data>
+<data name="SectionMember" xml:space="preserve"><value>Member</value></data>
+<data name="MemberFullName" xml:space="preserve"><value>Full Name</value></data>
+<data name="SectionCoupon" xml:space="preserve"><value>Coupon</value></data>
+<data name="SectionOtpEvidence" xml:space="preserve"><value>OTP Verification Evidence</value></data>
+<data name="SmsSentAt" xml:space="preserve"><value>SMS Sent At</value></data>
+<data name="ConfirmedAt" xml:space="preserve"><value>Confirmed At</value></data>
+<data name="ProviderMessageId" xml:space="preserve"><value>Provider Message ID</value></data>
+<data name="SectionPointsLedger" xml:space="preserve"><value>Points Ledger</value></data>
+<data name="PointsBefore" xml:space="preserve"><value>Points Before</value></data>
+<data name="PointsAfter" xml:space="preserve"><value>Points After</value></data>
+<data name="SectionRedemptionLifecycle" xml:space="preserve"><value>Redemption Lifecycle</value></data>
+<data name="IssuedAt" xml:space="preserve"><value>Issued At</value></data>
+<data name="UsedAt" xml:space="preserve"><value>Used At</value></data>
+<data name="ExpiresAt" xml:space="preserve"><value>Expires At</value></data>
+<data name="FootnoteText" xml:space="preserve"><value>This document is generated from an immutable tax-audit evidence record created at the moment the member's OTP verification code was sent and confirmed, in accordance with loyalty programme record-keeping requirements.</value></data>
+<data name="PdfFailed" xml:space="preserve"><value>Could not create the PDF.</value></data>
+<data name="DownloadPdf" xml:space="preserve"><value>Download PDF</value></data>
+</root>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+           xmlns:loc="clr-namespace:UdoWcl.MobileApp.Helpers"
+             xmlns:vm="clr-namespace:UdoWcl.MobileApp.ViewModels"
+             xmlns:res="clr-namespace:UdoWcl.MobileApp.Resources.Strings"
+             x:Class="UdoWcl.MobileApp.Pages.DeleteAccountPage"
+             x:DataType="vm:DeleteAccountViewModel"
+             Title="{loc:Translate DeleteAccount_Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="20">
+
+            <!-- Already pending banner -->
+            <Border IsVisible="{Binding IsPendingDeletion}"
+                    BackgroundColor="#FFF3CD"
+                    Stroke="#FFC107"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 10"
+                    Padding="16">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{loc:Translate DeleteAccount_PendingTitle}"
+                           FontAttributes="Bold"
+                           FontSize="16"
+                           TextColor="#856404"/>
+                    <Label FontSize="14"
+                           TextColor="#856404">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{loc:Translate DeleteAccount_PendingPre}"/>
+                                <Span Text="{Binding ScheduledForText}" FontAttributes="Bold"/>
+                                <Span Text="{loc:Translate DeleteAccount_PendingPost}"/>
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label Text="{loc:Translate DeleteAccount_PendingHint}"
+                           FontSize="13"
+                           TextColor="#856404"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Warning card (shown when not yet pending) -->
+            <Border IsVisible="{Binding IsPendingDeletion, Converter={StaticResource BoolNegConverter}}"
+                    BackgroundColor="#FDECEA"
+                    Stroke="#F44336"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 10"
+                    Padding="16">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{loc:Translate DeleteAccount_WarningTitle}"
+                           FontAttributes="Bold"
+                           FontSize="16"
+                           TextColor="#B71C1C"/>
+                    <Label FontSize="14" TextColor="#C62828">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{loc:Translate DeleteAccount_WarnBullet1Pre}"/>
+                                <Span Text="{loc:Translate DeleteAccount_WarnBullet1Bold}" FontAttributes="Bold"/>
+                                <Span Text="{loc:Translate DeleteAccount_WarnBulletsMid}"/>
+                                <Span Text="{loc:Translate DeleteAccount_WarnDaysBold}" FontAttributes="Bold"/>
+                                <Span Text="{loc:Translate DeleteAccount_WarnBulletsEnd}"/>
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Contact info -->
+            <Border IsVisible="{Binding IsPendingDeletion, Converter={StaticResource BoolNegConverter}}"
+                    Style="{StaticResource Card}"
+                    Padding="16">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{loc:Translate DeleteAccount_ContactHint}"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"/>
+                    <Label Text="{Binding SupportEmail, StringFormat='📧  {0}'}"
+                           IsVisible="{Binding HasSupportEmail}"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"/>
+                    <Label Text="{Binding SupportPhone, StringFormat='📞  {0}'}"
+                           IsVisible="{Binding HasSupportPhone}"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Action button -->
+            <Button IsVisible="{Binding IsPendingDeletion, Converter={StaticResource BoolNegConverter}}"
+                    Text="{loc:Translate DeleteAccount_ActionButton}"
+                    BackgroundColor="#D32F2F"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="10"
+                    HeightRequest="50"
+                    IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNegConverter}}"
+                    Command="{Binding RequestDeletionCommand}"
+                    Margin="0,8,0,0"/>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="{StaticResource Accent}"
+                               HorizontalOptions="Center"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

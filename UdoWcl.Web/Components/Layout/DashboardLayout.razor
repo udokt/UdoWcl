@@ -1,0 +1,172 @@
+@inherits LayoutComponentBase
+@using System.Net.Http.Json
+@inject CompanyContext CompanyCtx
+@inject UdoWclApiClient ApiClient
+
+@if (_loading)
+{
+    <div class="auth-loading">
+        <FluentProgressRing />
+    </div>
+}
+else if (_authenticated)
+{
+    <FluentLayout Class="admin-shell">
+        <FluentHeader Class="app-header">
+
+            <img src="udo_logo.svg" alt="udo" style="border-radius: 3px;" height="43" />
+
+            <FluentSpacer />
+
+            @* ── PlatformAdmin company picker ── *@
+            @if (_isPlatformAdmin)
+            {
+                <FluentSelect TOption="CompanyOption"
+                              Items="@_companies"
+                              OptionValue="@(c => c.Id.ToString())"
+                              OptionText="@(c => c.Name)"
+                              Value="@(_selectedCompanyId?.ToString() ?? string.Empty)"
+                              ValueChanged="@OnCompanySelectedAsync"
+                              Placeholder="— Select company —"
+                              Style="min-width:200px;margin-right:12px" />
+            }
+            else if (CompanyCtx.IsSet)
+            {
+                <span style="margin-right:12px;opacity:0.8;font-size:0.9rem">@CompanyCtx.CompanyName</span>
+            }
+
+            <span class="header-user">@_userName</span>
+            <LanguageSwitcher />
+            <FluentButton Appearance="Appearance.Stealth" OnClick="LogoutAsync" title="Sign out">
+                <FluentIcon Value="@(new Icons.Regular.Size20.SignOut())" />
+            </FluentButton>
+        </FluentHeader>
+
+        <FluentStack Class="main" Orientation="Orientation.Horizontal" Width="100%">
+            <NavMenu />
+            <FluentBodyContent Class="body-content">
+                <div class="content">
+                    @Body
+                </div>
+            </FluentBodyContent>
+        </FluentStack>
+
+        <FluentFooter>
+            <span>© @DateTime.Now.Year udo</span>
+        </FluentFooter>
+    </FluentLayout>
+    <FluentDialogProvider />
+    <FluentToastProvider />
+    <FluentTooltipProvider />
+}
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    [Inject] private JwtAuthStateProvider AuthProvider { get; set; } = default!;
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private bool   _loading          = true;
+    private bool   _authenticated    = false;
+    private bool   _isPlatformAdmin  = false;
+    private string? _userName;
+    private int?   _selectedCompanyId;
+    private List<CompanyOption> _companies = [];
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        _authenticated   = state.User.Identity?.IsAuthenticated == true;
+        _userName        = state.User.Identity?.Name;
+        _isPlatformAdmin = state.User.IsInRole("PlatformAdmin");
+
+        if (!_authenticated)
+        {
+            _loading = false;
+            Navigation.NavigateTo("/login", forceLoad: false);
+            return;
+        }
+
+        if (state.User.IsInRole("Accounts"))
+        {
+            Navigation.NavigateTo("/creditnotes", forceLoad: false);
+            return;
+        }
+
+        _loading = false;
+
+        if (_isPlatformAdmin)
+        {
+            var token = await AuthProvider.GetTokenAsync();
+            ApiClient.SetToken(token);
+            await LoadCompaniesAsync();
+        }
+        else
+        {
+            // Operator — read companyId from JWT and set context
+            var claim = state.User.FindFirst("companyId") ?? state.User.FindFirst("CompanyId");
+            if (claim is not null && int.TryParse(claim.Value, out var cid) && cid > 0)
+            {
+                var name = state.User.FindFirst("companyName")?.Value;
+                CompanyCtx.Set(cid, name);
+            }
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task LoadCompaniesAsync()
+    {
+        var res = await ApiClient.GetCompaniesAsync();
+        if (res.IsSuccessStatusCode)
+        {
+            var wrapper = await res.Content.ReadFromJsonAsync<ApiWrapper<List<CompanyOption>>>();
+            _companies = wrapper?.Data ?? [];
+
+            // Restore previously selected company (e.g. after navigation)
+            if (!CompanyCtx.IsSet && _companies.Count > 0)
+            {
+                // Don't auto-select — let admin choose
+            }
+            else if (CompanyCtx.IsSet)
+            {
+                _selectedCompanyId = CompanyCtx.CompanyId;
+            }
+        }
+    }
+
+    private Task OnCompanySelectedAsync(string? value)
+    {
+        if (int.TryParse(value, out var id) && id > 0)
+        {
+            var company = _companies.FirstOrDefault(c => c.Id == id);
+            _selectedCompanyId = id;
+            CompanyCtx.Set(id, company?.Name);
+        }
+        else
+        {
+            _selectedCompanyId = null;
+            CompanyCtx.Clear();
+        }
+        return Task.CompletedTask;
+    }
+
+    private async Task LogoutAsync()
+    {
+        CompanyCtx.Clear();
+        await AuthProvider.MarkLoggedOutAsync();
+        Navigation.NavigateTo("/login", forceLoad: true);
+    }
+
+    private record CompanyOption(int Id, string Name, string VatNumber, string Email,
+        string Phone, string? LogoUrl, string? ProgramName, bool IsActive, int StoreCount);
+    private record ApiWrapper<T>(T? Data);
+}
+

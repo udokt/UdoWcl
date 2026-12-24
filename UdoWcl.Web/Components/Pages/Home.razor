@@ -1,0 +1,367 @@
+@page "/"
+@page "/dashboard"
+@layout DashboardLayout
+@using System.Globalization
+@using System.Net.Http.Json
+@using UdoWcl.Web.Models
+@using UdoWcl.Web.Auth
+@using UdoWcl.Web.Services
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject CompanyContext CompanyCtx
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.Home> L
+
+<PageTitle>@string.Format("{0} - udo", L["Dashboard"])</PageTitle>
+
+<header class="dash-head">
+    <div>
+        <h2>@L["Dashboard"]</h2>
+        @if (_overview is not null && !_isCashier)
+        {
+            <div class="dash-meta">
+                <span>@RangeText</span>
+                @if (_overview.IsProvisional)
+                {
+                    <span class="dash-provisional" title="@ProvisionalTitle()">
+                        @string.Format(L["FinalOn"], _overview.FinalOn.ToString("d", Culture))
+                        @if (_overview.PendingReceipts > 0)
+                        {
+                            <text> � @string.Format(L["PendingShort"], _overview.PendingReceipts.ToString("N0"))</text>
+                        }
+                    </span>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="dash-meta">@L["WelcomeBack"]</div>
+        }
+    </div>
+
+    @if (_overview is not null && !_isCashier)
+    {
+        <div class="dash-periods" role="group" aria-label="@L["Period"]">
+            @foreach (var period in Periods)
+            {
+                <button type="button" class="dash-period @(_period == period ? "is-on" : null)"
+                        aria-pressed="@(_period == period ? "true" : "false")"
+                        @onclick="() => SelectPeriod(period)">
+                    @PeriodLabel(period)
+                </button>
+            }
+        </div>
+    }
+</header>
+
+@if (_loading)
+{
+    <div class="dash-body" aria-busy="true" aria-label="@L["Loading"]">
+        <div class="dash-grid dash-grid--hero">
+            <div class="dash-card dash-card--hero skel"></div>
+            <div class="dash-card dash-card--hero skel"></div>
+        </div>
+        <div class="dash-grid dash-grid--secondary">
+            <div class="dash-card skel"></div>
+            <div class="dash-card skel"></div>
+        </div>
+    </div>
+}
+else if (_isCashier)
+{
+    <div class="dash-grid dash-grid--hero">
+        <article class="dash-card dash-card--hero">
+            <span class="dash-eyebrow">@L["MyRegistrations"]</span>
+            <span class="dash-value dash-value--xl">@totalMembers</span>
+        </article>
+    </div>
+}
+else if (_companyId <= 0)
+{
+    <div class="dash-empty">
+        <p>@L["SelectCompany"]</p>
+        <FluentAnchor Href="/companies" Appearance="Appearance.Accent">@L["GoToCompanies"]</FluentAnchor>
+    </div>
+}
+else if (_overview is null)
+{
+    <div class="dash-empty">
+        <p>@L["LoadFailed"]</p>
+        <FluentButton Appearance="Appearance.Accent" OnClick="RetryAsync">@L["Retry"]</FluentButton>
+    </div>
+}
+else
+{
+    var o = _overview;
+    <div class="dash-body @(_refreshing ? "is-refreshing" : null)" aria-busy="@(_refreshing ? "true" : "false")">
+        <section class="dash-grid dash-grid--hero">
+            <article class="dash-card dash-card--hero">
+                <div class="dash-card-head">
+                    <span class="dash-eyebrow">@L["MemberSales"]</span>
+                    <a class="dash-link" href="/receipts">@L["Receipts"] ></a>
+                </div>
+                <div class="dash-figure">
+                    <span class="dash-value dash-value--xl">@o.MemberSales.Current.ToString("C0", Euro)</span>
+                    <DeltaBadge Value="@Change(o.MemberSales.Current, o.MemberSales.Previous)" />
+                </div>
+                <div class="dash-caption">@L["MemberSalesHint"]</div>
+                <div class="dash-sub">
+                    <span class="dash-sub-label" title="@L["TransactionsHint"]">@L["Transactions"]</span>
+                    <span class="dash-sub-value">@o.QualifyingTransactions.Current.ToString("N0")</span>
+                    <DeltaBadge Value="@Change(o.QualifyingTransactions.Current, o.QualifyingTransactions.Previous)" />
+                </div>
+            </article>
+
+            <article class="dash-card dash-card--hero">
+                <div class="dash-card-head">
+                    <span class="dash-eyebrow">@L["RegisteredMembers"]</span>
+                    <a class="dash-link" href="@($"/companies/{_companyId}/members")">@L["Members"] ></a>
+                </div>
+                <div class="dash-figure">
+                    <span class="dash-value dash-value--xl">@o.RegisteredMembers.ToString("N0")</span>
+                </div>
+                <div class="dash-caption">@L["RegisteredMembersHint"]</div>
+                <div class="dash-sub">
+                    <span class="dash-sub-label">@L["NewRegistrations"]</span>
+                    <span class="dash-sub-value">@o.NewRegistrations.Current.ToString("N0")</span>
+                    <DeltaBadge Value="@Change(o.NewRegistrations.Current, o.NewRegistrations.Previous)" />
+                </div>
+            </article>
+        </section>
+
+        <section class="dash-grid dash-grid--secondary">
+            <article class="dash-card">
+                <div class="dash-card-head">
+                    <span class="dash-eyebrow">@L["PointsEconomy"]</span>
+                    <a class="dash-link" href="@($"/companies/{_companyId}/redemptions")">@L["Redemptions"] ></a>
+                </div>
+                <div class="dash-points">
+                    <div class="dash-stat">
+                        <span class="dash-sub-label">@L["PointsIssued"]</span>
+                        <div class="dash-figure">
+                            <span class="dash-value">@o.PointsIssued.Current.ToString("N0")</span>
+                            <DeltaBadge Value="@Change(o.PointsIssued.Current, o.PointsIssued.Previous, neutral: true)" />
+                        </div>
+                        <span class="dash-caption">@L["PointsIssuedHint"]</span>
+                    </div>
+                    <div class="dash-stat">
+                        <span class="dash-sub-label">@L["PointsRedeemed"]</span>
+                        <div class="dash-figure">
+                            <span class="dash-value">@o.PointsRedeemed.Current.ToString("N0")</span>
+                            <DeltaBadge Value="@Change(o.PointsRedeemed.Current, o.PointsRedeemed.Previous, neutral: true)" />
+                        </div>
+                    </div>
+                    <div class="dash-stat">
+                        <span class="dash-sub-label">@L["IssuedMinusRedeemed"]</span>
+                        <div class="dash-figure">
+                            <span class="dash-value">@((o.PointsIssued.Current - o.PointsRedeemed.Current).ToString("+#,0;-#,0;0", Culture))</span>
+                        </div>
+                        <span class="dash-caption">@L["IssuedMinusRedeemedHint"]</span>
+                    </div>
+                </div>
+            </article>
+
+            <button type="button" class="dash-card dash-card--action" aria-haspopup="dialog"
+                    @onclick="OpenRejectionDetailsAsync">
+                <span class="dash-card-head">
+                    <span class="dash-eyebrow">@L["RejectionRate"]</span>
+                    <span class="dash-chevron" aria-hidden="true">></span>
+                </span>
+                <span class="dash-figure">
+                    <span class="dash-value">@Rate(o.ReceiptRejection.RatePercent)</span>
+                    <DeltaBadge Value="@RateChange()" />
+                </span>
+                <span class="dash-link">@L["ViewDetails"]</span>
+            </button>
+        </section>
+    </div>
+}
+
+@code {
+    private static readonly string[] Periods = ["last-month", "this-month", "last-7-days", "last-30-days"];
+    private static readonly CultureInfo Euro = CultureInfo.GetCultureInfo("el-GR");
+
+    private bool _loading = true;
+    private bool _refreshing;
+    private bool _isCashier;
+    private int _companyId;
+    private string _period = "last-month";
+    private string totalMembers = "-";
+    private DashboardOverviewModel? _overview;
+
+    private CultureInfo Culture => CultureInfo.CurrentUICulture;
+
+    private string RangeText => _overview is null
+        ? string.Empty
+        : $"{_overview.FirstDay.ToString("d", Culture)} - {_overview.LastDay.ToString("d", Culture)}";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        _isCashier = state.User.IsInRole("CashierPos");
+        _companyId = await GetCompanyIdAsync();
+        if (_companyId <= 0)
+        {
+            _loading = false;
+            StateHasChanged();
+            return;
+        }
+
+        if (_isCashier)
+            await LoadCashierDashboardAsync(await GetCashierStoreIdAsync());
+        else
+            _overview = await FetchOverviewAsync(_period);
+
+        _loading = false;
+        StateHasChanged();
+    }
+
+    private async Task<int> GetCompanyIdAsync()
+    {
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        var claim = state.User.FindFirst("companyId");
+        if (int.TryParse(claim?.Value, out var id) && id > 0)
+            return id;
+        return CompanyCtx.CompanyId;
+    }
+
+    private async Task<int> GetCashierStoreIdAsync()
+    {
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        var claim = state.User.FindFirst("storeId");
+        int.TryParse(claim?.Value, out var id);
+        return id;
+    }
+
+    private async Task LoadCashierDashboardAsync(int storeId)
+    {
+        if (storeId <= 0) return;
+        var sr = await ApiClient.GetStoreStatsAsync(_companyId, storeId);
+        if (!sr.IsSuccessStatusCode) return;
+        var sw = await sr.Content.ReadFromJsonAsync<ApiResponse<StoreStatsDto>>();
+        if (sw?.Data is not null)
+            totalMembers = sw.Data.MembersRegistered.ToString("N0");
+    }
+
+    private async Task SelectPeriod(string period)
+    {
+        if (_period == period || _refreshing) return;
+        var previous = _period;
+        _period = period;
+        _refreshing = true;
+        var overview = await FetchOverviewAsync(period);
+        if (overview is null)
+        {
+            _period = previous;
+            ToastService.ShowError(L["LoadFailed"]);
+        }
+        else
+        {
+            _overview = overview;
+        }
+        _refreshing = false;
+    }
+
+    private async Task RetryAsync()
+    {
+        _loading = true;
+        StateHasChanged();
+        _overview = await FetchOverviewAsync(_period);
+        _loading = false;
+    }
+
+    private async Task<DashboardOverviewModel?> FetchOverviewAsync(string period)
+    {
+        try
+        {
+            var response = await ApiClient.GetDashboardOverviewAsync(_companyId, period);
+            if (!response.IsSuccessStatusCode) return null;
+            var wrapper = await response.Content.ReadFromJsonAsync<ApiResponse<DashboardOverviewModel>>();
+            return wrapper?.Data;
+        }
+        catch (HttpRequestException)
+        {
+            return null;
+        }
+    }
+
+    private async Task OpenRejectionDetailsAsync()
+    {
+        if (_overview is null || _refreshing) return;
+        var rate = _overview.ReceiptRejection;
+        await DialogService.ShowPanelAsync<RejectionDetailsPanel>(
+            new RejectionDetailsPanel.Model(rate, RangeText, Rate(rate.RatePercent), RateChange()),
+            new DialogParameters
+            {
+                Title = L["RejectionRate"],
+                Width = "min(460px, 100vw)",
+                TrapFocus = true,
+                Modal = true
+            });
+    }
+
+    private string ProvisionalTitle()
+    {
+        var note = string.Format(L["ProvisionalNote"], _overview!.FinalOn.ToString("d", Culture));
+        return _overview.PendingReceipts > 0
+            ? note + " " + string.Format(L["PendingReceipts"], _overview.PendingReceipts.ToString("N0"))
+            : note;
+    }
+
+    private string PeriodLabel(string period) => period switch
+    {
+        "this-month" => L["ThisMonth"],
+        "last-7-days" => L["Last7Days"],
+        "last-30-days" => L["Last30Days"],
+        _ => L["LastMonth"]
+    };
+
+    /// <summary>
+    /// Compact change versus the previous period. Higher is treated as good unless <paramref name="neutral"/>
+    /// is set - used for points, where more issued means more cost and fewer redeemed is not clearly bad.
+    /// </summary>
+    private DashboardDelta? Change(decimal current, decimal previous, bool neutral = false)
+    {
+        var change = current - previous;
+        if (change == 0 && previous == 0) return null;
+        var text = previous == 0
+            ? change.ToString("+#,0;-#,0;0", Culture)
+            : $"{Arrow(change)} {Math.Abs(change / previous * 100m).ToString("0.#", Culture)}%";
+        var tone = neutral || change == 0 ? "neutral" : change > 0 ? "good" : "bad";
+        return new DashboardDelta(text, tone, FormatDelta(change, previous));
+    }
+
+    private static string Arrow(decimal change) => change > 0 ? "?" : change < 0 ? "?" : "?";
+
+    private string FormatDelta(decimal change, decimal previous)
+    {
+        var signed = change.ToString("+#,0;-#,0;0", Culture);
+        if (previous == 0) return $"{signed} � {L["VsPrevious"]}";
+        var pct = change / previous * 100m;
+        return $"{signed} ({pct.ToString("+0.#;-0.#;0", Culture)}%) � {L["VsPrevious"]}";
+    }
+
+    private string Rate(decimal? percent) =>
+        percent is null ? L["NoScans"] : percent.Value.ToString("0.#", Culture) + "%";
+
+    /// <summary>Rejection rate change in percentage points; a fall is good.</summary>
+    private DashboardDelta? RateChange()
+    {
+        if (_overview?.ReceiptRejection.RatePercent is not decimal current
+            || _overview.ReceiptRejection.PreviousRatePercent is not decimal previous)
+            return null;
+        var change = current - previous;
+        var tone = change < 0 ? "good" : change > 0 ? "bad" : "neutral";
+        return new DashboardDelta(
+            $"{Arrow(change)} {Math.Abs(change).ToString("0.0", Culture)} {L["PercentagePoints"]}",
+            tone,
+            $"{change.ToString("+0.0;-0.0;0.0", Culture)} {L["PercentagePoints"]} � {L["VsPrevious"]}");
+    }
+}

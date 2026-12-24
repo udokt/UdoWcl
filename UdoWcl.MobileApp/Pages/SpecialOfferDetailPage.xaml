@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:loc="clr-namespace:UdoWcl.MobileApp.Helpers"
+             xmlns:vm="clr-namespace:UdoWcl.MobileApp.ViewModels"
+             xmlns:helpers="clr-namespace:UdoWcl.MobileApp.Helpers"
+             x:Class="UdoWcl.MobileApp.Pages.SpecialOfferDetailPage"
+             x:DataType="vm:SpecialOfferDetailViewModel"
+             Title="{loc:Translate SpecialOffer_Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="18" Padding="20,20,20,32">
+
+            <!-- ====== HERO ====== -->
+            <Border StrokeShape="RoundRectangle 18" StrokeThickness="0" Padding="18,20"
+                    BackgroundColor="{StaticResource Primary}">
+                <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <Label Text="{x:Static helpers:FluentIcons.Ticket}" FontFamily="FluentIcons"
+                           FontSize="34" TextColor="White" HorizontalOptions="Center"/>
+                    <Label Text="{loc:Translate SpecialOffer_Unlocked}" FontSize="11"
+                           FontAttributes="Bold" CharacterSpacing="1.2"
+                           TextColor="{StaticResource OverlayText}" HorizontalOptions="Center"/>
+                    <Label Text="{Binding ExpiryText}" FontSize="13" TextColor="White"
+                           HorizontalOptions="Center"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ====== CHOOSE-ONE NOTE (only when there is a choice) ====== -->
+            <Label Text="{loc:Translate SpecialOffer_ChooseOneNote}"
+                   IsVisible="{Binding HasMultipleOptions}"
+                   FontSize="13"
+                   TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}"/>
+
+            <!-- ====== OPTIONS ====== -->
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Options}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SpecialOfferOptionItem">
+                        <Border StrokeShape="RoundRectangle 14" StrokeThickness="1"
+                                Stroke="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                                Padding="0">
+                            <VerticalStackLayout Spacing="0">
+                                <Grid HeightRequest="180" IsVisible="{Binding HasImage}" IsClippedToBounds="True">
+                                    <Image Aspect="AspectFill" VerticalOptions="Fill" HorizontalOptions="Fill">
+                                        <Image.Source>
+                                            <UriImageSource Uri="{Binding ImageUrl}"
+                                                            CachingEnabled="True" CacheValidity="1:00:00"/>
+                                        </Image.Source>
+                                    </Image>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="14,12">
+                                    <VerticalStackLayout Grid.Column="0" Spacing="4" VerticalOptions="Center">
+                                        <Label Text="{Binding ProductName}" FontSize="15" FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"/>
+                                        <Label Text="{Binding ProductDescription}" FontSize="13"
+                                               IsVisible="{Binding HasProductDescription}"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}"/>
+                                        <Label Text="{Binding Description}" FontSize="13"
+                                               IsVisible="{Binding HasDescription}"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}"/>
+                                        <!--<Label Text="{Binding OfferName}" FontSize="12"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}"/>-->
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="1" Text="{Binding CashPrice}" FontSize="18"
+                                           FontAttributes="Bold" TextColor="{StaticResource Primary}"
+                                           VerticalOptions="Start"/>
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <!-- ====== STORE ====== -->
+            <Border StrokeShape="RoundRectangle 14" StrokeThickness="1"
+                    Stroke="{AppThemeBinding Light={StaticResource DividerLight}, Dark={StaticResource DividerDark}}"
+                    Padding="14,12">
+                <VerticalStackLayout Spacing="3">
+                    <Label Text="{loc:Translate SpecialOffer_OnlyAt}" FontSize="11" FontAttributes="Bold"
+                           CharacterSpacing="1.1"
+                           TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}"/>
+                    <Label Text="{Binding StoreName}" FontSize="15" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"/>
+                    <Label Text="{Binding StoreAddress}" FontSize="12"
+                           IsVisible="{Binding HasStoreAddress}"
+                           TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ====== HOW IT WORKS — no redeem button by design ====== -->
+            <Border StrokeShape="RoundRectangle 14" StrokeThickness="0" Padding="14,12"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceElevatedDark}}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{loc:Translate SpecialOffer_ShowToCashier}" FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"/>
+                    <Label Text="{loc:Translate SpecialOffer_CashierCompletes}" FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}"/>
+                    <Label Text="{loc:Translate SpecialOffer_PayCash}" FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}"/>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

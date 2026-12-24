@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.0",
+  "style": "marketing",
+  "idScheme": "FEAT-XXX",
+  "features": [
+    {
+      "id": "FEAT-001",
+      "name": "Earn Points by Scanning a Receipt",
+      "purpose": "Customer earns loyalty points automatically by scanning a real purchase receipt.",
+      "actors": ["Member"],
+      "availableIn": ["MobileApp"],
+      "customerSteps": ["Make a purchase", "Scan the receipt in the app", "Platform validates the receipt", "Points credited instantly"],
+      "valueDelivered": "Effortless rewards with no manual entry, encouraging repeat visits.",
+      "fraudProtection": ["Only validated receipts earn points", "Each receipt used only once", "Daily receipt limit", "Low-value receipt daily limit", "Old receipts rejected", "Blacklisted businesses blocked", "Only registered stores"],
+      "retailerConfigurable": ["Points per euro", "Points per litre", "Minimum receipt value", "Max receipts per day", "Max receipt age", "Low-value threshold and daily limit", "Rounding mode"],
+      "onSuccess": "Points credited and visible immediately.",
+      "onFailure": "Customer told why (already used, too old, over limit, ineligible store) and no points given.",
+      "relatedFeatures": ["FEAT-002", "FEAT-005", "FEAT-011"],
+      "businessRules": ["BR-001", "BR-002", "BR-003", "BR-004", "BR-005", "BR-006", "BR-007", "BR-008", "BR-020", "BR-021"],
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "FEAT-002",
+      "name": "Redeem Points for Rewards and Coupons",
+      "purpose": "Customer exchanges accumulated points for rewards or discount coupons.",
+      "actors": ["Member"],
+      "availableIn": ["MobileApp"],
+      "customerSteps": ["Browse rewards", "Choose a reward and confirm", "Points deducted and coupon issued"],
+      "valueDelivered": "A satisfying pay-off that keeps customers engaged and returning.",
+      "protection": ["Protected against double-spending", "Minimum points required before redeeming"],
+      "retailerConfigurable": ["Minimum points to redeem", "Redemption step size", "Value per point", "Reward and coupon catalogue"],
+      "onSuccess": "Reward or coupon issued and balance reduced.",
+      "onFailure": "If not enough points, redemption declined and balance unchanged.",
+      "relatedFeatures": ["FEAT-001", "FEAT-007", "FEAT-005"],
+      "businessRules": ["BR-030", "BR-031", "BR-032"],
+      "confidence": "Confirmed"
+    }
+  ],
+  "plannedFeatures": [
+    { "id": "FEAT-003", "name": "Join and Sign In (one-time code)", "status": "planned" },
+    { "id": "FEAT-004", "name": "Points Earning Rules", "status": "planned" },
+    { "id": "FEAT-005", "name": "Loyalty Tiers", "status": "planned" },
+    { "id": "FEAT-006", "name": "Targeted Campaigns and Results", "status": "planned" },
+    { "id": "FEAT-007", "name": "Special Offers", "status": "planned" },
+    { "id": "FEAT-008", "name": "In-App Promotions", "status": "planned" },
+    { "id": "FEAT-009", "name": "Consent Management", "status": "planned" },
+    { "id": "FEAT-010", "name": "Account Deletion", "status": "planned" },
+    { "id": "FEAT-011", "name": "Welcome and Birthday Bonuses", "status": "planned" },
+    { "id": "FEAT-012", "name": "Programme Configuration", "status": "planned" },
+    { "id": "FEAT-013", "name": "Store and Multi-Brand Management", "status": "planned" }
+  ]
+}

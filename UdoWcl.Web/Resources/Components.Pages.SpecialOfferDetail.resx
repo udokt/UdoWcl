@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve"><value>Special offer report</value></data>
+  <data name="BackToOffers" xml:space="preserve"><value>Special offers</value></data>
+  <data name="NotFound" xml:space="preserve"><value>Special offer not found.</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>Failed to load the data.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="EditOfferTitle" xml:space="preserve"><value>Edit special offer</value></data>
+  <data name="StoresAndStock" xml:space="preserve"><value>Stores &amp; stock</value></data>
+  <data name="StoresAndStockTitle" xml:space="preserve"><value>Stores &amp; stock — {0}</value></data>
+  <data name="ValidAlways" xml:space="preserve"><value>No validity limits</value></data>
+  <data name="ValidRange" xml:space="preserve"><value>Valid {0} – {1}</value></data>
+  <data name="ValidFromOnly" xml:space="preserve"><value>Valid from {0}</value></data>
+  <data name="ValidToOnly" xml:space="preserve"><value>Valid until {0}</value></data>
+  <data name="Last7" xml:space="preserve"><value>7 days</value></data>
+  <data name="Last30" xml:space="preserve"><value>30 days</value></data>
+  <data name="Last90" xml:space="preserve"><value>90 days</value></data>
+  <data name="From" xml:space="preserve"><value>From</value></data>
+  <data name="To" xml:space="preserve"><value>To</value></data>
+  <data name="Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="RangeInvalid" xml:space="preserve"><value>Choose a valid period: the start must not be after the end, and at most 366 days.</value></data>
+  <data name="TabOverview" xml:space="preserve"><value>Overview</value></data>
+  <data name="TabStores" xml:space="preserve"><value>Stores</value></data>
+  <data name="TabCoupons" xml:space="preserve"><value>Who used it</value></data>
+  <data name="LowStockWarning" xml:space="preserve"><value>One or more stores have 5 or fewer units left.</value></data>
+  <data name="KpiIssued" xml:space="preserve"><value>Coupons issued</value></data>
+  <data name="KpiIssuedHint" xml:space="preserve"><value>Coupons unlocked by a qualifying receipt during the period. When several products are offered for one receipt, each option counts as a coupon.</value></data>
+  <data name="KpiUsed" xml:space="preserve"><value>Coupons used</value></data>
+  <data name="KpiUsedHint" xml:space="preserve"><value>Counted by date of use. A coupon issued before the period but used during it counts here, so this can exceed the coupons issued.</value></data>
+  <data name="KpiTakeUp" xml:space="preserve"><value>Take-up</value></data>
+  <data name="KpiTakeUpHint" xml:space="preserve"><value>Of the coupons issued in the period whose outcome is known: used ÷ (used + expired). Coupons still open, swapped for another product or voided are excluded. Shown once at least 10 coupons have an outcome.</value></data>
+  <data name="KpiMembers" xml:space="preserve"><value>Members who used it</value></data>
+  <data name="KpiCash" xml:space="preserve"><value>Cash collected</value></data>
+  <data name="KpiCashHint" xml:space="preserve"><value>Sum of the price each member was quoted when the coupon was issued, for coupons used in the period.</value></data>
+  <data name="KpiStock" xml:space="preserve"><value>Stock left</value></data>
+  <data name="DaysOfCover" xml:space="preserve"><value>≈ {0} days at the current pace</value></data>
+  <data name="DaysOfCoverHint" xml:space="preserve"><value>Units left in participating stores. The days estimate uses the pace of the last 14 days and needs at least 5 uses.</value></data>
+  <data name="NotEnoughData" xml:space="preserve"><value>Not enough data</value></data>
+  <data name="DailyTitle" xml:space="preserve"><value>Daily activity</value></data>
+  <data name="DayTooltip" xml:space="preserve"><value>{0}: {1} issued, {2} used</value></data>
+  <data name="ChartMax" xml:space="preserve"><value>Max per day</value></data>
+  <data name="LegendIssued" xml:space="preserve"><value>Issued</value></data>
+  <data name="LegendUsed" xml:space="preserve"><value>Used</value></data>
+  <data name="OutcomeTitle" xml:space="preserve"><value>What happened to the coupons issued in the period</value></data>
+  <data name="OutcomeHint" xml:space="preserve"><value>"Chose another product" means the member used a different product unlocked by the same receipt. "Voided" covers reversed receipts and cancellations by an administrator.</value></data>
+  <data name="Outcome_Used" xml:space="preserve"><value>Used</value></data>
+  <data name="Outcome_Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Outcome_PickedAnother" xml:space="preserve"><value>Chose another product</value></data>
+  <data name="Outcome_Voided" xml:space="preserve"><value>Voided</value></data>
+  <data name="Outcome_Open" xml:space="preserve"><value>Still open</value></data>
+  <data name="NoCouponsIssued" xml:space="preserve"><value>No coupons were issued in this period.</value></data>
+  <data name="CashiersTitle" xml:space="preserve"><value>Redeemed by cashier</value></data>
+  <data name="ColCashier" xml:space="preserve"><value>Cashier</value></data>
+  <data name="ColUses" xml:space="preserve"><value>Uses</value></data>
+  <data name="UnknownCashier" xml:space="preserve"><value>Unknown</value></data>
+  <data name="NoUses" xml:space="preserve"><value>No coupons were used in this period.</value></data>
+  <data name="NoStores" xml:space="preserve"><value>No stores participate in this offer.</value></data>
+  <data name="StoresHint" xml:space="preserve"><value>Allocation, redeemed and remaining are all-time stock figures; issued, used and take-up refer to the selected period.</value></data>
+  <data name="ColStore" xml:space="preserve"><value>Store</value></data>
+  <data name="ColParticipating" xml:space="preserve"><value>Participating</value></data>
+  <data name="ColAllocation" xml:space="preserve"><value>Allocation</value></data>
+  <data name="ColRedeemed" xml:space="preserve"><value>Redeemed</value></data>
+  <data name="ColRemaining" xml:space="preserve"><value>Remaining</value></data>
+  <data name="ColIssued" xml:space="preserve"><value>Issued</value></data>
+  <data name="ColUsed" xml:space="preserve"><value>Used</value></data>
+  <data name="ColLastUsed" xml:space="preserve"><value>Last used</value></data>
+  <data name="Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="AllStores" xml:space="preserve"><value>All stores</value></data>
+  <data name="AllStatuses" xml:space="preserve"><value>All statuses</value></data>
+  <data name="ColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="DateField" xml:space="preserve"><value>Period applies to</value></data>
+  <data name="DateField_Issued" xml:space="preserve"><value>Issue date</value></data>
+  <data name="DateField_Used" xml:space="preserve"><value>Use date</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Mobile, surname or receipt</value></data>
+  <data name="ExportCsv" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="ExportPersonalData" xml:space="preserve"><value>The file contains members' names and mobile numbers. Every export is recorded in the audit log.</value></data>
+  <data name="ExportTooLarge" xml:space="preserve"><value>Too many coupons to export. Narrow the filters to at most {0} coupons.</value></data>
+  <data name="ExportFailed" xml:space="preserve"><value>Export failed.</value></data>
+  <data name="ExportEmpty" xml:space="preserve"><value>Nothing to export.</value></data>
+  <data name="TotalCoupons" xml:space="preserve"><value>{0} coupons</value></data>
+  <data name="NoCoupons" xml:space="preserve"><value>No coupons match the filters.</value></data>
+  <data name="ColIssuedAt" xml:space="preserve"><value>Issued</value></data>
+  <data name="ColUsedAt" xml:space="preserve"><value>Used</value></data>
+  <data name="ColMember" xml:space="preserve"><value>Member</value></data>
+  <data name="ColMobile" xml:space="preserve"><value>Mobile</value></data>
+  <data name="ColProduct" xml:space="preserve"><value>Product</value></data>
+  <data name="ColPrice" xml:space="preserve"><value>Price</value></data>
+  <data name="ColReceipt" xml:space="preserve"><value>Receipt</value></data>
+  <data name="DeletedMember" xml:space="preserve"><value>Deleted member</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="PageXofY" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="Status_Issued" xml:space="preserve"><value>Open</value></data>
+  <data name="Status_Used" xml:space="preserve"><value>Used</value></data>
+  <data name="Status_Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Status_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Reason_SiblingUsed" xml:space="preserve"><value>chose another product</value></data>
+  <data name="Reason_ReceiptReversed" xml:space="preserve"><value>receipt reversed</value></data>
+  <data name="Reason_AdminCancelled" xml:space="preserve"><value>cancelled by an administrator</value></data>
+  <data name="OfferStatus_Live" xml:space="preserve"><value>Live</value></data>
+  <data name="OfferStatus_Scheduled" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="OfferStatus_Ended" xml:space="preserve"><value>Ended</value></data>
+  <data name="OfferStatus_OutOfStock" xml:space="preserve"><value>Out of stock</value></data>
+  <data name="OfferStatus_Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="FootnoteDeleted" xml:space="preserve"><value>Coupons of members whose accounts were permanently deleted are no longer counted, so totals for past periods can decrease slightly. Times are shown in Greek time.</value></data>
+  <data name="KpiProductCost" xml:space="preserve"><value>Product cost</value></data>
+  <data name="KpiProductCostHint" xml:space="preserve"><value>Unit cost × coupons used in the range, using the cost recorded when each coupon was issued.</value></data>
+  <data name="CostUnknownCount" xml:space="preserve"><value>{0} used without a known cost</value></data>
+</root>

@@ -1,0 +1,146 @@
+﻿<!DOCTYPE html>
+@inject IConfiguration Configuration
+@inject IOptions<SiteBrandOptions> BrandOptions
+<html lang="el">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="@($"{BrandOptions.Value.Name} — {BrandOptions.Value.Tagline}")" />
+    <base href="/" />
+    <ResourcePreloader />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["UdoWcl.Site.styles.css"]" />
+    <ImportMap />
+    <link rel="icon" type="image/png" href="favicon.png" />
+
+    <!-- Google Analytics (gtag.js) - loaded only after consent; off when Analytics:GaId is empty -->
+    <script data-ga-id="@_gaId">
+        (function () {
+            var GA_ID = document.currentScript.getAttribute('data-ga-id');
+            if (!GA_ID) {
+                // No analytics on this server: no gtag, no cookies, no banner. Keep the
+                // "cookie settings" link on the Terms page harmless.
+                window.siteConsent = { accept: function () { }, reject: function () { }, open: function () { } };
+                return;
+            }
+
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () { dataLayer.push(arguments); };
+            gtag('consent', 'default', {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied'
+            });
+
+            var KEY = 'site-cookie-consent';
+            var loaded = false;
+
+            function loadGa() {
+                if (loaded) return;
+                loaded = true;
+                gtag('consent', 'update', { analytics_storage: 'granted' });
+                var s = document.createElement('script');
+                s.async = true;
+                s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+                document.head.appendChild(s);
+                gtag('js', new Date());
+                gtag('config', GA_ID);
+            }
+
+            function getChoice() {
+                try { return localStorage.getItem(KEY); } catch (e) { return null; }
+            }
+
+            function setChoice(value) {
+                try { localStorage.setItem(KEY, value); } catch (e) { }
+                var banner = document.getElementById('cookie-consent');
+                if (banner) banner.hidden = true;
+                if (value === 'granted') {
+                    loadGa();
+                } else if (loaded) {
+                    gtag('consent', 'update', { analytics_storage: 'denied' });
+                    location.reload();
+                }
+            }
+
+            window.siteConsent = {
+                accept: function () { setChoice('granted'); },
+                reject: function () { setChoice('denied'); },
+                open: function () {
+                    var banner = document.getElementById('cookie-consent');
+                    if (banner) banner.hidden = false;
+                }
+            };
+
+            document.addEventListener('DOMContentLoaded', function () {
+                var choice = getChoice();
+                if (choice !== 'denied') {
+                    loadGa();
+                }
+                if (choice === null) {
+                    var banner = document.getElementById('cookie-consent');
+                    if (banner) banner.hidden = false;
+                }
+            });
+        })();
+    </script>
+    <style>
+        #cookie-consent {
+            position: fixed;
+            left: 1rem;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 2000;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 1rem 1.25rem;
+            background: #fff;
+            color: #222;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .25);
+            font-size: .9rem;
+        }
+        #cookie-consent[hidden] { display: none; }
+        #cookie-consent .cookie-actions { display: flex; gap: .5rem; margin-top: .75rem; flex-wrap: wrap; }
+        #cookie-consent button { flex: 1 1 140px; padding: .5rem 1rem; border-radius: 8px; border: 1px solid #444; background: #fff; color: #222; font-weight: 600; cursor: pointer; }
+    </style>
+
+    <HeadOutlet />
+</head>
+
+<body>
+    <Routes />
+    @if (_gaId is not null)
+    {
+    <div id="cookie-consent" data-permanent hidden role="dialog" aria-live="polite" aria-label="Cookies">
+        <div>
+            Χρησιμοποιούμε cookies του Google Analytics για στατιστικούς σκοπούς, ώστε να βελτιώνουμε την εμπειρία σας.
+            Mπορείτε να τα απορρίψετε ή να αλλάξετε επιλογή οποιαδήποτε στιγμή.
+            Περισσότερα στους <a href="/Home/Terms">Όρους Χρήσης</a>.
+        </div>
+        <div class="cookie-actions">
+            <button type="button" onclick="siteConsent.reject()">Απόρριψη</button>
+            <button type="button" onclick="siteConsent.accept()">Αποδοχή</button>
+        </div>
+    </div>
+    }
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    private string? _gaId;
+
+    // Format is validated at startup (Program.cs); empty means analytics is off.
+    protected override void OnInitialized() =>
+        _gaId = string.IsNullOrWhiteSpace(Configuration["Analytics:GaId"]) ? null : Configuration["Analytics:GaId"]!.Trim();
+}

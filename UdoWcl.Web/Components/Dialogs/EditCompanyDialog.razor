@@ -1,0 +1,48 @@
+@implements IDialogContentComponent<CompanyFormModel>
+
+<FluentDialogBody>
+    <EditForm Model="@Content" OnValidSubmit="Save" id="edit-company-form">
+        <DataAnnotationsValidator />
+        <FluentGrid Spacing="2" AdaptiveRendering="true">
+
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.Name" Label="Company Name *" style="width:100%" />
+                <FluentValidationMessage For="@(() => Content.Name)" />
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.VatNumber" Label="VAT Number (9 digits) *" style="width:100%" />
+                <FluentValidationMessage For="@(() => Content.VatNumber)" />
+            </FluentGridItem>
+
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.Email" Label="Email *" style="width:100%" />
+                <FluentValidationMessage For="@(() => Content.Email)" />
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.Phone" Label="Phone *" style="width:100%" />
+                <FluentValidationMessage For="@(() => Content.Phone)" />
+            </FluentGridItem>
+
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.ProgramName" Label="Loyalty Program Name" style="width:100%" />
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6">
+                <FluentTextField @bind-Value="Content.LogoUrl" Label="Logo URL" style="width:100%" />
+            </FluentGridItem>
+
+        </FluentGrid>
+    </EditForm>
+</FluentDialogBody>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit" Form="edit-company-form">Save</FluentButton>
+    <FluentButton Appearance="Appearance.Outline" OnClick="Cancel">Cancel</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [Parameter] public CompanyFormModel Content { get; set; } = new();
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private async Task Save() => await Dialog.CloseAsync(Content);
+    private async Task Cancel() => await Dialog.CancelAsync();
+}

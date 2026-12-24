@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Code" xml:space="preserve"><value>Κωδικός *</value></data>
+  <data name="Description" xml:space="preserve"><value>Περιγραφή</value></data>
+  <data name="Save" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="FuelCodeRequired" xml:space="preserve"><value>Ο κωδικός καυσίμου είναι υποχρεωτικός.</value></data>
+  <data name="FuelCodeSaved" xml:space="preserve"><value>Ο κωδικός καυσίμου αποθηκεύτηκε.</value></data>
+  <data name="FuelCodeAlreadyExists" xml:space="preserve"><value>Αυτός ο κωδικός καυσίμου υπάρχει ήδη.</value></data>
+  <data name="FuelCodeSaveFailed" xml:space="preserve"><value>Αποτυχία αποθήκευσης του κωδικού καυσίμου.</value></data>
+  <data name="Store" xml:space="preserve"><value>Κατάστημα</value></data>
+  <data name="GenericAllStores" xml:space="preserve"><value>— Γενικός (όλα τα καταστήματα)</value></data>
+  <data name="FuelCodes" xml:space="preserve"><value>Κωδικοί Καυσίμων</value></data>
+  <data name="NewCode" xml:space="preserve"><value>Νέος Κωδικός</value></data>
+  <data name="NewFuelCode" xml:space="preserve"><value>Νέος Κωδικός Καυσίμου</value></data>
+  <data name="EditFuelCode" xml:space="preserve"><value>Επεξεργασία Κωδικού Καυσίμου</value></data>
+  <data name="Delete" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="ConfirmDelete" xml:space="preserve"><value>Επιβεβαίωση διαγραφής</value></data>
+  <data name="DeleteFuelCodeConfirm" xml:space="preserve"><value>Διαγραφή αυτού του κωδικού καυσίμου;</value></data>
+</root>

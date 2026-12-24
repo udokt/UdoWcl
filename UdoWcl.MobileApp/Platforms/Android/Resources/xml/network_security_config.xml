@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Prohibit all cleartext (HTTP) traffic for every domain.
+         The app communicates exclusively with its HTTPS API (Api:BaseUrl)
+         so no cleartext exceptions are required. -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <!-- Trust the system CA store only; no user-installed CAs. -->
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

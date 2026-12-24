@@ -1,0 +1,975 @@
+@page "/join/{Token}"
+@layout MainLayout
+@using System.Net.Http.Json
+
+@inject UdoWclApiClient ApiClient
+@inject NavigationManager Navigation
+
+<PageTitle>Ολοκλήρωση Εγγραφής</PageTitle>
+
+<div class="cp-shell">
+
+    @* ── Loading ── *@
+    @if (_loading)
+    {
+        <div class="cp-status-card">
+            <FluentProgressRing Style="width:48px;height:48px;" />
+            <p class="cp-status-message">Φόρτωση στοιχείων...</p>
+        </div>
+    }
+
+    @* ── Invalid token ── *@
+    else if (_invalid)
+    {
+        <div class="cp-status-card">
+            <div class="cp-status-icon cp-status-icon--error">
+                <FluentIcon Value="@(new Icons.Regular.Size28.DismissCircle())" Color="Color.Error" />
+            </div>
+            <h2 class="cp-status-title">Ο σύνδεσμος δεν είναι έγκυρος</h2>
+            <p class="cp-status-body">
+                Ο σύνδεσμος έχει ήδη χρησιμοποιηθεί ή δεν υφίσταται.<br />
+                Επικοινωνήστε με το κατάστημα για να λάβετε νέο σύνδεσμο.
+            </p>
+        </div>
+    }
+
+    @* ── Already completed ── *@
+    else if (_alreadyDone)
+    {
+        <div class="cp-status-card">
+            <div class="cp-status-icon cp-status-icon--success">
+                <FluentIcon Value="@(new Icons.Regular.Size28.CheckmarkCircle())" Color="Color.Success" />
+            </div>
+            <h2 class="cp-status-title">Η εγγραφή σας είναι ήδη ολοκληρωμένη!</h2>
+            <p class="cp-status-body">
+                Το προφίλ σας έχει ήδη καταχωρηθεί.<br />
+                Μπορείτε να χρησιμοποιήσετε κανονικά την εφαρμογή.
+            </p>
+        </div>
+    }
+
+    @* ── Success ── *@
+    else if (_submitted)
+    {
+        <div class="cp-status-card cp-status-card--success">
+            <div class="cp-confetti-ring">
+                <FluentIcon Value="@(new Icons.Regular.Size48.CheckmarkCircle())" Color="Color.Success" />
+            </div>
+            <h2 class="cp-status-title">Ευχαριστούμε!</h2>
+            <p class="cp-status-body">
+                Η εγγραφή σας ολοκληρώθηκε με επιτυχία.<br />
+                Καλωσορίσατε στο <strong>udo</strong>!
+            </p>
+            <div class="cp-points-badge">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Star())" />
+                Αρχίστε να μαζεύετε πόντους από σήμερα
+            </div>
+        </div>
+    }
+
+    @* ── Main form card ── *@
+    else if (_info is not null)
+    {
+        <div class="cp-card">
+
+            @* ── Brand header ── *@
+            <div class="cp-brand-header">
+                <h2 class="cp-form-title">udo</h2>
+            </div>
+
+            @* ── Step indicator ── *@
+            <div class="cp-steps"
+                 role="progressbar"
+                 aria-valuenow="@(_showNudge ? 2 : 1)"
+                 aria-valuemin="1"
+                 aria-valuemax="2">
+                <div class="cp-step @(_showNudge ? "cp-step--done" : "cp-step--active")">
+                    <span class="cp-step-num">
+                        @if (_showNudge)
+                        {
+                            <FluentIcon Value="@(new Icons.Regular.Size12.Checkmark())" />
+                        }
+                        else
+                        {
+                            <span>1</span>
+                        }
+                    </span>
+                    <span class="cp-step-label">Στοιχεία</span>
+                </div>
+                <div class="cp-step-line @(_showNudge ? "cp-step-line--done" : "")"></div>
+                <div class="cp-step @(_showNudge ? "cp-step--active" : "")">
+                    <span class="cp-step-num">2</span>
+                    <span class="cp-step-label">Ενημερώσεις</span>
+                </div>
+            </div>
+
+            @* ── Step 1: Registration Form ── *@
+            @if (!_showNudge)
+            {
+                <div class="cp-form-body">
+
+                    <div class="cp-form-intro">
+                        <h2 class="cp-form-title">Ολοκλήρωση Εγγραφής</h2>
+                        <p class="cp-form-subtitle">
+                            Συμπληρώστε τα στοιχεία σας για να ενεργοποιήσετε την κάρτα επιβράβευσής σας.
+                        </p>
+                    </div>
+
+                    <div class="cp-mobile-badge">
+                        <FluentIcon Value="@(new Icons.Regular.Size16.Phone())" />
+                        <span>@_info.MobileNumber</span>
+                        <FluentBadge Appearance="Appearance.Accent" Class="cp-verified-badge">
+                            Επαληθευμένο
+                        </FluentBadge>
+                    </div>
+
+                    @if (_submitError is not null)
+                    {
+                        <FluentMessageBar Intent="MessageIntent.Error" Class="cp-error-bar">
+                            @_submitError
+                        </FluentMessageBar>
+                    }
+
+                    @* Personal info section *@
+                    <div class="cp-section">
+                        <span class="cp-section-title">
+                            <FluentIcon Value="@(new Icons.Regular.Size12.Person())" />
+                            Προσωπικα στοιχεια
+                        </span>
+                        <div class="cp-field-row">
+                            <FluentTextField @bind-Value="_firstName"
+                                             Label="Όνομα *"
+                                             Placeholder="π.χ. Γιώργος"
+                                             Style="width:100%" />
+                            <FluentTextField @bind-Value="_lastName"
+                                             Label="Επώνυμο *"
+                                             Placeholder="π.χ. Παπαδόπουλος"
+                                             Style="width:100%" />
+                        </div>
+                        <div class="cp-datepicker-wrapper">
+                            <label class="cp-field-label">Ημ/νία Γέννησης *</label>
+                            <FluentDatePicker Value="_birthDate"
+                                             ValueChanged="d => _birthDate = d"
+                                             Culture="@(new System.Globalization.CultureInfo("el-GR"))"
+                                             Style="width:100%" />
+                        </div>
+                    </div>
+
+                    @* Contact section *@
+                    <div class="cp-section">
+                        <span class="cp-section-title">
+                            <FluentIcon Value="@(new Icons.Regular.Size12.Mail())" />
+                            Επικοινωνια
+                        </span>
+                        <FluentTextField @bind-Value="_email"
+                                         Label="Email *"
+                                         Placeholder="email@example.com"
+                                         TextFieldType="TextFieldType.Email"
+                                         Style="width:100%" />
+                    </div>
+
+                    @* Address section *@
+                    <div class="cp-section">
+                        <span class="cp-section-title">
+                            <FluentIcon Value="@(new Icons.Regular.Size12.Location())" />
+                            Διευθυνση
+                        </span>
+                        <div class="cp-field-row cp-field-row--addr">
+                            <FluentTextField Value="@_postCode"
+                                             ValueChanged="@OnPostCodeChanged"
+                                             Label="Τ.Κ. *"
+                                             Placeholder=""
+                                             MaxLength="5"
+                                             Style="width:100%" />
+                            <FluentTextField Value="@_city"
+                                             ValueChanged="@OnCityChanged"
+                                             Label="Πόλη / Περιοχή *"
+                                             Placeholder="Αυτόματη συμπλήρωση ή εισάγετε χειροκίνητα"
+                                             Style="width:100%" />
+                        </div>
+                        <FluentTextField @bind-Value="_address"
+                                         Label="Διεύθυνση *"
+                                         Placeholder="Οδός και αριθμός"
+                                         Style="width:100%" />
+                    </div>
+
+                    @* Consent opt-in (inline – skips nudge when checked) *@
+                    <div class="cp-section cp-section--consent">
+                        <span class="cp-section-title">
+                            <FluentIcon Value="@(new Icons.Regular.Size12.Alert())" />
+                            Επικοινωνια &amp; Ενημερωσεις
+                        </span>
+                        <div class="cp-consent-inline">
+                            <FluentCheckbox @bind-Value="_consentAll">
+                                <ChildContent>
+                                    <strong>Συμφωνώ να λαμβάνω ενημερώσεις και προσφορές μέσω Email, SMS και Viber.</strong>
+                                </ChildContent>
+                            </FluentCheckbox>
+                            <p class="cp-consent-inline-hint">
+                                Προαιρετικό — μπορείτε να αλλάξετε γνώμη ανά πάσα στιγμή.
+                            </p>
+                        </div>
+                    </div>
+
+                    @* CTA footer *@
+                    <div class="cp-form-footer">
+                        <FluentButton Appearance="Appearance.Accent"
+                                      Disabled="@(!IsFormValid())"
+                                      OnClick="OnPrimaryClickAsync"
+                                      Style="width:100%"
+                                      IconEnd="@(_consentAll ? (Icon)(new Icons.Regular.Size16.Checkmark()) : new Icons.Regular.Size16.ArrowRight())">
+                            @(_consentAll ? "Ολοκλήρωση εγγραφής" : "Επόμενο βήμα")
+                        </FluentButton>
+                        <p class="cp-required-hint">* Υποχρεωτικά πεδία</p>
+                    </div>
+
+                </div>
+            }
+
+            @* ── Step 2: Consent Nudge ── *@
+            else
+            {
+                <div class="cp-form-body">
+
+                    <div class="cp-form-intro">
+                        <h2 class="cp-form-title">Μείνετε ενημερωμένοι!</h2>
+                        <p class="cp-form-subtitle">
+                            Επιλέξτε αν θέλετε να λαμβάνετε προσωποποιημένες ενημερώσεις
+                            από το <strong>@(_info.ProgramName ?? _info.CompanyName)</strong>.
+                        </p>
+                    </div>
+
+                    <div class="cp-consent-box">
+                        <p class="cp-consent-box-label">Αν συμφωνήσετε, θα απολαύσετε:</p>
+                        <div class="cp-benefit-list">
+                            <div class="cp-benefit-row">
+                                <div class="cp-benefit-icon">
+                                    <FluentIcon Value="@(new Icons.Regular.Size16.StarEmphasis())" Color="Color.Accent" />
+                                </div>
+                                <span>Ημέρες με <strong>διπλούς ή επιπλέον πόντους</strong></span>
+                            </div>
+                            <div class="cp-benefit-row">
+                                <div class="cp-benefit-icon">
+                                    <FluentIcon Value="@(new Icons.Regular.Size16.Tag())" Color="Color.Accent" />
+                                </div>
+                                <span>Ειδικές <strong>προσφορές και εκπτώσεις</strong> αποκλειστικά για μέλη</span>
+                            </div>
+                            <div class="cp-benefit-row">
+                                <div class="cp-benefit-icon">
+                                    <FluentIcon Value="@(new Icons.Regular.Size16.Gift())" Color="Color.Accent" />
+                                </div>
+                                <span>Προωθητικές ενέργειες με <strong>επιπλέον οφέλη και δώρα</strong></span>
+                            </div>
+                            <div class="cp-benefit-row">
+                                <div class="cp-benefit-icon">
+                                    <FluentIcon Value="@(new Icons.Regular.Size16.Trophy())" Color="Color.Accent" />
+                                </div>
+                                <span>Διαγωνισμοί και κληρώσεις με <strong>αποκλειστικά δώρα</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cp-consent-check">
+                        <FluentCheckbox @bind-Value="_consentAll">
+                            <ChildContent>
+                                Συμφωνώ να λαμβάνω ενημερώσεις μέσω
+                                <strong>Email</strong>, <strong>SMS</strong> και <strong>Viber</strong>.
+                            </ChildContent>
+                        </FluentCheckbox>
+                    </div>
+
+                    <p class="cp-consent-disclaimer">
+                        Η λήψη ενημερώσεων είναι <em>προαιρετική</em>. Μπορείτε να αλλάξετε την επιλογή σας
+                        ανά πάσα στιγμή, χωρίς να επηρεάζεται η συμμετοχή σας ή οι πόντοι σας.
+                    </p>
+
+                    @if (_submitError is not null)
+                    {
+                        <FluentMessageBar Intent="MessageIntent.Error" Class="cp-error-bar">
+                            @_submitError
+                        </FluentMessageBar>
+                    }
+
+                    <div class="cp-form-footer">
+                        <FluentButton Appearance="Appearance.Accent"
+                                      Loading="@_submitting"
+                                      OnClick="SubmitAsync"
+                                      Style="width:100%"
+                                      IconEnd="@(new Icons.Regular.Size16.Checkmark())">
+                            Ολοκλήρωση εγγραφής
+                        </FluentButton>
+                        <FluentButton Appearance="Appearance.Stealth"
+                                      Disabled="@_submitting"
+                                      OnClick="@(() => _showNudge = false)"
+                                      Style="width:100%"
+                                      IconStart="@(new Icons.Regular.Size16.ArrowLeft())">
+                            Επιστροφή στη φόρμα
+                        </FluentButton>
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>
+
+<style>
+    /* ── Shell ─────────────────────────────────────────────────────────── */
+    .cp-shell {
+        min-height: calc(100dvh - 86px - 48px);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 2.5rem 1rem 3rem;
+        background: var(--neutral-layer-2, #f5f5f5);
+    }
+
+    /* ── Status cards (loading / error / success / already done) ──────── */
+    .cp-status-card {
+        width: 100%;
+        max-width: 420px;
+        background: var(--neutral-layer-1);
+        border: 1px solid var(--neutral-stroke-layer-rest);
+        border-radius: 12px;
+        padding: 2.5rem 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.5rem;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.07);
+        margin-top: 2rem;
+    }
+
+    .cp-status-card--success {
+        border-color: var(--success-stroke-rest, #107c10);
+    }
+
+    .cp-status-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .cp-status-icon--success {
+        background: var(--success-background, #dff6dd);
+    }
+
+    .cp-status-icon--error {
+        background: var(--error-background, #fde7e9);
+    }
+
+    .cp-status-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin: 0.25rem 0 0;
+        color: var(--neutral-foreground-rest);
+    }
+
+    .cp-status-message,
+    .cp-status-body {
+        font-size: 0.9rem;
+        color: var(--neutral-foreground-hint);
+        margin: 0.25rem 0 0;
+        line-height: 1.6;
+    }
+
+    .cp-confetti-ring {
+        width: 80px;
+        height: 80px;
+        background: var(--success-background, #dff6dd);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.75rem;
+    }
+
+    .cp-points-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 0.75rem;
+        padding: 0.4rem 1rem;
+        background: var(--accent-fill-rest);
+        color: var(--foreground-on-accent-rest, white);
+        border-radius: 20px;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    /* ── Main card ─────────────────────────────────────────────────────── */
+    .cp-card {
+        width: 100%;
+        max-width: 500px;
+        background: var(--neutral-layer-1);
+        border: 1px solid var(--neutral-stroke-layer-rest);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 28px rgba(0, 0, 0, 0.08);
+    }
+
+    /* ── Brand header ──────────────────────────────────────────────────── */
+    .cp-brand-accent {
+        height: 6px;
+        background: linear-gradient(90deg, var(--accent-fill-rest), var(--accent-fill-hover));
+    }
+
+    .cp-brand-body {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        padding: 1.1rem 1.5rem 1rem;
+        border-bottom: 1px solid var(--neutral-stroke-layer-rest);
+    }
+
+    .cp-company-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: var(--accent-fill-rest);
+        color: var(--foreground-on-accent-rest, white);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1rem;
+        flex-shrink: 0;
+        letter-spacing: 0.03em;
+    }
+
+    .cp-brand-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        min-width: 0;
+    }
+
+    .cp-company-name {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--neutral-foreground-rest);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .cp-program-name {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: var(--type-ramp-minus1-font-size);
+        color: var(--accent-fill-rest);
+        font-weight: 500;
+    }
+
+    /* ── Step indicator ────────────────────────────────────────────────── */
+    .cp-steps {
+        display: flex;
+        align-items: center;
+        padding: 0.85rem 1.5rem;
+        border-bottom: 1px solid var(--neutral-stroke-layer-rest);
+        background: var(--neutral-layer-2, #fafafa);
+    }
+
+    .cp-step {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        flex-shrink: 0;
+    }
+
+    .cp-step-num {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: var(--neutral-stroke-layer-rest);
+        color: var(--neutral-foreground-hint);
+        transition: background 0.2s, color 0.2s;
+    }
+
+    .cp-step--active .cp-step-num {
+        background: var(--accent-fill-rest);
+        color: var(--foreground-on-accent-rest, white);
+    }
+
+    .cp-step--done .cp-step-num {
+        background: var(--success-fill-rest, #107c10);
+        color: white;
+    }
+
+    .cp-step-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--neutral-foreground-hint);
+    }
+
+    .cp-step--active .cp-step-label {
+        color: var(--neutral-foreground-rest);
+    }
+
+    .cp-step--done .cp-step-label {
+        color: var(--success-fill-rest, #107c10);
+    }
+
+    .cp-step-line {
+        flex: 1;
+        height: 2px;
+        background: var(--neutral-stroke-layer-rest);
+        margin: 0 0.6rem;
+        border-radius: 1px;
+        transition: background 0.2s;
+    }
+
+    .cp-step-line--done {
+        background: var(--success-fill-rest, #107c10);
+    }
+
+    /* ── Form body ─────────────────────────────────────────────────────── */
+    .cp-form-body {
+        padding: 1.5rem 1.5rem 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .cp-form-intro {
+        margin-bottom: 1rem;
+    }
+
+    .cp-form-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin: 0 0 0.25rem;
+        color: var(--neutral-foreground-rest);
+    }
+
+    .cp-form-subtitle {
+        font-size: 0.875rem;
+        color: var(--neutral-foreground-hint);
+        margin: 0;
+        line-height: 1.55;
+    }
+
+    /* ── Mobile badge ──────────────────────────────────────────────────── */
+    .cp-mobile-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.4rem 0.85rem;
+        background: var(--accent-fill-rest);
+        color: var(--foreground-on-accent-rest, white);
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+        align-self: flex-start;
+    }
+
+    .cp-verified-badge {
+        font-size: 0.7rem !important;
+    }
+
+    .cp-error-bar {
+        margin-bottom: 1rem;
+    }
+
+    /* ── Form sections ─────────────────────────────────────────────────── */
+    .cp-section {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--neutral-stroke-layer-rest);
+    }
+
+    .cp-section:last-of-type {
+        border-bottom: none;
+    }
+
+    .cp-section-title {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--neutral-foreground-hint);
+    }
+
+    .cp-field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+    }
+
+    .cp-field-row--addr {
+        grid-template-columns: 100px 1fr;
+    }
+
+    .cp-datepicker-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .cp-field-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--neutral-foreground-rest);
+    }
+
+    /* ── Inline consent (step 1) ───────────────────────────────────────── */
+    .cp-section--consent {
+        border-bottom: none;
+    }
+
+    .cp-consent-inline {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .cp-consent-inline-hint {
+        font-size: 0.75rem;
+        color: var(--neutral-foreground-hint);
+        margin: 0 0 0 26px; /* align under checkbox label */
+        line-height: 1.45;
+    }
+
+    .cp-consent-box {
+        background: var(--neutral-layer-2, #f0f7ff);
+        border: 1px solid var(--accent-stroke-control-rest, #c7e0f4);
+        border-radius: 10px;
+        padding: 1rem 1.1rem;
+        margin-bottom: 1rem;
+    }
+
+    .cp-consent-box-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--neutral-foreground-hint);
+        margin: 0 0 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .cp-benefit-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+    }
+
+    .cp-benefit-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        font-size: 0.875rem;
+        color: var(--neutral-foreground-rest);
+        line-height: 1.45;
+    }
+
+    .cp-benefit-icon {
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+
+    .cp-consent-check {
+        padding: 0.5rem 0 0.1rem;
+        font-size: 0.875rem;
+    }
+
+    .cp-consent-disclaimer {
+        font-size: 0.78rem;
+        color: var(--neutral-foreground-hint);
+        line-height: 1.5;
+        margin: 0.25rem 0 0.75rem;
+    }
+
+    /* ── Form footer / CTA ─────────────────────────────────────────────── */
+    .cp-form-footer {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1.25rem 0 1.5rem;
+    }
+
+    .cp-required-hint {
+        font-size: 0.75rem;
+        color: var(--neutral-foreground-hint);
+        text-align: center;
+        margin: 0;
+    }
+
+    /* ── Responsive ────────────────────────────────────────────────────── */
+    @@media (max-width: 480px) {
+        .cp-shell {
+            padding: 1rem 0.5rem 2rem;
+        }
+
+        .cp-card,
+        .cp-status-card {
+            border-radius: 8px;
+        }
+
+        .cp-form-body {
+            padding: 1.25rem 1.1rem 0;
+        }
+
+        .cp-brand-body {
+            padding: 0.9rem 1.1rem 0.85rem;
+        }
+
+        .cp-steps {
+            padding: 0.75rem 1.1rem;
+        }
+
+        .cp-field-row {
+            grid-template-columns: 1fr;
+        }
+
+        .cp-field-row--addr {
+            grid-template-columns: 90px 1fr;
+        }
+    }
+</style>
+
+@code {
+    [Parameter] public string Token { get; set; } = string.Empty;
+
+    private ProfileInfo? _info;
+    private bool _loading    = true;
+    private bool _invalid    = false;
+    private bool _alreadyDone = false;
+    private bool _submitted  = false;
+    private bool _submitting = false;
+    private string? _submitError;
+
+    // Form fields
+    private string    _firstName = string.Empty;
+    private string    _lastName  = string.Empty;
+    private string    _email     = string.Empty;
+    private DateTime? _birthDate;
+    private string    _postCode  = string.Empty;
+    private string    _city      = string.Empty;
+    private string    _address   = string.Empty;
+    private bool      _consentAll;
+    private bool      _showNudge;
+
+    private CancellationTokenSource? _postCodeLookupCts;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        if (!Guid.TryParse(Token, out var guid))
+        {
+            _invalid = true;
+            _loading = false;
+            StateHasChanged();
+            return;
+        }
+
+        try
+        {
+            var resp = await ApiClient.GetProfileTokenInfoAsync(guid);
+            if (!resp.IsSuccessStatusCode)
+            {
+                _invalid = true;
+            }
+            else
+            {
+                var env = await resp.Content.ReadFromJsonAsync<ApiEnvelope<ProfileInfo>>();
+                _info = env?.Data;
+                if (_info is null) { _invalid = true; }
+                else if (_info.ProfileCompleted) { _alreadyDone = true; }
+                else
+                {
+                    _firstName = _info.FirstName ?? string.Empty;
+                    _lastName  = _info.LastName  ?? string.Empty;
+                    _email     = _info.Email     ?? string.Empty;
+                    _birthDate = _info.BirthDate?.Date;
+                    _postCode  = _info.PostCode  ?? string.Empty;
+                    _city      = _info.City      ?? string.Empty;
+                    _address   = _info.Address   ?? string.Empty;
+                }
+            }
+        }
+        catch
+        {
+            _invalid = true;
+        }
+        finally
+        {
+            _loading = false;
+            StateHasChanged();
+        }
+    }
+
+    private bool IsFormValid() =>
+        !string.IsNullOrWhiteSpace(_firstName) &&
+        !string.IsNullOrWhiteSpace(_lastName)  &&
+        !string.IsNullOrWhiteSpace(_email)     &&
+        _birthDate.HasValue                    &&
+        !string.IsNullOrWhiteSpace(_postCode)  &&
+        !string.IsNullOrWhiteSpace(_city)      &&
+        !string.IsNullOrWhiteSpace(_address);
+
+    private void OnCityChanged(string value) => _city = value;
+
+    private async Task OnPostCodeChanged(string value)
+    {
+        _postCode = value;
+        var pc = value.Trim();
+
+        CancelPostCodeLookup();
+
+        if (pc.Length != 5 || !pc.All(char.IsDigit))
+        {
+            _city = string.Empty;
+            StateHasChanged();
+            return;
+        }
+
+        var cts = new CancellationTokenSource();
+        _postCodeLookupCts = cts;
+
+        try
+        {
+            var resp = await ApiClient.GetPostalCodeAsync(pc, cts.Token);
+            if (cts.IsCancellationRequested || !string.Equals(_postCode.Trim(), pc, StringComparison.Ordinal)) return;
+
+            if (resp.IsSuccessStatusCode)
+            {
+                var env = await resp.Content.ReadFromJsonAsync<ApiEnvelope<PostalCodeInfo>>();
+                _city = env?.Data?.City ?? string.Empty;
+            }
+            else
+            {
+                _city = string.Empty;
+            }
+
+            StateHasChanged();
+        }
+        catch (OperationCanceledException)
+        {
+            // Ignore canceled lookups; a newer input is already in progress.
+        }
+        catch
+        {
+            if (!cts.IsCancellationRequested && string.Equals(_postCode.Trim(), pc, StringComparison.Ordinal))
+            {
+                _city = string.Empty;
+                StateHasChanged();
+            }
+        }
+        finally
+        {
+            if (ReferenceEquals(_postCodeLookupCts, cts))
+                _postCodeLookupCts = null;
+
+            cts.Dispose();
+        }
+    }
+
+    private void CancelPostCodeLookup()
+    {
+        try
+        {
+            _postCodeLookupCts?.Cancel();
+            _postCodeLookupCts?.Dispose();
+        }
+        catch
+        {
+            // Best-effort cancellation only.
+        }
+
+        _postCodeLookupCts = null;
+    }
+
+    private void OnPrimaryClickAsync()
+    {
+        if (!_consentAll)
+        {
+            _showNudge = true;
+            return;
+        }
+        _ = SubmitAsync();
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (!IsFormValid()) return;
+        if (!Guid.TryParse(Token, out var guid)) return;
+
+        _submitting  = true;
+        _submitError = null;
+        try
+        {
+            var resp = await ApiClient.CompleteProfileAsync(guid, new
+            {
+                FirstName    = _firstName.Trim(),
+                LastName     = _lastName.Trim(),
+                Email        = string.IsNullOrWhiteSpace(_email)    ? null : _email.Trim(),
+                BirthDate    = _birthDate?.Date,
+                PostCode     = string.IsNullOrWhiteSpace(_postCode)  ? null : _postCode.Trim(),
+                City         = string.IsNullOrWhiteSpace(_city)      ? null : _city.Trim(),
+                Address      = string.IsNullOrWhiteSpace(_address)   ? null : _address.Trim(),
+                ConsentSms   = _consentAll,
+                ConsentEmail = _consentAll,
+                ConsentViber = _consentAll
+            });
+
+            if (resp.IsSuccessStatusCode)
+                _submitted = true;
+            else
+            {
+                var env = await resp.Content.ReadFromJsonAsync<ApiEnvelope<object>>();
+                _submitError = env?.ErrorMessage ?? "Παρουσιάστηκε σφάλμα. Δοκιμάστε ξανά.";
+            }
+        }
+        catch
+        {
+            _submitError = "Αδυναμία σύνδεσης. Ελέγξτε το δίκτυό σας και δοκιμάστε ξανά.";
+        }
+        finally
+        {
+            _submitting = false;
+            StateHasChanged();
+        }
+    }
+
+    private static string Initials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "?";
+        var parts = name.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2
+            ? $"{char.ToUpper(parts[0][0])}{char.ToUpper(parts[^1][0])}"
+            : char.ToUpper(name[0]).ToString();
+    }
+
+    // ── Local DTOs (mirror API response shape) ────────────────────────────
+    private record ApiEnvelope<T>(bool Success, T? Data, string? ErrorMessage);
+
+    private record ProfileInfo(
+        Guid   Token,        int    MemberId,   int    CompanyId,
+        string CompanyName,  string? ProgramName,
+        string MobileNumber,
+        string? FirstName,   string? LastName,  string? Email,
+        DateTime? BirthDate, string? PostCode,  string? City, string? Address,
+        bool   ProfileCompleted);
+
+    private record PostalCodeInfo(string City, string Municipality, string RegionalUnit, string Region);
+}

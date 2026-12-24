@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve"><value>Αναφορά ειδικής προσφοράς</value></data>
+  <data name="BackToOffers" xml:space="preserve"><value>Ειδικές προσφορές</value></data>
+  <data name="NotFound" xml:space="preserve"><value>Η ειδική προσφορά δεν βρέθηκε.</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>Αποτυχία φόρτωσης των δεδομένων.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Επανάληψη</value></data>
+  <data name="Edit" xml:space="preserve"><value>Επεξεργασία</value></data>
+  <data name="EditOfferTitle" xml:space="preserve"><value>Επεξεργασία ειδικής προσφοράς</value></data>
+  <data name="StoresAndStock" xml:space="preserve"><value>Καταστήματα &amp; απόθεμα</value></data>
+  <data name="StoresAndStockTitle" xml:space="preserve"><value>Καταστήματα &amp; απόθεμα — {0}</value></data>
+  <data name="ValidAlways" xml:space="preserve"><value>Χωρίς χρονικούς περιορισμούς</value></data>
+  <data name="ValidRange" xml:space="preserve"><value>Ισχύει {0} – {1}</value></data>
+  <data name="ValidFromOnly" xml:space="preserve"><value>Ισχύει από {0}</value></data>
+  <data name="ValidToOnly" xml:space="preserve"><value>Ισχύει έως {0}</value></data>
+  <data name="Last7" xml:space="preserve"><value>7 ημέρες</value></data>
+  <data name="Last30" xml:space="preserve"><value>30 ημέρες</value></data>
+  <data name="Last90" xml:space="preserve"><value>90 ημέρες</value></data>
+  <data name="From" xml:space="preserve"><value>Από</value></data>
+  <data name="To" xml:space="preserve"><value>Έως</value></data>
+  <data name="Apply" xml:space="preserve"><value>Εφαρμογή</value></data>
+  <data name="RangeInvalid" xml:space="preserve"><value>Επιλέξτε έγκυρη περίοδο: η αρχή δεν μπορεί να είναι μετά το τέλος και η διάρκεια έως 366 ημέρες.</value></data>
+  <data name="TabOverview" xml:space="preserve"><value>Επισκόπηση</value></data>
+  <data name="TabStores" xml:space="preserve"><value>Καταστήματα</value></data>
+  <data name="TabCoupons" xml:space="preserve"><value>Ποιοι τη χρησιμοποίησαν</value></data>
+  <data name="LowStockWarning" xml:space="preserve"><value>Ένα ή περισσότερα καταστήματα έχουν 5 ή λιγότερα τεμάχια.</value></data>
+  <data name="KpiIssued" xml:space="preserve"><value>Κουπόνια που εκδόθηκαν</value></data>
+  <data name="KpiIssuedHint" xml:space="preserve"><value>Κουπόνια που ξεκλείδωσε μια απόδειξη μέσα στην περίοδο. Όταν μία απόδειξη προσφέρει πολλά προϊόντα, κάθε επιλογή μετρά ως κουπόνι.</value></data>
+  <data name="KpiUsed" xml:space="preserve"><value>Κουπόνια που χρησιμοποιήθηκαν</value></data>
+  <data name="KpiUsedHint" xml:space="preserve"><value>Μετρώνται βάσει ημερομηνίας χρήσης. Κουπόνι που εκδόθηκε πριν από την περίοδο αλλά χρησιμοποιήθηκε μέσα σε αυτή μετρά εδώ, γι' αυτό ο αριθμός μπορεί να ξεπερνά τα εκδοθέντα.</value></data>
+  <data name="KpiTakeUp" xml:space="preserve"><value>Αξιοποίηση</value></data>
+  <data name="KpiTakeUpHint" xml:space="preserve"><value>Από τα κουπόνια της περιόδου με γνωστή έκβαση: χρήσεις ÷ (χρήσεις + λήξεις). Δεν μετρούν τα ανοιχτά, όσα αντικαταστάθηκαν από άλλο προϊόν και τα ακυρωμένα. Εμφανίζεται όταν τουλάχιστον 10 κουπόνια έχουν έκβαση.</value></data>
+  <data name="KpiMembers" xml:space="preserve"><value>Μέλη που τη χρησιμοποίησαν</value></data>
+  <data name="KpiCash" xml:space="preserve"><value>Είσπραξη</value></data>
+  <data name="KpiCashHint" xml:space="preserve"><value>Άθροισμα της τιμής που είδε κάθε μέλος κατά την έκδοση του κουπονιού, για κουπόνια που χρησιμοποιήθηκαν στην περίοδο.</value></data>
+  <data name="KpiStock" xml:space="preserve"><value>Υπόλοιπο αποθέματος</value></data>
+  <data name="DaysOfCover" xml:space="preserve"><value>≈ {0} ημέρες με τον τρέχοντα ρυθμό</value></data>
+  <data name="DaysOfCoverHint" xml:space="preserve"><value>Διαθέσιμα τεμάχια στα συμμετέχοντα καταστήματα. Η εκτίμηση ημερών βασίζεται στον ρυθμό των τελευταίων 14 ημερών και απαιτεί τουλάχιστον 5 χρήσεις.</value></data>
+  <data name="NotEnoughData" xml:space="preserve"><value>Ανεπαρκή δεδομένα</value></data>
+  <data name="DailyTitle" xml:space="preserve"><value>Ημερήσια δραστηριότητα</value></data>
+  <data name="DayTooltip" xml:space="preserve"><value>{0}: {1} εκδόθηκαν, {2} χρησιμοποιήθηκαν</value></data>
+  <data name="ChartMax" xml:space="preserve"><value>Μέγιστο ανά ημέρα</value></data>
+  <data name="LegendIssued" xml:space="preserve"><value>Εκδόθηκαν</value></data>
+  <data name="LegendUsed" xml:space="preserve"><value>Χρησιμοποιήθηκαν</value></data>
+  <data name="OutcomeTitle" xml:space="preserve"><value>Τι έγινε με τα κουπόνια της περιόδου</value></data>
+  <data name="OutcomeHint" xml:space="preserve"><value>«Επέλεξαν άλλο προϊόν» σημαίνει ότι το μέλος χρησιμοποίησε άλλο προϊόν από την ίδια απόδειξη. «Ακυρώθηκαν» περιλαμβάνει αντιλογισμούς αποδείξεων και ακυρώσεις από διαχειριστή.</value></data>
+  <data name="Outcome_Used" xml:space="preserve"><value>Χρησιμοποιήθηκαν</value></data>
+  <data name="Outcome_Expired" xml:space="preserve"><value>Έληξαν</value></data>
+  <data name="Outcome_PickedAnother" xml:space="preserve"><value>Επέλεξαν άλλο προϊόν</value></data>
+  <data name="Outcome_Voided" xml:space="preserve"><value>Ακυρώθηκαν</value></data>
+  <data name="Outcome_Open" xml:space="preserve"><value>Ακόμη ανοιχτά</value></data>
+  <data name="NoCouponsIssued" xml:space="preserve"><value>Δεν εκδόθηκαν κουπόνια σε αυτή την περίοδο.</value></data>
+  <data name="CashiersTitle" xml:space="preserve"><value>Εξαργυρώσεις ανά ταμία</value></data>
+  <data name="ColCashier" xml:space="preserve"><value>Ταμίας</value></data>
+  <data name="ColUses" xml:space="preserve"><value>Χρήσεις</value></data>
+  <data name="UnknownCashier" xml:space="preserve"><value>Άγνωστος</value></data>
+  <data name="NoUses" xml:space="preserve"><value>Δεν χρησιμοποιήθηκαν κουπόνια σε αυτή την περίοδο.</value></data>
+  <data name="NoStores" xml:space="preserve"><value>Κανένα κατάστημα δεν συμμετέχει σε αυτή την προσφορά.</value></data>
+  <data name="StoresHint" xml:space="preserve"><value>Κατανομή, εξαργυρώσεις και υπόλοιπο αφορούν το συνολικό απόθεμα· εκδόσεις, χρήσεις και αξιοποίηση αφορούν την επιλεγμένη περίοδο.</value></data>
+  <data name="ColStore" xml:space="preserve"><value>Κατάστημα</value></data>
+  <data name="ColParticipating" xml:space="preserve"><value>Συμμετέχει</value></data>
+  <data name="ColAllocation" xml:space="preserve"><value>Κατανομή</value></data>
+  <data name="ColRedeemed" xml:space="preserve"><value>Εξαργυρώθηκαν</value></data>
+  <data name="ColRemaining" xml:space="preserve"><value>Υπόλοιπο</value></data>
+  <data name="ColIssued" xml:space="preserve"><value>Εκδόθηκαν</value></data>
+  <data name="ColUsed" xml:space="preserve"><value>Χρησιμοποιήθηκαν</value></data>
+  <data name="ColLastUsed" xml:space="preserve"><value>Τελευταία χρήση</value></data>
+  <data name="Yes" xml:space="preserve"><value>Ναι</value></data>
+  <data name="No" xml:space="preserve"><value>Όχι</value></data>
+  <data name="AllStores" xml:space="preserve"><value>Όλα τα καταστήματα</value></data>
+  <data name="AllStatuses" xml:space="preserve"><value>Όλες οι καταστάσεις</value></data>
+  <data name="ColStatus" xml:space="preserve"><value>Κατάσταση</value></data>
+  <data name="DateField" xml:space="preserve"><value>Η περίοδος αφορά</value></data>
+  <data name="DateField_Issued" xml:space="preserve"><value>Ημερομηνία έκδοσης</value></data>
+  <data name="DateField_Used" xml:space="preserve"><value>Ημερομηνία χρήσης</value></data>
+  <data name="Search" xml:space="preserve"><value>Αναζήτηση</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Κινητό, επώνυμο ή απόδειξη</value></data>
+  <data name="ExportCsv" xml:space="preserve"><value>Εξαγωγή CSV</value></data>
+  <data name="ExportPersonalData" xml:space="preserve"><value>Το αρχείο περιέχει ονόματα και κινητά μελών. Κάθε εξαγωγή καταγράφεται στο αρχείο ελέγχου.</value></data>
+  <data name="ExportTooLarge" xml:space="preserve"><value>Πάρα πολλά κουπόνια για εξαγωγή. Περιορίστε τα φίλτρα σε έως {0} κουπόνια.</value></data>
+  <data name="ExportFailed" xml:space="preserve"><value>Η εξαγωγή απέτυχε.</value></data>
+  <data name="ExportEmpty" xml:space="preserve"><value>Δεν υπάρχουν δεδομένα για εξαγωγή.</value></data>
+  <data name="TotalCoupons" xml:space="preserve"><value>{0} κουπόνια</value></data>
+  <data name="NoCoupons" xml:space="preserve"><value>Κανένα κουπόνι δεν ταιριάζει με τα φίλτρα.</value></data>
+  <data name="ColIssuedAt" xml:space="preserve"><value>Έκδοση</value></data>
+  <data name="ColUsedAt" xml:space="preserve"><value>Χρήση</value></data>
+  <data name="ColMember" xml:space="preserve"><value>Μέλος</value></data>
+  <data name="ColMobile" xml:space="preserve"><value>Κινητό</value></data>
+  <data name="ColProduct" xml:space="preserve"><value>Προϊόν</value></data>
+  <data name="ColPrice" xml:space="preserve"><value>Τιμή</value></data>
+  <data name="ColReceipt" xml:space="preserve"><value>Απόδειξη</value></data>
+  <data name="DeletedMember" xml:space="preserve"><value>Διαγραμμένο μέλος</value></data>
+  <data name="Previous" xml:space="preserve"><value>Προηγούμενη</value></data>
+  <data name="Next" xml:space="preserve"><value>Επόμενη</value></data>
+  <data name="PageXofY" xml:space="preserve"><value>Σελίδα {0} από {1}</value></data>
+  <data name="Status_Issued" xml:space="preserve"><value>Ανοιχτό</value></data>
+  <data name="Status_Used" xml:space="preserve"><value>Χρησιμοποιήθηκε</value></data>
+  <data name="Status_Expired" xml:space="preserve"><value>Έληξε</value></data>
+  <data name="Status_Cancelled" xml:space="preserve"><value>Ακυρώθηκε</value></data>
+  <data name="Reason_SiblingUsed" xml:space="preserve"><value>επιλέχθηκε άλλο προϊόν</value></data>
+  <data name="Reason_ReceiptReversed" xml:space="preserve"><value>αντιλογισμός απόδειξης</value></data>
+  <data name="Reason_AdminCancelled" xml:space="preserve"><value>ακύρωση από διαχειριστή</value></data>
+  <data name="OfferStatus_Live" xml:space="preserve"><value>Σε εξέλιξη</value></data>
+  <data name="OfferStatus_Scheduled" xml:space="preserve"><value>Προγραμματισμένη</value></data>
+  <data name="OfferStatus_Ended" xml:space="preserve"><value>Ολοκληρώθηκε</value></data>
+  <data name="OfferStatus_OutOfStock" xml:space="preserve"><value>Εξαντλήθηκε</value></data>
+  <data name="OfferStatus_Inactive" xml:space="preserve"><value>Ανενεργή</value></data>
+  <data name="FootnoteDeleted" xml:space="preserve"><value>Τα κουπόνια μελών που διαγράφηκαν οριστικά δεν προσμετρώνται πλέον, οπότε τα σύνολα παλαιότερων περιόδων μπορεί να μειωθούν ελαφρά. Οι ώρες εμφανίζονται σε ώρα Ελλάδας.</value></data>
+  <data name="KpiProductCost" xml:space="preserve"><value>Κόστος προϊόντων</value></data>
+  <data name="KpiProductCostHint" xml:space="preserve"><value>Κόστος μονάδας × κουπόνια που χρησιμοποιήθηκαν στο διάστημα, με το κόστος που ίσχυε κατά την έκδοση κάθε κουπονιού.</value></data>
+  <data name="CostUnknownCount" xml:space="preserve"><value>{0} χρήσεις χωρίς γνωστό κόστος</value></data>
+</root>

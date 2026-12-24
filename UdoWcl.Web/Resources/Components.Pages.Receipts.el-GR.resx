@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="Receipts" xml:space="preserve"><value>Αποδείξεις</value></data>
+  <data name="ScanHistoryComingSoon" xml:space="preserve"><value>Το ιστορικό σάρωσης θα είναι διαθέσιμο σύντομα.</value></data>
+  <data name="TotalCount" xml:space="preserve"><value>{0} σύνολο</value></data>
+  <data name="From" xml:space="preserve"><value>Από</value></data>
+  <data name="To" xml:space="preserve"><value>Έως</value></data>
+  <data name="Store" xml:space="preserve"><value>Κατάστημα</value></data>
+  <data name="Member" xml:space="preserve"><value>Μέλος</value></data>
+  <data name="MemberSearchPlaceholder" xml:space="preserve"><value>Όνομα ή κινητό</value></data>
+  <data name="Apply" xml:space="preserve"><value>Εφαρμογή</value></data>
+  <data name="Reset" xml:space="preserve"><value>Επαναφορά</value></data>
+  <data name="KpiReceipts" xml:space="preserve"><value>Αποδείξεις</value></data>
+  <data name="KpiTotalAmount" xml:space="preserve"><value>Συνολικό ποσό</value></data>
+  <data name="KpiPointsAwarded" xml:space="preserve"><value>Πόντοι που δόθηκαν</value></data>
+  <data name="KpiAverageTicket" xml:space="preserve"><value>Μέση αξία απόδειξης</value></data>
+  <data name="FailedToLoad" xml:space="preserve"><value>Αποτυχία φόρτωσης αποδείξεων.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Επανάληψη</value></data>
+  <data name="NoReceiptsMatch" xml:space="preserve"><value>Δεν βρέθηκαν αποδείξεις με αυτά τα φίλτρα.</value></data>
+  <data name="ColDate" xml:space="preserve"><value>Ημ. απόδειξης</value></data>
+  <data name="ColScanDate" xml:space="preserve"><value>Ημ. σάρωσης</value></data>
+  <data name="ColStore" xml:space="preserve"><value>Κατάστημα</value></data>
+  <data name="ColMember" xml:space="preserve"><value>Μέλος</value></data>
+  <data name="ColAmount" xml:space="preserve"><value>Ποσό</value></data>
+  <data name="ColPoints" xml:space="preserve"><value>Πόντοι</value></data>
+  <data name="ColPointsRule" xml:space="preserve"><value>Κανόνας πόντων</value></data>
+  <data name="ColSource" xml:space="preserve"><value>Προέλευση</value></data>
+  <data name="Previous" xml:space="preserve"><value>Προηγούμενη</value></data>
+  <data name="Next" xml:space="preserve"><value>Επόμενη</value></data>
+  <data name="PageXofY" xml:space="preserve"><value>Σελίδα {0} από {1}</value></data>
+  <data name="PerPage" xml:space="preserve"><value>{0} / σελίδα</value></data>
+  <data name="DetailTitle" xml:space="preserve"><value>Απόδειξη {0}</value></data>
+  <data name="TaxMachine" xml:space="preserve"><value>Ταμειακή μηχανή</value></data>
+  <data name="Provider" xml:space="preserve"><value>Πάροχος</value></data>
+  <data name="GoToMember" xml:space="preserve"><value>Μετάβαση στο μέλος</value></data>
+  <data name="Close" xml:space="preserve"><value>Κλείσιμο</value></data>
+  <data name="SourcePosTerminal" xml:space="preserve"><value>Τερματικό POS</value></data>
+  <data name="SourceAndroidApp" xml:space="preserve"><value>Εφαρμογή Android</value></data>
+  <data name="SourceIosApp" xml:space="preserve"><value>Εφαρμογή iOS</value></data>
+  <data name="SourceWebOperator" xml:space="preserve"><value>Web (διαχειριστής)</value></data>
+  <data name="SourceWebMember" xml:space="preserve"><value>Web (μέλος)</value></data>
+</root>

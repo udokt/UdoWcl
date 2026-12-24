@@ -1,0 +1,111 @@
+@page "/login"
+@layout MainLayout
+@using Microsoft.Extensions.Localization
+@using System.IdentityModel.Tokens.Jwt
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.Login> L
+
+<PageTitle>@string.Format("{0} — udo", L["SignIn"])</PageTitle>
+
+<div class="login-container">
+    <FluentCard Class="login-card">
+        <h2 class="login-title">udo</h2>
+
+        <FluentTextField @bind-Value="email" Label="@L["Email"]" Placeholder="@L["EmailPlaceholder"]"
+                         TextFieldType="TextFieldType.Email" Class="login-field" Required />
+
+        <FluentTextField @bind-Value="password" Label="@L["Password"]" Placeholder="@L["PasswordPlaceholder"]"
+                         TextFieldType="TextFieldType.Password" Class="login-field" Required />
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <FluentMessageBar Intent="MessageIntent.Error">@errorMessage</FluentMessageBar>
+        }
+
+        <FluentButton Appearance="Appearance.Accent" Class="login-btn"
+                      OnClick="SignInAsync" Loading="@loading">
+            @L["SignIn"]
+        </FluentButton>
+    </FluentCard>
+</div>
+
+@code {
+    [Inject] private UdoWclApiClient ApiClient { get; set; } = default!;
+    [Inject] private JwtAuthStateProvider AuthProvider { get; set; } = default!;
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private string email = string.Empty;
+    private string password = string.Empty;
+    private string? errorMessage;
+    private bool loading;
+
+    private async Task SignInAsync()
+    {
+        errorMessage = null;
+        loading = true;
+        try
+        {
+            var response = await ApiClient.OperatorLoginAsync(new { email, password });
+            if (!response.IsSuccessStatusCode)
+            {
+                errorMessage = L["SignInFailedInvalid"];
+                return;
+            }
+
+            var result = await response.Content.ReadFromJsonAsync<ApiResponse>();
+            if (result?.Data?.Token is null)
+            {
+                errorMessage = L["SignInFailedNoToken"];
+                return;
+            }
+
+            await AuthProvider.MarkLoggedInAsync(result.Data.Token, result.Data.RefreshToken);
+
+            // Check if user is a CashierPos and redirect to /pos instead of /dashboard
+            var redirectUrl = GetRedirectUrlByRole(result.Data.Token);
+            Navigation.NavigateTo(redirectUrl, true);
+        }
+        catch
+        {
+            errorMessage = L["SignInServerError"];
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    // Matches ApiResponse<AuthTokenResponse> envelope from the API
+    private record TokenData(string? Token, string? UserType, int? CompanyId, string? RefreshToken);
+    private record ApiResponse(bool Success, TokenData? Data, string? ErrorMessage);
+
+    /// <summary>
+    /// Parses the JWT token to extract roles and determines the redirect URL.
+    /// Cashiers (CashierPos role) are redirected to /pos, all others to /dashboard.
+    /// </summary>
+    private string GetRedirectUrlByRole(string token)
+    {
+        try
+        {
+            var handler = new JwtSecurityTokenHandler();
+            var jwt = handler.ReadJwtToken(token);
+
+            // Check if user has CashierPos role
+            var roles = jwt.Claims
+                .Where(c => c.Type == "http://schemas.microsoft.com/ws/2008/06/identity/claims/role")
+                .Select(c => c.Value)
+                .ToList();
+
+            if (roles.Contains("Accounts"))
+                return "/creditnotes";
+
+            if (roles.Contains("CashierPos"))
+                return "/pos";
+        }
+        catch
+        {
+            // If token parsing fails, default to dashboard
+        }
+
+        return "/dashboard";
+    }
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:UdoWcl.MobileApp.Controls"
+             x:Class="UdoWcl.MobileApp.Controls.TransactionRowSkeleton"
+             HeightRequest="72">
+
+    <Border Style="{StaticResource Card}" Margin="0,4" Padding="12">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <controls:SkeletonBox HeightRequest="40" WidthRequest="40" />
+            <VerticalStackLayout Spacing="6" VerticalOptions="Center">
+                <controls:SkeletonBox HeightRequest="14" WidthRequest="180" />
+                <controls:SkeletonBox HeightRequest="12" WidthRequest="120" />
+            </VerticalStackLayout>
+            <controls:SkeletonBox HeightRequest="24" WidthRequest="60" />
+        </Grid>
+    </Border>
+
+</ContentView>

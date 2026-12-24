@@ -1,0 +1,329 @@
+@page "/companies/{CompanyId:int}/campaign-results"
+@layout DashboardLayout
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@using Microsoft.Extensions.Localization
+@using System.Globalization
+@using System.Net.Http.Json
+@using UdoWcl.Web.Models
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.CampaignResults> L
+
+<PageTitle>@string.Format("{0} — udo", L["CampaignResults"])</PageTitle>
+
+<FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center"
+             Style="margin-bottom:1rem">
+    <h2 style="margin:0;flex:1">
+        <FluentIcon Value="@(new Icons.Regular.Size24.DataTrending())" Style="vertical-align:middle;margin-right:6px" />
+        @L["CampaignResults"]
+    </h2>
+</FluentStack>
+
+<div style="border:1px solid var(--neutral-stroke-rest);border-radius:var(--layer-corner-radius);background:var(--neutral-layer-2);padding:0.75rem 1rem;margin-bottom:1rem">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:0.5rem;font-weight:600">
+        <FluentIcon Value="@(new Icons.Regular.Size16.Info())" Color="Color.Accent" />
+        @L["LegendTitle"]
+    </div>
+    <dl style="margin:0;display:grid;grid-template-columns:auto 1fr;gap:0.25rem 0.75rem">
+        <dt style="font-weight:600">@L["Control"]</dt>
+        <dd style="margin:0;color:var(--neutral-foreground-hint)">@L["ControlHelp"]</dd>
+        <dt style="font-weight:600">@L["Qualified"]</dt>
+        <dd style="margin:0;color:var(--neutral-foreground-hint)">@L["QualifiedHelp"]</dd>
+        <dt style="font-weight:600">@L["IncrRevenue"]</dt>
+        <dd style="margin:0;color:var(--neutral-foreground-hint)">@L["IncrRevenueHelp"]</dd>
+        <dt style="font-weight:600">@L["NetValue"]</dt>
+        <dd style="margin:0;color:var(--neutral-foreground-hint)">@L["NetValueHelp"]</dd>
+        <dt style="font-weight:600">@L["SampleSize"]</dt>
+        <dd style="margin:0;color:var(--neutral-foreground-hint)">@L["SampleSizeHelp"]</dd>
+    </dl>
+</div>
+
+@if (_results is null)
+{
+    <FluentProgress />
+}
+else if (_results.Count == 0)
+{
+    <p style="color:var(--neutral-foreground-hint)">@L["NoResultsYet"]</p>
+}
+else
+{
+    @foreach (var result in _results)
+    {
+        var campaign = _campaigns.FirstOrDefault(c => c.Id == result.CampaignId);
+        var offerId = result.SpecialOfferId ?? campaign?.SpecialOfferId;
+        var packageId = result.SpecialOfferPackageId ?? campaign?.SpecialOfferPackageId;
+        var ruleId = result.PointsRuleId ?? campaign?.PointsRuleId;
+        _offers.TryGetValue(offerId ?? 0, out var offer);
+        _packages.TryGetValue(packageId ?? 0, out var package);
+        var rule = offerId is not null ? offer : package;
+
+        <article style="border:1px solid var(--neutral-stroke-rest);border-radius:var(--layer-corner-radius);padding:1rem 1.1rem;margin-bottom:1rem;background:var(--neutral-layer-1)">
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem 1rem;align-items:baseline;margin-bottom:0.35rem">
+                <h3 style="margin:0;flex:1">@result.CampaignName</h3>
+                <FluentBadge Appearance="Appearance.Neutral">@TypeLabel(ruleId, offerId, packageId)</FluentBadge>
+                <FluentBadge Appearance="Appearance.Lightweight">@result.Channel</FluentBadge>
+                <FluentBadge Appearance="@StatusAppearance(result)">@StatusLabel(result)</FluentBadge>
+            </div>
+            <p style="margin:0 0 0.75rem;color:var(--neutral-foreground-hint)">
+                @L["Window"]: @When(result.WindowStart) – @WindowEndText(result)
+                · @L["LastCalculated"]: @When(result.ComputedAt)
+            </p>
+
+            @if (offerId is not null || packageId is not null)
+            {
+                <p style="margin:0 0 0.75rem">@QualifyingText(rule?.TriggerType, rule?.TriggerThreshold)</p>
+            }
+
+            @if (result.MeasurementVersion is not null && result.Groups is { Count: > 0 })
+            {
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0.75rem;margin-bottom:0.75rem">
+                    @foreach (var group in result.Groups.OrderBy(g => g.Group == "Control"))
+                    {
+                        <div style="border:1px solid var(--neutral-stroke-rest);border-radius:var(--layer-corner-radius);padding:0.75rem">
+                            <div style="font-weight:600;margin-bottom:0.35rem">@GroupLabel(group.Group)</div>
+                            <div>@L["Assigned"]: @group.AssignedCount</div>
+                            @if (group.Group != "Control")
+                            {
+                                <div>@L["Delivered"]: @Of(group.DeliveredCount, group.AssignedCount)</div>
+                            }
+                            <div>@L["Qualified"]: @Of(group.MembersQualified, group.AssignedCount)</div>
+                            @if (offerId is not null || packageId is not null)
+                            {
+                                <div>@L["CouponUsed"]: @Of(group.MembersUsed, group.AssignedCount)</div>
+                                <div style="color:var(--neutral-foreground-hint);margin-top:0.35rem">
+                                    @L["Purchases"]: @group.QualifyingPurchases
+                                    · @L["Used"] @group.UsedPurchases
+                                    · @L["Expired"] @group.ExpiredPurchases
+                                    · @L["Open"] @group.OpenPurchases
+                                    · @L["Lost"] @group.LostToOtherPurchases
+                                    · @L["Voided"] @group.VoidedPurchases
+                                </div>
+                                <div>@L["TakeUp"]: @TakeUpText(group.TakeUpPercent)</div>
+                                @if (group.OfferCardViewers > 0)
+                                {
+                                    <div style="color:var(--neutral-foreground-hint)">@string.Format(L["SawOfferCard"], group.OfferCardViewers)</div>
+                                }
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.75rem;margin-bottom:0.75rem">
+                    <div>
+                        <div style="font-weight:600">@L["Contacted"]</div>
+                        <div>@Of(result.TreatmentConverted, result.SentCount)</div>
+                        <div style="color:var(--neutral-foreground-hint)">@result.TreatmentRate.ToString("P1")</div>
+                    </div>
+                    <div>
+                        <div style="font-weight:600">@L["HeldOut"]</div>
+                        <div>@Of(result.ControlConverted, result.ControlCount)</div>
+                        <div style="color:var(--neutral-foreground-hint)">@result.ControlRate.ToString("P1")</div>
+                    </div>
+                </div>
+            }
+
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center">
+                <span>@L["IncrRevenue"]: @Euro0(result.IncrementalRevenue) <span style="color:var(--neutral-foreground-hint)">(@L["Estimate"])</span></span>
+                <span>@L["NetValue"]: @NetText(result, offerId, packageId)</span>
+                <FluentBadge Appearance="Appearance.Neutral">@SampleText(result)</FluentBadge>
+            </div>
+
+            @if (result.MeasurementVersion is not null && result.EvidenceLabel != "Insufficient")
+            {
+                <p style="margin:0.6rem 0 0;color:var(--neutral-foreground-hint)">
+                    @if (result.RateDifferenceLow is double low && result.RateDifferenceHigh is double high)
+                    {
+                        <span>@L["RateRange"] (@L["NewcombeWilson"]): @low.ToString("P1") – @high.ToString("P1"). </span>
+                    }
+                    @if (result.SpendDifferenceLow is decimal spendLow && result.SpendDifferenceHigh is decimal spendHigh)
+                    {
+                        <span>@L["SpendRange"] (@L["Welch"]): @Euro2(spendLow) – @Euro2(spendHigh).</span>
+                    }
+                </p>
+            }
+
+            @if (result.MeasurementNote == "MessageNotOffer")
+            {
+                <p style="margin:0.6rem 0 0;color:var(--neutral-foreground-hint)">@L["MessageNotOffer"]</p>
+            }
+            @if (result.WindowChangedAfterMeasurement)
+            {
+                <p style="margin:0.35rem 0 0">@L["WindowChanged"]</p>
+            }
+            @if (offerId is int oid)
+            {
+                <p style="margin:0.6rem 0 0"><a href="@($"/companies/{CompanyId}/special-offers/{oid}")">@L["OfferReportLink"]</a></p>
+            }
+            else if (packageId is int pid)
+            {
+                <p style="margin:0.6rem 0 0"><a href="@($"/companies/{CompanyId}/special-offer-packages/{pid}")">@L["PackageReportLink"]</a></p>
+            }
+        </article>
+    }
+}
+
+@code {
+    [Parameter] public int CompanyId { get; set; }
+
+    private static readonly CultureInfo Euro = CultureInfo.GetCultureInfo("el-GR");
+    private static readonly TimeZoneInfo Athens = ResolveAthens();
+
+    private List<CampaignResultDto>? _results;
+    private List<CampaignDto> _campaigns = [];
+    private readonly Dictionary<int, OfferRule> _offers = [];
+    private readonly Dictionary<int, OfferRule> _packages = [];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        var res = await ApiClient.GetCampaignResultsAsync(CompanyId);
+        if (res.IsSuccessStatusCode)
+        {
+            var wrapper = await res.Content.ReadFromJsonAsync<ApiWrapper<List<CampaignResultDto>>>();
+            _results = wrapper?.Data ?? [];
+        }
+        else _results = [];
+
+        try
+        {
+            var campaigns = await ApiClient.GetCampaignsAsync(CompanyId);
+            if (campaigns.IsSuccessStatusCode)
+            {
+                var wrapper = await campaigns.Content.ReadFromJsonAsync<ApiWrapper<List<CampaignDto>>>();
+                _campaigns = wrapper?.Data ?? [];
+            }
+        }
+        catch
+        {
+            _campaigns = [];
+        }
+
+        foreach (var id in _results.Select(r => r.SpecialOfferId).Concat(_campaigns.Select(c => c.SpecialOfferId)).Where(id => id is > 0).Select(id => id!.Value).Distinct())
+            _offers[id] = await LoadRuleAsync(() => ApiClient.GetSpecialOfferAsync(CompanyId, id));
+        foreach (var id in _results.Select(r => r.SpecialOfferPackageId).Concat(_campaigns.Select(c => c.SpecialOfferPackageId)).Where(id => id is > 0).Select(id => id!.Value).Distinct())
+            _packages[id] = await LoadRuleAsync(() => ApiClient.GetSpecialOfferPackageAsync(CompanyId, id));
+    }
+
+    private static async Task<OfferRule> LoadRuleAsync(Func<Task<HttpResponseMessage>> load)
+    {
+        try
+        {
+            var res = await load();
+            if (!res.IsSuccessStatusCode) return OfferRule.Unknown;
+            var wrapper = await res.Content.ReadFromJsonAsync<ApiWrapper<OfferRule>>();
+            return wrapper?.Data ?? OfferRule.Unknown;
+        }
+        catch
+        {
+            return OfferRule.Unknown;
+        }
+    }
+
+    private string TypeLabel(int? ruleId, int? offerId, int? packageId) =>
+        packageId is not null ? L["TypePackage"]
+        : offerId is not null ? L["TypeOffer"]
+        : ruleId is not null ? L["TypeFuelRule"]
+        : L["TypeCampaign"];
+
+    private string StatusLabel(CampaignResultDto result)
+    {
+        var status = result.Status;
+        if (string.IsNullOrEmpty(status))
+        {
+            if (result.WindowEnd is null || result.WindowEnd > DateTime.UtcNow) return L["StatusRunning"];
+            return L["StatusEnded"];
+        }
+        return status switch
+        {
+            "Running" => L["StatusRunning"],
+            "Ended" => L["StatusEnded"],
+            "OpenEnded" => L["StatusOpenEnded"],
+            "Final" => L["StatusFinal"],
+            _ => status
+        };
+    }
+
+    private static Appearance StatusAppearance(CampaignResultDto result) => result.Status switch
+    {
+        "Final" => Appearance.Accent,
+        "OpenEnded" => Appearance.Lightweight,
+        _ => Appearance.Neutral
+    };
+
+    private string WindowEndText(CampaignResultDto result) =>
+        result.Status == "OpenEnded" || result.WindowEnd is null ? L["NoEndDate"] : When(result.WindowEnd);
+
+    private string QualifyingText(string? triggerType, decimal? threshold)
+    {
+        if (string.IsNullOrEmpty(triggerType) || threshold is null) return L["QualifyingPurchase"];
+        var amount = threshold.Value.ToString("0.##", CultureInfo.CurrentUICulture);
+        return triggerType switch
+        {
+            "MinLitres" => string.Format(L["QualifyingLitres"], amount),
+            "MinSpend" => string.Format(L["QualifyingSpend"], amount),
+            _ => L["QualifyingPurchase"]
+        };
+    }
+
+    private string GroupLabel(string group) => group == "Control" ? L["HeldOut"] : L["Contacted"];
+
+    private string SampleText(CampaignResultDto result)
+    {
+        if (result.MeasurementVersion is not null && !string.IsNullOrEmpty(result.EvidenceLabel))
+        {
+            return result.EvidenceLabel switch
+            {
+                "Insufficient" => L["EvidenceInsufficient"],
+                "NoClearDifference" => L["EvidenceNone"],
+                "LikelyPositive" => L["EvidencePositive"],
+                "LikelyNegative" => L["EvidenceNegative"],
+                _ => result.EvidenceLabel
+            };
+        }
+        return result.IsSignificant ? L["SampleEnough"] : L["SampleTooLittle"];
+    }
+
+    private string NetText(CampaignResultDto result, int? offerId, int? packageId)
+    {
+        if (result.NetValueEstimate is decimal estimate) return Euro2(estimate);
+        if (result.MeasurementVersion is not null && result.EvidenceLabel == "Insufficient") return L["EvidenceInsufficient"];
+        if (offerId is not null || packageId is not null) return L["OfferCostNotMeasured"];
+        return Euro0(result.NetValue);
+    }
+
+    private string TakeUpText(decimal? takeUp) =>
+        takeUp is null ? L["TakeUpHidden"] : takeUp.Value.ToString("0.0", CultureInfo.CurrentUICulture) + "%";
+
+    private static string Of(int count, int total) => $"{count} / {total} ({(total == 0 ? 0 : (double)count / total):P1})";
+    private static string Euro0(decimal value) => value.ToString("C0", Euro);
+    private static string Euro2(decimal value) => value.ToString("C2", Euro);
+
+    private static string When(DateTime? utc)
+    {
+        if (utc is null) return "—";
+        var stamp = utc.Value.Kind == DateTimeKind.Utc ? utc.Value : DateTime.SpecifyKind(utc.Value, DateTimeKind.Utc);
+        return TimeZoneInfo.ConvertTimeFromUtc(stamp, Athens).ToString("g", CultureInfo.CurrentUICulture);
+    }
+
+    private static TimeZoneInfo ResolveAthens()
+    {
+        try { return TimeZoneInfo.FindSystemTimeZoneById("Europe/Athens"); }
+        catch (TimeZoneNotFoundException) { return TimeZoneInfo.FindSystemTimeZoneById("GTB Standard Time"); }
+    }
+
+    private record ApiWrapper<T>(T? Data);
+    private sealed record OfferRule(string? TriggerType, decimal? TriggerThreshold)
+    {
+        public static OfferRule Unknown { get; } = new(null, null);
+    }
+}

@@ -1,0 +1,158 @@
+@using System.Net.Http.Json
+@using UdoWcl.Web.Models
+@implements IDialogContentComponent<TierNotificationRecipientsDialogModel>
+
+<FluentDialogHeader ShowDismiss="true">
+    <FluentLabel Typo="Typography.Body"><strong>Notification emails — @Content.MemberCategoryName</strong></FluentLabel>
+</FluentDialogHeader>
+
+<FluentDialogBody>
+    <FluentMessageBar Intent="MessageIntent.Info" AllowDismiss="false" style="margin-bottom:1rem">
+        These recipients are emailed when a coupon for this tier is confirmed with OTP.
+        The list is shared by all rewards of the tier.
+    </FluentMessageBar>
+
+    @if (!string.IsNullOrEmpty(_error))
+    {
+        <FluentMessageBar Intent="MessageIntent.Error" style="margin-bottom:1rem">@_error</FluentMessageBar>
+    }
+
+    <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Bottom" style="margin-bottom:1rem">
+        <FluentTextField @bind-Value="_email" Label="Email" TextFieldType="TextFieldType.Email"
+                         Required="true" style="flex:1" />
+        <FluentTextField @bind-Value="_name" Label="Name" style="flex:1" />
+        <FluentButton Appearance="Appearance.Accent" OnClick="SaveAsync" Disabled="@_saving">
+            @(_editingId is null ? "Add" : "Save")
+        </FluentButton>
+        @if (_editingId is not null)
+        {
+            <FluentButton OnClick="ResetForm">Cancel</FluentButton>
+        }
+    </FluentStack>
+
+    @if (_recipients is null)
+    {
+        <FluentProgressRing />
+    }
+    else if (_recipients.Count == 0)
+    {
+        <div style="padding:1rem;text-align:center;color:var(--neutral-foreground-hint-rest)">
+            No recipients configured.
+        </div>
+    }
+    else
+    {
+        <FluentDataGrid Items="_recipients.AsQueryable()" GridTemplateColumns="2fr 2fr auto">
+            <PropertyColumn Property="@(r => r.Email)" Title="Email" />
+            <PropertyColumn Property="@(r => r.Name)"  Title="Name" />
+            <TemplateColumn Title="Actions" Align="Align.End">
+                <FluentButton IconEnd="@(new Icons.Regular.Size16.Edit())" title="Edit"
+                              OnClick="@(() => StartEdit(context))" />
+                <FluentButton IconEnd="@(new Icons.Regular.Size16.Delete())" title="Delete"
+                              OnClick="@(() => DeleteAsync(context.Id))" />
+            </TemplateColumn>
+        </FluentDataGrid>
+    }
+</FluentDialogBody>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" OnClick="@(() => Dialog.CloseAsync())">Done</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [Parameter] public TierNotificationRecipientsDialogModel Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Inject] private UdoWclApiClient ApiClient { get; set; } = default!;
+    [Inject] private JwtAuthStateProvider AuthProvider { get; set; } = default!;
+
+    private List<TierNotificationRecipientRow>? _recipients;
+    private string? _email;
+    private string? _name;
+    private int? _editingId;
+    private bool _saving;
+    private string? _error;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        ApiClient.SetToken(await AuthProvider.GetTokenAsync());
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        var res = await ApiClient.GetTierNotificationRecipientsAsync(Content.CompanyId, Content.MemberCategoryId);
+        if (res.IsSuccessStatusCode)
+        {
+            var wrapper = await res.Content.ReadFromJsonAsync<ApiWrapper<List<TierNotificationRecipientRow>>>();
+            _recipients = wrapper?.Data ?? [];
+        }
+        else
+        {
+            _recipients = [];
+            _error = "Failed to load recipients.";
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _error = null;
+        if (string.IsNullOrWhiteSpace(_email) || !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(_email))
+        {
+            _error = "Enter a valid email address.";
+            return;
+        }
+
+        _saving = true;
+        try
+        {
+            var body = new { Email = _email.Trim(), Name = _name };
+            var res = _editingId is null
+                ? await ApiClient.CreateTierNotificationRecipientAsync(Content.CompanyId, Content.MemberCategoryId, body)
+                : await ApiClient.UpdateTierNotificationRecipientAsync(Content.CompanyId, Content.MemberCategoryId, _editingId.Value, body);
+
+            if (res.IsSuccessStatusCode)
+            {
+                ResetForm();
+                await LoadAsync();
+            }
+            else
+            {
+                _error = res.StatusCode == System.Net.HttpStatusCode.Conflict
+                    ? "This email is already in the list."
+                    : "Failed to save recipient.";
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private void StartEdit(TierNotificationRecipientRow row)
+    {
+        _editingId = row.Id;
+        _email = row.Email;
+        _name = row.Name;
+        _error = null;
+    }
+
+    private void ResetForm()
+    {
+        _editingId = null;
+        _email = null;
+        _name = null;
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        _error = null;
+        var res = await ApiClient.DeleteTierNotificationRecipientAsync(Content.CompanyId, Content.MemberCategoryId, id);
+        if (!res.IsSuccessStatusCode) _error = "Failed to delete recipient.";
+        if (_editingId == id) ResetForm();
+        await LoadAsync();
+    }
+
+    private record ApiWrapper<T>(T? Data);
+}

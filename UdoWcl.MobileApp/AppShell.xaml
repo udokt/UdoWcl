@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="UdoWcl.MobileApp.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+           xmlns:loc="clr-namespace:UdoWcl.MobileApp.Helpers"
+       xmlns:pages="clr-namespace:UdoWcl.MobileApp.Pages"
+       xmlns:helpers="clr-namespace:UdoWcl.MobileApp.Helpers"
+       xmlns:res="clr-namespace:UdoWcl.MobileApp.Resources.Strings"
+       FlyoutBehavior="Disabled"
+       Shell.FlyoutBehavior="Disabled"
+       Shell.TabBarBackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+       Shell.TabBarForegroundColor="{StaticResource Primary}"
+       Shell.TabBarTitleColor="{StaticResource Primary}"
+       Shell.TabBarUnselectedColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}"
+       Shell.BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+       Shell.ForegroundColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+       Shell.TitleColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}">
+
+    <!-- Boot splash: shown while version check + session restore run -->
+    <ShellItem x:Name="SplashShell"
+               Route="splash"
+               FlyoutItemIsVisible="False"
+               Shell.TabBarIsVisible="False"
+               Shell.NavBarIsVisible="False">
+        <ShellContent ContentTemplate="{DataTemplate pages:SplashPage}"
+                      Shell.TabBarIsVisible="False"/>
+    </ShellItem>
+
+    <!-- Login (no tab bar) -->
+    <ShellItem x:Name="LoginShell"
+               Route="login"
+               FlyoutItemIsVisible="False"
+               Shell.TabBarIsVisible="False"
+               Shell.NavBarIsVisible="False">
+        <ShellContent ContentTemplate="{DataTemplate pages:LoginPage}"
+                      Shell.TabBarIsVisible="False"/>
+    </ShellItem>
+
+    <!-- Main Tab Bar -->
+    <TabBar x:Name="MainTabs" Route="home" Shell.NavBarIsVisible="False" FlyoutItemIsVisible="False">
+        <Tab x:Name="HomeTab" Title="{loc:Translate Tab_Home}" Route="home">
+            <Tab.Icon>
+                <FontImageSource FontFamily="FluentIcons" Glyph="{x:Static helpers:FluentIcons.Home}"/>
+            </Tab.Icon>
+            <ShellContent ContentTemplate="{DataTemplate pages:HomePage}" Route="main"/>
+        </Tab>
+        <Tab x:Name="ScanTab" Title="{loc:Translate Tab_Scan}" Route="scan">
+            <Tab.Icon>
+                <FontImageSource FontFamily="FluentIcons" Glyph="{x:Static helpers:FluentIcons.QrCode}"/>
+            </Tab.Icon>
+            <ShellContent ContentTemplate="{DataTemplate pages:ScanPage}" Route="main"/>
+        </Tab>
+        <Tab x:Name="MapTab" Title="{loc:Translate Tab_Map}" Route="map">
+            <Tab.Icon>
+                <FontImageSource FontFamily="FluentIcons" Glyph="{x:Static helpers:FluentIcons.Map}"/>
+            </Tab.Icon>
+            <ShellContent ContentTemplate="{DataTemplate pages:MapPage}" Route="main"/>
+        </Tab>
+        <Tab x:Name="ProfileTab" Title="{loc:Translate Tab_Profile}" Route="profile">
+            <Tab.Icon>
+                <FontImageSource FontFamily="FluentIcons" Glyph="{x:Static helpers:FluentIcons.Person}"/>
+            </Tab.Icon>
+            <ShellContent ContentTemplate="{DataTemplate pages:ProfilePage}" Route="main"/>
+        </Tab>
+    </TabBar>
+
+</Shell>

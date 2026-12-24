@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="DialogTitle" xml:space="preserve"><value>Coupon Order Details</value></data>
+  <data name="SectionCouponInfo" xml:space="preserve"><value>Coupon Info</value></data>
+  <data name="SectionOrderTracking" xml:space="preserve"><value>Order Tracking</value></data>
+  <data name="CouponCode" xml:space="preserve"><value>Coupon Code</value></data>
+  <data name="IssuedDate" xml:space="preserve"><value>Issued Date</value></data>
+  <data name="CouponName" xml:space="preserve"><value>Coupon Name</value></data>
+  <data name="MemberPhone" xml:space="preserve"><value>Member Phone</value></data>
+  <data name="MemberFullName" xml:space="preserve"><value>Member Full Name</value></data>
+  <data name="Store" xml:space="preserve"><value>Store</value></data>
+  <data name="SelectStore" xml:space="preserve"><value>— select store —</value></data>
+  <data name="ShopName" xml:space="preserve"><value>Shop Name</value></data>
+  <data name="ShopNamePlaceholder" xml:space="preserve"><value>e.g. Skroutz</value></data>
+  <data name="Price" xml:space="preserve"><value>Price (€)</value></data>
+  <data name="ShippingDate" xml:space="preserve"><value>Shipping Date</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="SavedSuccess" xml:space="preserve"><value>Order tracking saved.</value></data>
+  <data name="SavedError" xml:space="preserve"><value>Could not save tracking.</value></data>
+
+</root>

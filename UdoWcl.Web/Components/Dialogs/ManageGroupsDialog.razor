@@ -1,0 +1,312 @@
+@using System.Net.Http.Json
+@using Microsoft.Extensions.Localization
+@using UdoWcl.Web.Models
+@inject IStringLocalizer<UdoWcl.Web.Components.Dialogs.ManageGroupsDialog> L
+@implements IDialogContentComponent<StoreGroupDialogModel>
+
+<FluentDialogHeader ShowDismiss="true">
+    <FluentLabel Typo="Typography.Body"><strong>@L["ManageStoreGroupsTitle"]</strong></FluentLabel>
+</FluentDialogHeader>
+
+<FluentDialogBody>
+    <style>
+        .group-list-container { max-height: 400px; overflow-y: auto; }
+        .group-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: .75rem; border: 1px solid var(--neutral-stroke-layer-rest);
+            border-radius: 6px; margin-bottom: .5rem;
+            background: var(--neutral-layer-1);
+        }
+        .group-item:hover { background: var(--neutral-fill-stealth-hover); }
+        .group-name { flex: 1; font-weight: 600; }
+        .group-count { color: var(--neutral-foreground-hint-rest); font-size: .85rem; margin-right: .5rem; }
+        .create-group-section { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--neutral-stroke-layer-rest); }
+    </style>
+
+    @if (!string.IsNullOrEmpty(_error))
+    {
+        <FluentMessageBar Intent="MessageIntent.Error" style="margin-bottom:1rem">@_error</FluentMessageBar>
+    }
+
+    <!-- Create New Group Section -->
+    <div class="create-group-section">
+        <FluentLabel Typo="Typography.Body" style="margin-bottom:.5rem;display:block">
+            <strong>➕ @L["CreateNewGroup"]</strong>
+        </FluentLabel>
+        <FluentGrid Spacing="2">
+            <FluentGridItem xs="12" sm="8">
+                <FluentTextField @bind-Value="_newGroupName" 
+                                 Label="@L["GroupName"]" 
+                                 Placeholder="@L["GroupNamePlaceholder"]"
+                                 style="width:100%" />
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="4" style="display:flex; align-items:flex-end">
+                <FluentButton Appearance="Appearance.Accent" 
+                              OnClick="CreateGroupAsync"
+                              Disabled="@_creating"
+                              style="width:100%">
+                    @if (_creating)
+                    {
+                        <FluentProgressRing style="width:16px;height:16px;margin-right:.3rem" />
+                    }
+                    @L["Create"]
+                </FluentButton>
+            </FluentGridItem>
+            @if (!string.IsNullOrEmpty(_newGroupDescription))
+            {
+                <FluentGridItem xs="12">
+                    <FluentTextField @bind-Value="_newGroupDescription" 
+                                     Label="@L["DescriptionOptional"]" 
+                                     style="width:100%" />
+                </FluentGridItem>
+            }
+        </FluentGrid>
+    </div>
+
+    <!-- Current Store's Groups -->
+    <FluentLabel Typo="Typography.Body" style="margin-bottom:.75rem;display:block">
+        <strong>@string.Format(L["CurrentGroupsFor"], Content.StoreName)</strong>
+    </FluentLabel>
+
+    @if (_loading)
+    {
+        <div style="text-align:center; padding:2rem">
+            <FluentProgressRing />
+        </div>
+    }
+    else if (_storeGroups == null || !_storeGroups.Any())
+    {
+        <div style="padding:1rem; text-align:center; color:var(--neutral-foreground-hint-rest)">
+            @L["StoreHasNoGroups"]
+        </div>
+    }
+    else
+    {
+        <div class="group-list-container">
+            @foreach (var group in _storeGroups)
+            {
+                <div class="group-item">
+                    <div class="group-name">@group.Name</div>
+                    <span class="group-count">@string.Format(L["StoresCount"], group.StoreCount)</span>
+                    <FluentButton Appearance="Appearance.Stealth" 
+                                  IconStart="@(new Icons.Regular.Size16.Delete())"
+                                  OnClick="@(() => RemoveFromGroupAsync(group.Id))"
+                                  style="color:var(--error)">
+                        @L["Remove"]
+                    </FluentButton>
+                </div>
+            }
+        </div>
+    }
+
+    <FluentDivider style="margin:1.5rem 0" />
+
+    <!-- All Groups in Company -->
+    <FluentLabel Typo="Typography.Body" style="margin-bottom:.75rem;display:block">
+        <strong>📦 @L["AllGroups"]</strong>
+    </FluentLabel>
+
+    @if (_allGroups == null || !_allGroups.Any())
+    {
+        <div style="padding:1rem; text-align:center; color:var(--neutral-foreground-hint-rest)">
+            @L["NoGroupsCreatedYet"]
+        </div>
+    }
+    else
+    {
+        <div class="group-list-container">
+            @foreach (var group in _allGroups)
+            {
+                var isInGroup = _storeGroups?.Any(g => g.Id == group.Id) ?? false;
+                <div class="group-item">
+                    <div class="group-name">@group.Name</div>
+                    <span class="group-count">@string.Format(L["StoresCount"], group.StoreCount)</span>
+                    @if (isInGroup)
+                    {
+                        <span style="color:var(--accent-fill-rest);font-size:.85rem;margin-right:.5rem">✓ @L["Added"]</span>
+                    }
+                    else
+                    {
+                        <FluentButton Appearance="Appearance.Outline" 
+                                      IconStart="@(new Icons.Regular.Size16.Add())"
+                                      OnClick="@(() => AddToGroupAsync(group.Id))">
+                            @L["Add"]
+                        </FluentButton>
+                    }
+                    <FluentButton Appearance="Appearance.Stealth" 
+                                  IconStart="@(new Icons.Regular.Size16.Delete())"
+                                  OnClick="@(() => DeleteGroupAsync(group.Id))"
+                                  style="color:var(--error); margin-left:.5rem"
+                                  title="@L["DeleteGroup"]">
+                    </FluentButton>
+                </div>
+            }
+        </div>
+    }
+
+</FluentDialogBody>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" OnClick="CloseDialogAsync">@L["Done"]</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [Parameter] public StoreGroupDialogModel Content { get; set; } = new();
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Inject] private UdoWclApiClient ApiClient { get; set; } = default!;
+    [Inject] private JwtAuthStateProvider AuthProvider { get; set; } = default!;
+
+    private List<StoreGroupDto>? _allGroups;
+    private List<StoreGroupDto>? _storeGroups;
+    private bool _loading = true;
+    private bool _creating = false;
+    private string? _error;
+    private string _newGroupName = "";
+    private string _newGroupDescription = "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var token = await AuthProvider.GetTokenAsync();
+            ApiClient.SetToken(token);
+            await LoadDataAsync();
+        }
+    }
+
+    private async Task LoadDataAsync()
+    {
+        _loading = true;
+        _error = null;
+        StateHasChanged();
+
+        try
+        {
+            // Load all groups for the company
+            var allResp = await ApiClient.GetStoreGroupsAsync(Content.CompanyId);
+            if (allResp.IsSuccessStatusCode)
+            {
+                var wrapper = await allResp.Content.ReadFromJsonAsync<ApiResult<IEnumerable<StoreGroupDto>>>();
+                _allGroups = wrapper?.Data?.ToList() ?? new();
+            }
+
+            // Load current store's groups from the store DTO
+            _storeGroups = Content.CurrentGroups?.ToList() ?? new();
+        }
+        catch (Exception ex)
+        {
+            _error = string.Format(L["FailedToLoadGroups"], ex.Message);
+        }
+        finally
+        {
+            _loading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task CreateGroupAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_newGroupName))
+        {
+            _error = L["GroupNameRequired"];
+            return;
+        }
+
+        _creating = true;
+        _error = null;
+        StateHasChanged();
+
+        try
+        {
+            var request = new { Name = _newGroupName.Trim(), Description = _newGroupDescription?.Trim() };
+            var resp = await ApiClient.CreateStoreGroupAsync(Content.CompanyId, request);
+
+            if (resp.IsSuccessStatusCode)
+            {
+                _newGroupName = "";
+                _newGroupDescription = "";
+                await LoadDataAsync();
+            }
+            else
+            {
+                _error = string.Format(L["FailedToCreateGroup"], resp.ReasonPhrase);
+            }
+        }
+        catch (Exception ex)
+        {
+            _error = string.Format(L["ErrorCreatingGroup"], ex.Message);
+        }
+        finally
+        {
+            _creating = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task AddToGroupAsync(int groupId)
+    {
+        _error = null;
+        try
+        {
+            var resp = await ApiClient.AddStoreToGroupAsync(Content.CompanyId, Content.StoreId, groupId);
+            if (resp.IsSuccessStatusCode)
+            {
+                await LoadDataAsync();
+            }
+            else
+            {
+                _error = string.Format(L["FailedToAddToGroup"], resp.ReasonPhrase);
+            }
+        }
+        catch (Exception ex)
+        {
+            _error = string.Format(L["ErrorAddingToGroup"], ex.Message);
+        }
+    }
+
+    private async Task RemoveFromGroupAsync(int groupId)
+    {
+        _error = null;
+        try
+        {
+            var resp = await ApiClient.RemoveStoreFromGroupAsync(Content.CompanyId, Content.StoreId, groupId);
+            if (resp.IsSuccessStatusCode)
+            {
+                await LoadDataAsync();
+            }
+            else
+            {
+                _error = string.Format(L["FailedToRemoveFromGroup"], resp.ReasonPhrase);
+            }
+        }
+        catch (Exception ex)
+        {
+            _error = string.Format(L["ErrorRemovingFromGroup"], ex.Message);
+        }
+    }
+
+    private async Task DeleteGroupAsync(int groupId)
+    {
+        _error = null;
+        try
+        {
+            var resp = await ApiClient.DeleteStoreGroupAsync(Content.CompanyId, groupId);
+            if (resp.IsSuccessStatusCode)
+            {
+                await LoadDataAsync();
+            }
+            else
+            {
+                _error = string.Format(L["FailedToDeleteGroup"], resp.ReasonPhrase);
+            }
+        }
+        catch (Exception ex)
+        {
+            _error = string.Format(L["ErrorDeletingGroup"], ex.Message);
+        }
+    }
+
+    private async Task CloseDialogAsync() => await Dialog.CloseAsync(Content);
+
+    private record ApiResult<T>(bool Success, T? Data, string? Error);
+}

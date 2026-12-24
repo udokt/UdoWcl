@@ -1,0 +1,237 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net10.0-android</TargetFrameworks>
+		<TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net10.0-ios</TargetFrameworks>
+
+		<OutputType>Exe</OutputType>
+		<RootNamespace>UdoWcl.MobileApp</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<!-- Greece-only app: keep only Greek and English satellite resources. Strips the
+				 dozens of .NET/framework satellite assemblies (fr, de, ja, zh, ...) that otherwise
+				 inflate the bundle and show up as unwanted localizations in Google Play. -->
+		<SatelliteResourceLanguages>el;en</SatelliteResourceLanguages>
+
+		<!-- Enable XAML source generation for faster build times and improved performance.
+		     This generates C# code from XAML at compile time instead of runtime inflation.
+		     To disable, remove this line.
+		     For individual files, you can override by setting Inflator metadata:
+		       <MauiXaml Update="MyPage.xaml" Inflator="Default" /> (reverts to defaults: Runtime for Debug, XamlC for Release)
+		       <MauiXaml Update="MyPage.xaml" Inflator="Runtime" /> (force runtime inflation) -->
+		<MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+		<!-- Reject bindings the compiler cannot statically resolve, since SourceGen does not
+				 eliminate reflection-based fallback for untyped/unresolvable bindings (only compiled
+				 bindings with x:DataType and markup extensions benefit from SourceGen). -->
+		<MauiStrictXamlCompilation>true</MauiStrictXamlCompilation>
+		<WarningsAsErrors>$(WarningsAsErrors);XC0022;XC0023</WarningsAsErrors>
+
+		<!-- Display name -->
+		<ApplicationTitle>udo</ApplicationTitle>
+
+		<!-- App Identifier -->
+		<ApplicationId>gr.udo.app</ApplicationId>
+
+		<!-- Versions -->
+		<!-- New store listing: versionCode must only ever increase from here. -->
+		<ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+
+		<!-- Only Android and iOS are shipped; MacCatalyst/Windows heads are intentionally excluded.
+				 Minimums are dictated by BarcodeScanning.Native.Maui (ML Kit + CameraX on Android 7.0/API 24,
+				 Apple Vision on iOS 15.1). Devices below these stay on the last release that supported them. -->
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.1</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+	</PropertyGroup>
+
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <AndroidResource Include="Platforms\Android\Resources\xml\network_security_config.xml" SubType="xml" />
+  </ItemGroup>
+  
+	<ItemGroup>
+    <EmbeddedResource Include="appsettings.json" LogicalName="appsettings.json" />
+    <EmbeddedResource Include="appsettings.local.json" Condition="'$(Configuration)' == 'Debug' And Exists('appsettings.local.json')" LogicalName="appsettings.local.json" />
+	</ItemGroup>
+
+	<!-- Prevent Android from compressing .ttf assets (Debug APK + Release AAB). Compressed fonts can
+				 silently fail via Typeface.createFromAsset, showing as empty/tofu glyphs (e.g. FluentIcons). -->
+		<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+			<AndroidStoreUncompressedFileExtensions>.ttf</AndroidStoreUncompressedFileExtensions>
+
+			<!-- Pin target SDK explicitly instead of relying on the MAUI/Android workload default,
+					 which can silently change between machine setups and CI images and cause
+					 inconsistent store submissions. Update when Google Play raises its minimum
+					 target API requirement (currently API 36 / Android 16). -->
+			<AndroidTargetSdkVersion>36</AndroidTargetSdkVersion>
+		</PropertyGroup>
+
+		<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' AND '$(Configuration)' == 'Release'">
+			<AndroidPackageFormat>aab</AndroidPackageFormat>
+
+			<!-- 64-bit only. 32-bit (armeabi-v7a) devices are obsolete pre-2015 hardware that
+					 can't run this AOT-compiled .NET 10 / MAUI app well anyway, and the "7,058 devices"
+					 Play warning is a catalog count, not actual users. Those users simply remain on the
+					 existing v1.1.100. Avoids doubling AOT time and bundle size for a near-zero audience.
+					 Re-add android-arm/android-x86 here only if analytics show real 32-bit installs. -->
+			<RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+
+			<!-- Upload key comes from the build environment: ANDROID_KEYSTORE_PATH, ANDROID_KEY_PASS,
+					 ANDROID_STORE_PASS. Without a keystore path the AAB is built unsigned. -->
+			<AndroidKeyStore Condition="'$(ANDROID_KEYSTORE_PATH)' != ''">true</AndroidKeyStore>
+			<AndroidSigningKeyStore>$(ANDROID_KEYSTORE_PATH)</AndroidSigningKeyStore>
+			<AndroidSigningKeyAlias>upload</AndroidSigningKeyAlias>
+			<AndroidSigningKeyPass>$(ANDROID_KEY_PASS)</AndroidSigningKeyPass>
+			<AndroidSigningStorePass>$(ANDROID_STORE_PASS)</AndroidSigningStorePass>
+
+			<!-- Phase A release hardening: pin trimming/AOT instead of relying on workload
+					 defaults, which can drift between machines/CI and silently change store output.
+					 SdkOnly trims only the BCL/SDK assemblies and leaves reflection-heavy libraries
+					 (Mapsui, SkiaSharp) untouched to minimize regression risk.
+					 uses the shipped startup profile for faster cold start without a large size hit.
+					 REQUIRED: smoke test Map, Scan, and Rewards on a physical Release AAB build. -->
+			<AndroidLinkMode>SdkOnly</AndroidLinkMode>
+			<RunAOTCompilation>true</RunAOTCompilation>
+			<AndroidEnableProfiledAot>true</AndroidEnableProfiledAot>
+
+			<!-- Enable R8 for the Java/Kotlin DEX bytecode (AndroidX, Play Services, MAUI runtime
+					 Java classes). AndroidLinkMode above only trims the managed .NET side; without R8
+					 the DEX is packaged with d8 unshrunk/unobfuscated, which is why Google Play reported
+					 "DEX optimization: Low" and ~1% obfuscation even in Release. R8 does DEX shrinking +
+					 obfuscation. ProGuard-style rules from MAUI/AndroidX packages are consumed
+					 automatically; add app-specific keep rules to a proguard.cfg if anything is stripped.
+					 REQUIRED: smoke test Map, Scan, and Rewards on a physical Release AAB after enabling. -->
+			<AndroidLinkTool>r8</AndroidLinkTool>
+
+			<!-- The .NET 10 Android SDK defaults this to 'disabled', which makes R8 emit -dontobfuscate
+					 and Google Play report 0% DEX obfuscation. On its own, 'private-members' still keeps
+					 every class name (SDK rule 'class **'), so 2.0.1 (104) scored 5%. Platforms\Android\R8ScopedKeepRules.targets
+					 (imported below) limits those rules to the Java types .NET calls over JNI.
+					 mapping.txt is embedded in the AAB for Play deobfuscation. -->
+			<AndroidR8ObfuscationMode>private-members</AndroidR8ObfuscationMode>
+		</PropertyGroup>
+
+		<!-- SdkOnly does not protect reflection-heavy packages from BCL trimming or AOT's
+			 lack of a JIT fallback (Mapsui style/renderer lookup, SkiaSharp native handler
+			 resolution). Root them explicitly. BarcodeScanning.Native.Maui is marked
+			 IsAotCompatible (no reflection) and needs no root. -->
+		<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' AND '$(Configuration)' == 'Release'">
+			<TrimmerRootAssembly Include="Mapsui" />
+			<TrimmerRootAssembly Include="Mapsui.UI.Maui" />
+			<TrimmerRootAssembly Include="SkiaSharp" />
+			<TrimmerRootDescriptor Include="ILLink.Descriptors.xml" />
+			<ProguardConfiguration Include="Platforms\Android\proguard.cfg" />
+		</ItemGroup>
+
+		<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' AND '$(Configuration)' == 'Debug'">
+			<AndroidPackageFormat>apk</AndroidPackageFormat>
+		</PropertyGroup>
+
+		<!-- Scopes the SDK's R8 keep-everything-by-name rules to JNI peer types (Release R8 only). -->
+		<Import Project="Platforms\Android\R8ScopedKeepRules.targets" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
+
+	<!-- iOS signing (certificate + provisioning profile) is not set up yet for the udo Apple
+		 developer account; add CodesignKey/CodesignProvision here once it exists. -->
+	<PropertyGroup Condition="'$(TargetFramework)'=='net10.0-ios' AND '$(Configuration)'=='Release'">
+		<!-- Phase A release hardening: pin iOS Release linking explicitly so behavior can't
+				 drift from workload defaults. iOS Release is AOT by default; SdkOnly linking keeps
+				 reflection-heavy libraries (Mapsui, SkiaSharp) intact.
+				 Mono interpreter (MtouchInterpreter) to avoid first-run watchdog kills. -->
+		<MtouchLink>SdkOnly</MtouchLink>
+	</PropertyGroup>
+
+	<!-- iOS Debug: use the Mono interpreter
+			On first install the JIT has no cache and compiling ~90 assemblies can exceed
+			the iOS 20-second launch watchdog, killing the process before any user code runs.
+			The interpreter starts instantly and keeps full debuggability. Enabled for
+			Debug/iOS only to avoid first-run watchdog kills when debugging on device. -->
+		<PropertyGroup Condition="'$(TargetFramework)'=='net10.0-ios' AND '$(Configuration)'=='Debug'">
+			<MtouchInterpreter>-all</MtouchInterpreter>
+		</PropertyGroup>
+
+	<ItemGroup>
+		<!-- App Icon -->
+		<MauiIcon Include="Resources\AppIcon\app_ico.png" Color="#FFFFFF" />
+		<MauiIcon Update="Resources\AppIcon\app_ico.png" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" BaseSize="110,110" />
+
+		<!-- Native launch screen (OS shows this briefly on cold start; not the custom SplashPage) -->
+		<MauiSplashScreen Include="Resources\Splash\udo_splash.png" Color="#FFFFFF" BaseSize="178,228" />
+
+		<!-- Images -->
+		<MauiImage Include="Resources\Images\*" />
+		<!-- Full-bleed splash art is 558x1000px. BaseSize maps the 3x output (Android xxhdpi — the most
+				 common phone density — and iOS @3x) to the native resolution; without it Resizetizer treats
+				 pixels as dp and upscales (~2232x4000 on xxxhdpi), a large bitmap decode before the first
+				 frame (slow cold start). Smaller BaseSize visibly blurs the image on xxhdpi phones. -->
+		<MauiImage Update="Resources\Images\loading.png" BaseSize="186,333" />
+		<!-- Custom Fonts -->
+		<MauiFont Include="Resources\Fonts\*" />
+
+		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+		<AndroidResource Remove="Platforms\Android\Resources\values-night\colors.xml" />
+		<MauiAsset Remove="Resources\Raw\map_pin.svg" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Custom map pin embedded so Mapsui can load it via embedded://UdoWcl.MobileApp.map_pin.svg -->
+		<EmbeddedResource Include="Resources\Raw\map_pin.svg" LogicalName="UdoWcl.MobileApp.map_pin.svg" />
+		<!-- Brand map pin, also embedded so Mapsui can load it via embedded://UdoWcl.MobileApp.udo_map.png -->
+		<EmbeddedResource Include="Resources\Images\udo_map.png" LogicalName="UdoWcl.MobileApp.udo_map.png" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.15" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
+		<PackageReference Include="Microsoft.Maui.Essentials" Version="10.0.130" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.15" />
+		<PackageReference Include="Microsoft.Extensions.Http" Version="10.0.15" />
+		<PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+		<PackageReference Include="Sentry.Maui" Version="7.0.0" />
+		<PackageReference Include="BarcodeScanning.Native.Maui" Version="3.1.0" />
+		<PackageReference Include="Mapsui.Maui" Version="5.1.0" />
+		<PackageReference Include="Polly" Version="8.9.1" />
+		<PackageReference Include="Polly.Extensions.Http" Version="3.0.0" />
+	</ItemGroup>
+
+	<!-- BarcodeScanning.Native.Maui pulls AndroidX Lifecycle 2.11; align the Java8 artifact that
+		 other MAUI dependencies still pin to 2.9 so all Lifecycle AARs come from one release (NU1608). -->
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Common.Java8" Version="2.11.0.1" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Compile Update="Resources\Strings\AppResources.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>AppResources.resx</DependentUpon>
+	  </Compile>
+	</ItemGroup>
+
+	<!-- Explicit Generator=MSBuild:Compile removed from MauiXaml items: redundant under
+		 SingleProject/UseMaui, which already applies this generator to all MauiXaml items
+		 by default. -->
+
+	<ItemGroup>
+		<EmbeddedResource Update="Resources\Strings\AppResources.en.resx">
+		</EmbeddedResource>
+		<EmbeddedResource Update="Resources\Strings\AppResources.resx">
+			<Generator>ResXFileCodeGenerator</Generator>
+			<LastGenOutput>AppResources.Designer.cs</LastGenOutput>
+		</EmbeddedResource>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <MauiXaml Update="Pages\SpecialOfferDetailPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Popups\OtpConfirmPopup.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	</ItemGroup>
+
+</Project>

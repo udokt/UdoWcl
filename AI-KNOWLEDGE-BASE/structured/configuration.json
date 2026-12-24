@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "style": "marketing",
+  "settings": [
+    { "id": "CFG-EARN-PER-EURO", "name": "Points per euro", "category": "Earning", "does": "How many points a customer earns per euro spent", "affects": "Reward generosity and programme cost", "level": "per-brand", "confidence": "Confirmed" },
+    { "id": "CFG-EARN-PER-LITRE", "name": "Points per litre", "category": "Earning", "does": "How many points earned per litre of fuel", "affects": "Fuel loyalty economics", "level": "per-brand", "confidence": "Confirmed" },
+    { "id": "CFG-MIN-RECEIPT", "name": "Minimum receipt value", "category": "Earning", "does": "Smallest purchase that can earn", "affects": "Fraud prevention and cost control", "level": "per-brand", "confidence": "Confirmed" },
+    { "id": "CFG-ROUNDING", "name": "Rounding mode", "category": "Earning", "does": "Whether earned points round up or down", "affects": "Customer perception and cost", "level": "per-brand", "confidence": "Confirmed" },
+    { "id": "CFG-MAX-RECEIPTS-DAY", "name": "Maximum receipts per day", "category": "Fraud", "does": "Caps daily receipt submissions per customer", "affects": "Fraud prevention", "level": "per-brand", "overridable": "per-member trusted override", "confidence": "Confirmed" },
+    { "id": "CFG-LOWVAL-LIMIT", "name": "Low-value receipt daily limit", "category": "Fraud", "does": "Stricter cap on very small receipts", "affects": "Prevents purchase-splitting abuse", "level": "per-brand", "confidence": "Confirmed" },
+    { "id": "CFG-LOWVAL-THRESHOLD", "name": "Low-value threshold", "category": "Fraud", "does": "Amount below which the stricter limit applies", "affects": "Fraud prevention tuning", "level": "per-brand", "confidence": "Confirmed" },
+    { "id": "CFG-MAX-AGE", "name": "Maximum receipt age", "category": "Fraud", "does": "How old a receipt can be and still earn", "affects": "Fraud prevention", "level": "per-brand", "confidence": "Confirmed" },
+    { "id": "CFG-AGE-BEFORE-REG", "name": "Receipt age before registration", "category": "Fraud", "does": "Allowed age for receipts predating sign-up", "affects": "Onboarding flexibility", "level": "per-brand", "confidence": "Confirmed" },
+    { "id": "CFG-BLACKLIST", "name": "Blacklisted businesses", "category": "Fraud", "does": "Businesses whose receipts are blocked", "affects": "Fraud prevention", "level": "per-brand", "confidence": "Confirmed" },
+    { "id": "CFG-MIN-REDEEM", "name": "Minimum points to redeem", "category": "Redemption", "does": "Smallest balance needed to redeem", "affects": "Reward pacing", "level": "per-brand", "confidence": "Confirmed" },
+    { "id": "CFG-REDEEM-STEP", "name": "Redemption step", "category": "Redemption", "does": "Increments in which points are redeemed", "affects": "Reward structure", "level": "per-brand", "confidence": "Inferred" },
+    { "id": "CFG-VALUE-PER-POINT", "name": "Value per point", "category": "Redemption", "does": "The monetary worth of a point", "affects": "Reward economics", "level": "per-brand", "confidence": "Confirmed" },
+    { "id": "CFG-TIER-THRESHOLDS", "name": "Tier thresholds", "category": "Tiers", "does": "Activity needed to reach each tier", "affects": "Recognition and retention", "level": "per-brand", "confidence": "Confirmed" },
+    { "id": "CFG-AUTO-UPGRADE", "name": "Automatic upgrade", "category": "Tiers", "does": "Whether customers move up automatically", "affects": "Customer experience", "level": "per-brand", "confidence": "Confirmed" },
+    { "id": "CFG-AUTO-DOWNGRADE", "name": "Automatic downgrade", "category": "Tiers", "does": "Whether customers move down automatically", "affects": "Fairness of rolling tiers", "level": "per-brand", "confidence": "Confirmed" },
+    { "id": "CFG-EXPIRY", "name": "Expiry policy and duration", "category": "Expiry", "does": "Whether and when points expire", "affects": "Urgency and reward liability", "level": "per-brand", "confidence": "Confirmed" },
+    { "id": "CFG-WELCOME-BONUS", "name": "Welcome bonus", "category": "Bonus", "does": "Points granted on joining", "affects": "Enrolment appeal", "level": "per-brand", "confidence": "Inferred" },
+    { "id": "CFG-BIRTHDAY-BONUS", "name": "Birthday bonus", "category": "Bonus", "does": "Points granted on birthday", "affects": "Loyalty and delight", "level": "per-brand", "confidence": "Inferred" },
+    { "id": "CFG-CONSENT", "name": "Per-channel consent", "category": "Communication", "does": "Customer agreed channels (SMS, email, Viber)", "affects": "Compliance and deliverability", "level": "per-customer", "confidence": "Confirmed" }
+  ]
+}

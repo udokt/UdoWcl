@@ -1,0 +1,191 @@
+@page "/companies/{CompanyId:int}/banned-vats"
+@layout DashboardLayout
+@attribute [Authorize(Roles = "PlatformAdmin,Operator")]
+
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.BannedVats> L
+
+<PageTitle>@L["PageTitle"]</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" Style="padding:1rem; max-width:980px;">
+
+    <h3>
+        <FluentIcon Value="@(new Icons.Regular.Size20.Shield())" Color="Color.Error" />
+        &nbsp;@L["Heading"]
+    </h3>
+    <p style="color:var(--neutral-foreground-hint);">
+        @L["Description"]
+    </p>
+
+    @* ── Add form ── *@
+    <FluentCard Style="padding:1rem; margin-bottom:1rem; overflow:visible; position:relative; z-index:10;">
+        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Bottom" Style="gap:0.5rem; flex-wrap:wrap;">
+            <FluentSelect TOption="StoreDto"
+                          Items="_stores"
+                          OptionText="@(s => s.BusinessName)"
+                          OptionValue="@(s => s.Id.ToString())"
+                          @bind-SelectedOption="_selectedStore"
+                          Position="SelectPosition.Below"
+                          Height="250px"
+                          Label="@L["StoreLabel"]"
+                          Style="min-width:220px;" />
+            <FluentTextField @bind-Value="_newVat"
+                             Placeholder="@L["VatNumberPlaceholder"]"
+                             Label="@L["VatNumberLabel"]"
+                             Style="width:160px;"
+                             MaxLength="9" />
+            <FluentTextField @bind-Value="_newComment"
+                             Placeholder="@L["CommentPlaceholder"]"
+                             Label="@L["CommentLabel"]"
+                             Style="width:280px;" />
+            <FluentButton Appearance="Appearance.Accent"
+                          OnClick="AddAsync"
+                          Disabled="@_saving">
+                @if (_saving)
+                {
+                    <FluentProgressRing Width="16px" />
+                }
+                else
+                {
+                    <span>@L["Add"]</span>
+                }
+            </FluentButton>
+        </FluentStack>
+    </FluentCard>
+
+    @* ── List ── *@
+    @if (_loading)
+    {
+        <FluentProgressRing />
+    }
+    else if (!_items.Any())
+    {
+        <FluentMessageBar Intent="MessageIntent.Info">@L["NoBannedVats"]</FluentMessageBar>
+    }
+    else
+    {
+        <FluentDataGrid Items="@_items.AsQueryable()" Style="width:100%;">
+            <PropertyColumn Property="@(x => x.StoreName)" Title="@L["ColStore"].Value" />
+            <PropertyColumn Property="@(x => x.VatNumber)" Title="@L["ColVatNumber"].Value" />
+            <PropertyColumn Property="@(x => x.Comment)" Title="@L["ColComment"].Value" />
+            <PropertyColumn Property="@(x => x.CreatedAt.ToLocalTime())" Title="@L["ColAdded"].Value" Format="dd/MM/yyyy HH:mm" />
+            <TemplateColumn Title="" Align="Align.End">
+                <FluentButton Appearance="Appearance.Outline"
+                              OnClick="@(() => RemoveAsync(context.Id))"
+                              IconStart="@(new Icons.Regular.Size16.Delete())"
+                              style="color:var(--error);">
+                    @L["Remove"]
+                </FluentButton>
+            </TemplateColumn>
+        </FluentDataGrid>
+    }
+
+</FluentStack>
+
+@code {
+    [Parameter] public int CompanyId { get; set; }
+
+    private List<BannedVatItem> _items = [];
+    private List<StoreDto> _stores = [];
+    private StoreDto? _selectedStore;
+    private string _newVat     = string.Empty;
+    private string _newComment = string.Empty;
+    private bool _loading = true;
+    private bool _saving;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        await LoadStoresAsync();
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            var resp = await ApiClient.GetBannedVatsAsync(CompanyId);
+            if (resp.IsSuccessStatusCode)
+            {
+                var env = await resp.Content.ReadFromJsonAsync<ApiResponse<List<BannedVatItem>>>();
+                _items = env?.Data ?? [];
+            }
+        }
+        finally { _loading = false; }
+    }
+
+    private async Task LoadStoresAsync()
+    {
+        var resp = await ApiClient.GetStoresAsync(CompanyId);
+        if (!resp.IsSuccessStatusCode)
+            return;
+
+        var env = await resp.Content.ReadFromJsonAsync<ApiResponse<List<StoreDto>>>();
+        _stores = (env?.Data ?? []).OrderBy(s => s.BusinessName).ToList();
+        _selectedStore = _stores.FirstOrDefault();
+    }
+
+    private async Task AddAsync()
+    {
+        if (_selectedStore is null)
+        {
+            ToastService.ShowError(L["Toast_SelectStore"]);
+            return;
+        }
+
+        var vat = _newVat.Trim();
+        if (vat.Length != 9 || !vat.All(char.IsDigit))
+        {
+            ToastService.ShowError(L["Toast_InvalidVat"]);
+            return;
+        }
+        _saving = true;
+        try
+        {
+            var resp = await ApiClient.CreateBannedVatAsync(CompanyId,
+                new { VatNumber = vat, StoreId = _selectedStore.Id, Comment = _newComment.Trim() });
+            if (resp.IsSuccessStatusCode)
+            {
+                ToastService.ShowSuccess(string.Format(L["Toast_Added"].Value, vat));
+                _newVat = _newComment = string.Empty;
+                await LoadAsync();
+            }
+            else
+            {
+                var err = await resp.Content.ReadFromJsonAsync<ApiResponse<object>>();
+                ToastService.ShowError(err?.ErrorMessage ?? L["Toast_AddFailed"].Value);
+            }
+        }
+        finally { _saving = false; }
+    }
+
+    private async Task RemoveAsync(int id)
+    {
+        var resp = await ApiClient.DeleteBannedVatAsync(CompanyId, id);
+        if (resp.IsSuccessStatusCode)
+        {
+            ToastService.ShowSuccess(L["Toast_Removed"]);
+            _items.RemoveAll(x => x.Id == id);
+        }
+        else
+        {
+            ToastService.ShowError(L["Toast_RemoveFailed"]);
+        }
+    }
+
+    private sealed class BannedVatItem
+    {
+        public int Id { get; set; }
+        public int StoreId { get; set; }
+        public string StoreName { get; set; } = string.Empty;
+        public string VatNumber { get; set; } = string.Empty;
+        public string? Comment { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+}

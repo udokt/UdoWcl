@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="TestReceiptScan" xml:space="preserve"><value>Test Receipt Scan</value></data>
+  <data name="Step1MemberLookup" xml:space="preserve"><value>Step 1 — Member lookup</value></data>
+  <data name="Company" xml:space="preserve"><value>Company</value></data>
+  <data name="MemberMobileLabel" xml:space="preserve"><value>Member Mobile (69XXXXXXXX)</value></data>
+  <data name="MemberMobilePlaceholder" xml:space="preserve"><value>6912345678</value></data>
+  <data name="Check" xml:space="preserve"><value>Check</value></data>
+  <data name="MemberFound" xml:space="preserve"><value>Member found</value></data>
+  <data name="NotRegisteredCompleteStep2" xml:space="preserve"><value>Not registered. Complete Step 2 to register this mobile.</value></data>
+  <data name="Step2QuickRegister" xml:space="preserve"><value>Step 2 — Quick register</value></data>
+  <data name="FirstName" xml:space="preserve"><value>First Name</value></data>
+  <data name="LastName" xml:space="preserve"><value>Last Name</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="RegisterAndContinue" xml:space="preserve"><value>Register &amp; Continue</value></data>
+  <data name="Step3SubmitReceipt" xml:space="preserve"><value>Step 3 — Submit receipt</value></data>
+  <data name="QRUrl" xml:space="preserve"><value>QR URL</value></data>
+  <data name="QRUrlPlaceholder" xml:space="preserve"><value>https://...</value></data>
+  <data name="Error" xml:space="preserve"><value>Error</value></data>
+  <data name="ReceiptScanned" xml:space="preserve"><value>Receipt Scanned!</value></data>
+  <data name="PointsAwarded" xml:space="preserve"><value>Points awarded: {0}</value></data>
+  <data name="Provider" xml:space="preserve"><value>Provider</value></data>
+  <data name="Value" xml:space="preserve"><value>Value</value></data>
+  <data name="Litres" xml:space="preserve"><value>Litres</value></data>
+  <data name="Fuel" xml:space="preserve"><value>Fuel</value></data>
+  <data name="By" xml:space="preserve"><value>By</value></data>
+  <data name="Date" xml:space="preserve"><value>Date</value></data>
+  <data name="SubmitReceipt" xml:space="preserve"><value>Submit Receipt</value></data>
+  <data name="QrParseError" xml:space="preserve"><value>Could not parse QR URL.</value></data>
+  <data name="AadeUnavailable" xml:space="preserve"><value>AADE is unavailable (timeout or connection failure). Try again later.</value></data>
+  <data name="DailyReceiptLimitReached" xml:space="preserve"><value>Daily receipt limit reached for this member on the receipt date.</value></data>
+  <data name="ReceiptAlreadyExists" xml:space="preserve"><value>This receipt has already been submitted.</value></data>
+  <data name="MemberNotFound" xml:space="preserve"><value>Member not found or inactive.</value></data>
+  <data name="StoreNotMember" xml:space="preserve"><value>Store is not part of this company's network.</value></data>
+  <data name="TaxMachineNotRegistered" xml:space="preserve"><value>Tax machine is not registered to this company.</value></data>
+  <data name="NewTaxMachine" xml:space="preserve"><value>Unknown tax machine — please register it first.</value></data>
+  <data name="ProviderNotSupported" xml:space="preserve"><value>Receipt provider is not supported.</value></data>
+  <data name="ReceiptNotSent" xml:space="preserve"><value>Receipt not yet forwarded to AADE — queued for retry.</value></data>
+  <data name="ScanFailed" xml:space="preserve"><value>Scan failed: {0}</value></data>
+  <data name="MobileAlreadyRegistered" xml:space="preserve"><value>This mobile number is already registered.</value></data>
+  <data name="RegisterFailedGeneric" xml:space="preserve"><value>Registration failed: {0}</value></data>
+</root>

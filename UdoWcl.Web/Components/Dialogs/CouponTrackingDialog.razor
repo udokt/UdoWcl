@@ -1,0 +1,146 @@
+@implements IDialogContentComponent<CouponTrackingFormModel>
+@inject UdoWclApiClient ApiClient
+@inject IToastService ToastService
+@inject JwtAuthStateProvider AuthProvider
+@using UdoWcl.Web.Models
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<CouponTrackingDialog> L
+
+<FluentDialogHeader ShowDismiss="true">
+    <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="gap:8px">
+        <FluentIcon Value="@(new Icons.Regular.Size16.Tag())" />
+        <FluentLabel Typo="Typography.Body"><strong>@L["DialogTitle"]</strong></FluentLabel>
+    </FluentStack>
+</FluentDialogHeader>
+
+<FluentDialogBody>
+    <FluentGrid Spacing="3" AdaptiveRendering="true" Style="margin-top:4px">
+
+        <!-- ── Read-only info ── -->
+        <FluentGridItem xs="12">
+            <FluentLabel Typo="Typography.Body" Style="font-weight:600;margin-bottom:6px;display:block">@L["SectionCouponInfo"]</FluentLabel>
+        </FluentGridItem>
+
+        <FluentGridItem xs="12" sm="6">
+            <FluentTextField Value="@Content.CouponCode" Label="@L["CouponCode"]" ReadOnly="true" style="width:100%" />
+        </FluentGridItem>
+        <FluentGridItem xs="12" sm="6">
+            <FluentTextField Value="@Content.IssuedAt" Label="@L["IssuedDate"]" ReadOnly="true" style="width:100%" />
+        </FluentGridItem>
+        <FluentGridItem xs="12" sm="6">
+            <FluentTextField Value="@Content.RewardTypeName" Label="@L["CouponName"]" ReadOnly="true" style="width:100%" />
+        </FluentGridItem>
+        <FluentGridItem xs="12" sm="6">
+            <FluentTextField Value="@Content.MemberMobile" Label="@L["MemberPhone"]" ReadOnly="true" style="width:100%" />
+        </FluentGridItem>
+        <FluentGridItem xs="12" sm="6">
+            <FluentTextField Value="@Content.MemberFullName" Label="@L["MemberFullName"]" ReadOnly="true" style="width:100%" />
+        </FluentGridItem>
+
+        <!-- ── Store association ── -->
+        <FluentGridItem xs="12" sm="6">
+            <label class="fluent-label" style="display:block;margin-bottom:4px;font-size:var(--type-ramp-base-font-size)">@L["Store"]</label>
+            <FluentSelect TOption="CouponTrackingFormModel.StoreOption"
+                          Items="@Content.Stores"
+                          OptionValue="@(s => s.Id.ToString())"
+                          OptionText="@(s => s.Name)"
+                          Value="@(_storeIdStr)"
+                          ValueChanged="@(v => _storeIdStr = v)"
+                          Placeholder="@L["SelectStore"]"
+                          Position="SelectPosition.Below"
+                          Height="250px"
+                          style="width:100%" />
+        </FluentGridItem>
+
+        <!-- ── Editable tracking fields ── -->
+        <FluentGridItem xs="12">
+            <FluentDivider Style="margin:8px 0" />
+            <FluentLabel Typo="Typography.Body" Style="font-weight:600;margin-bottom:6px;display:block">@L["SectionOrderTracking"]</FluentLabel>
+        </FluentGridItem>
+
+        <FluentGridItem xs="12" sm="6">
+            <FluentTextField @bind-Value="Content.ShopName" Label="@L["ShopName"]" Placeholder="@L["ShopNamePlaceholder"]" style="width:100%" />
+        </FluentGridItem>
+        <FluentGridItem xs="12" sm="6">
+            <FluentTextField @bind-Value="_priceStr" Label="@L["Price"]" Placeholder="0,00" style="width:100%" />
+        </FluentGridItem>
+        <FluentGridItem xs="12" sm="6">
+            <label class="fluent-label" style="display:block;margin-bottom:4px;font-size:var(--type-ramp-base-font-size)">@L["ShippingDate"]</label>
+            <FluentDatePicker Value="@Content.ShippingDate"
+                              ValueChanged="@((DateTime? v) => Content.ShippingDate = v)"
+                              aria-label="@L["ShippingDate"]"
+                              style="width:100%" />
+        </FluentGridItem>
+
+    </FluentGrid>
+</FluentDialogBody>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" OnClick="@SaveAsync">@L["Save"]</FluentButton>
+    <FluentButton Appearance="Appearance.Outline" OnClick="@CancelDialog">@L["Cancel"]</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [Parameter] public CouponTrackingFormModel Content { get; set; } = new();
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private string? _storeIdStr;
+    private string?  _priceStr;
+
+    protected override void OnInitialized()
+    {
+        _storeIdStr = Content.StoreId?.ToString();
+        _priceStr   = Content.Price?.ToString("G", System.Globalization.CultureInfo.CurrentCulture);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (int.TryParse(_storeIdStr, out var sid))
+            Content.StoreId = sid;
+        else
+            Content.StoreId = null;
+
+        // Accept both comma and dot as decimal separator
+        decimal? parsedPrice = null;
+        if (!string.IsNullOrWhiteSpace(_priceStr))
+        {
+            var normalised = _priceStr.Replace(',', '.');
+            if (decimal.TryParse(normalised,
+                    System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out var p))
+                parsedPrice = p;
+        }
+        Content.Price = parsedPrice;
+
+        var body = new
+        {
+            Content.ShopName,
+            Content.ShippingDate,
+            Content.Price,
+            Content.StoreId
+        };
+
+        var token = await AuthProvider.GetTokenAsync();
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            ToastService.ShowError("Auth error: no token available. Please log out and back in.");
+            return;
+        }
+        ApiClient.SetToken(token);
+
+        var res = await ApiClient.UpsertCouponTrackingAsync(Content.CompanyId, Content.RedemptionId, body);
+        if (res.IsSuccessStatusCode)
+        {
+            ToastService.ShowSuccess(L["SavedSuccess"]);
+            await Dialog.CloseAsync(Content);
+        }
+        else
+        {
+            var detail = await res.Content.ReadAsStringAsync();
+            ToastService.ShowError($"{L["SavedError"]} ({(int)res.StatusCode}: {detail})");
+        }
+    }
+
+    private async Task CancelDialog() => await Dialog.CancelAsync();
+}

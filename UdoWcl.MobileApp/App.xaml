@@ -1,0 +1,20 @@
+﻿<?xml version = "1.0" encoding = "UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:UdoWcl.MobileApp"
+             x:Class="UdoWcl.MobileApp.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <local:StringLengthConverter x:Key="StringLengthConverter"/>
+            <local:StringIsNullOrEmptyConverter x:Key="StringIsNullOrEmptyConverter"/>
+            <local:BoolNegConverter x:Key="BoolNegConverter"/>
+            <local:PointsColorConverter x:Key="PointsColorConverter"/>
+            <local:TransactionKindConverter x:Key="TransactionKindConverter"/>
+            <local:IosOnlyBoolConverter x:Key="IosOnlyBoolConverter"/>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

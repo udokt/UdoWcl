@@ -1,0 +1,68 @@
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@using Microsoft.FluentUI.AspNetCore.Components
+@using UdoWcl.Web.Models
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.Receipts> L
+@inject NavigationManager Navigation
+@implements IDialogContentComponent<ReceiptDetailDialogRow>
+
+<style>
+    .rcpt-detail dl { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; margin: 0; }
+    .rcpt-detail dt { color: var(--neutral-foreground-hint-rest); }
+    .rcpt-detail dd { margin: 0; font-weight: 600; }
+</style>
+
+<div class="rcpt-detail">
+    <dl>
+        <dt>@L["ColDate"]</dt><dd>@R.ReceiptDateTime.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+        <dt>@L["ColScanDate"]</dt><dd>@R.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+        <dt>@L["ColStore"]</dt><dd>@R.StoreName</dd>
+        <dt>@L["TaxMachine"]</dt><dd>@R.TaxMachineSerial</dd>
+        <dt>@L["ColMember"]</dt><dd>@R.MemberDisplay (@R.MaskedMobile)</dd>
+        <dt>@L["ColAmount"]</dt><dd>@R.TotalValue.ToString("N2", CultureInfo.InvariantCulture) €</dd>
+        <dt>@L["ColPoints"]</dt><dd>+@R.PointsAwarded</dd>
+        <dt>@L["ColPointsRule"]</dt><dd>@(R.PointsRuleName ?? "—")</dd>
+        <dt>@L["Provider"]</dt>
+        <dd>
+            @if (!string.IsNullOrEmpty(R.QrUrl))
+            {
+                <a href="@R.QrUrl" target="_blank" rel="noopener noreferrer"
+                   style="color:var(--accent-fill-rest);text-decoration:none"
+                   title="@R.QrUrl">@(R.Provider ?? "—") ↗</a>
+            }
+            else
+            {
+                @(R.Provider ?? "—")
+            }
+        </dd>
+        <dt>@L["ColSource"]</dt><dd>@ScanSourceName(R.ScanSource)</dd>
+    </dl>
+</div>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" OnClick="GoToMemberAsync">@L["GoToMember"]</FluentButton>
+    <FluentButton Appearance="Appearance.Neutral" OnClick="@(() => Dialog.CloseAsync())">@L["Close"]</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public ReceiptDetailDialogRow Content { get; set; } = default!;
+
+    private ReceiptBrowseModel R => Content.Receipt;
+
+    private async Task GoToMemberAsync()
+    {
+        await Dialog.CloseAsync();
+        Navigation.NavigateTo($"/companies/{Content.CompanyId}/members/{R.MemberId}");
+    }
+
+    private string ScanSourceName(int source) => source switch
+    {
+        0 => L["SourcePosTerminal"],
+        1 => L["SourceAndroidApp"],
+        2 => L["SourceIosApp"],
+        3 => L["SourceWebOperator"],
+        4 => L["SourceWebMember"],
+        _ => "—"
+    };
+}

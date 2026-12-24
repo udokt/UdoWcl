@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="Companies" xml:space="preserve"><value>Companies</value></data>
+  <data name="SearchCompanies" xml:space="preserve"><value>Search companies…</value></data>
+  <data name="NewCompany" xml:space="preserve"><value>New Company</value></data>
+  <data name="NoCompaniesFound" xml:space="preserve"><value>No companies found.</value></data>
+  <data name="NoCompaniesFoundMatching" xml:space="preserve"><value>No companies found matching "{0}".</value></data>
+  <data name="NoLoyaltyProgramName" xml:space="preserve"><value>No loyalty programme name</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="StoreSingular" xml:space="preserve"><value>store</value></data>
+  <data name="StorePlural" xml:space="preserve"><value>stores</value></data>
+  <data name="Stores" xml:space="preserve"><value>Stores</value></data>
+  <data name="Loyalty" xml:space="preserve"><value>Loyalty</value></data>
+  <data name="EditCompanyTitle" xml:space="preserve"><value>Edit company</value></data>
+  <data name="Deactivate" xml:space="preserve"><value>Deactivate</value></data>
+</root>

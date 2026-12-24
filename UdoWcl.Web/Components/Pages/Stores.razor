@@ -1,0 +1,864 @@
+@page "/stores"
+@page "/companies/{RouteCompanyId:int}/stores"
+@layout DashboardLayout
+@implements IDisposable
+@using System.Globalization
+@using System.Net
+@using System.Text.Json
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject CompanyContext CompanyCtx
+@inject NavigationManager Navigation
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.Stores> L
+
+<PageTitle>@string.Format("{0} — udo", L["Stores"])</PageTitle>
+
+<header class="dash-head">
+    <div>
+        <h2>@L["Stores"]</h2>
+        @if (HeaderMeta is { Length: > 0 } meta)
+        {
+            <div class="dash-meta">@meta</div>
+        }
+    </div>
+
+    @if (_companyId > 0 && _stores is { Count: > 0 })
+    {
+        <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())"
+                      Disabled="_busy" OnClick="CreateAsync">
+            @L["AddStore"]
+        </FluentButton>
+    }
+</header>
+
+@if (!_ready || _loading)
+{
+    <div class="users-table-wrap" aria-busy="true" aria-label="@L["Loading"]">
+        @for (var i = 0; i < 5; i++)
+        {
+            <div class="users-skel"></div>
+        }
+    </div>
+}
+else if (_companyId <= 0)
+{
+    <div class="dash-empty">
+        <p>@L["SelectCompanyFirst"]</p>
+    </div>
+}
+else if (_loadFailed || _stores is null)
+{
+    <div class="dash-empty" role="alert">
+        <p>@L["LoadFailed"]</p>
+        <FluentButton Appearance="Appearance.Accent" OnClick="@(() => LoadAsync())">@L["Retry"]</FluentButton>
+    </div>
+}
+else if (_stores.Count == 0)
+{
+    <div class="dash-empty">
+        <p>@L["NoStoresYet"]</p>
+        <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())"
+                      Disabled="_busy" OnClick="CreateAsync">
+            @L["AddStore"]
+        </FluentButton>
+    </div>
+}
+else
+{
+    <div class="kpi-grid">
+        <KpiCard Icon="@(new Icons.Regular.Size24.BuildingShop())"
+                 Label="@L["KpiStores"]"
+                 Value="@N(_stores.Count)"
+                 Hint="@string.Format(L["KpiStoresHint"], N(ActiveCount), N(_stores.Count - ActiveCount))" />
+        <KpiCard Icon="@(new Icons.Regular.Size24.ReceiptMoney())"
+                 Label="@L["KpiTaxMachines"]"
+                 Value="@TaxMachineTotal"
+                 Hint="@TaxMachineHint" />
+        <KpiCard Icon="@(new Icons.Regular.Size24.People())"
+                 Label="@L["KpiMembers"]"
+                 Value="@MembersTotal"
+                 Hint="@MembersHint" />
+        <KpiCard Icon="@(new Icons.Regular.Size24.Receipt())"
+                 Label="@L["KpiReceipts"]"
+                 Value="@Total(s => s.TotalTransactions)"
+                 Hint="@string.Format(L["PointsAwardedHint"], Total(s => s.TotalPointsAwarded), Total(s => s.RewardsRedeemed))" />
+    </div>
+
+    var missing = StoresWithoutTaxMachine;
+    @if (missing.Count > 0)
+    {
+        <div class="users-gaps stores-gaps-warn" role="status">
+            <div class="users-gaps-head">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Warning())" Color="Color.Warning" />
+                <span>@string.Format(L["StoresWithoutTaxMachine"], missing.Count)</span>
+                <button type="button" class="users-link" aria-expanded="@(_showGaps ? "true" : "false")"
+                        @onclick="() => _showGaps = !_showGaps">
+                    @(_showGaps ? L["Hide"] : L["Show"])
+                </button>
+            </div>
+            @if (_showGaps)
+            {
+                <ul class="users-gaps-list">
+                    @foreach (var store in missing)
+                    {
+                        <li>
+                            <span>@store.BusinessName</span>
+                            <FluentButton Appearance="Appearance.Lightweight" IconStart="@(new Icons.Regular.Size16.Add())"
+                                          Disabled="_busy" OnClick="@(() => OpenTaxMachinesAsync(store))">
+                                @L["AddTaxMachine"]
+                            </FluentButton>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    }
+
+    <div class="users-toolbar">
+        <FluentSearch @bind-Value="_search" Immediate="true" Placeholder="@L["SearchPlaceholder"]"
+                      aria-label="@L["SearchPlaceholder"]" Class="users-search" />
+
+        @if (_groups.Count > 0)
+        {
+            <FluentSelect TOption="string" @bind-Value="_groupFilter" aria-label="@L["Group"]" Class="users-store-filter"
+                          Position="SelectPosition.Below" Height="300px">
+                <FluentOption Value="">@L["AllGroups"]</FluentOption>
+                @foreach (var group in _groups)
+                {
+                    <FluentOption Value="@group.Id.ToString()">@group.Name</FluentOption>
+                }
+            </FluentSelect>
+        }
+
+        <div class="dash-periods" role="group" aria-label="@L["Status"]">
+            @foreach (var (value, label) in StatusOptions)
+            {
+                <button type="button" class="dash-period @(_status == value ? "is-on" : null)"
+                        aria-pressed="@(_status == value ? "true" : "false")"
+                        @onclick="() => _status = value">
+                    @label
+                </button>
+            }
+        </div>
+    </div>
+
+    var visible = Visible.ToList();
+
+    @if (visible.Count == 0)
+    {
+        <div class="dash-empty">
+            <p>@L["NoMatches"]</p>
+            <FluentButton Appearance="Appearance.Lightweight" OnClick="ClearFilters">@L["ClearFilters"]</FluentButton>
+        </div>
+    }
+    else
+    {
+        <div class="users-table-wrap members-wrap @(_busy ? "is-loading" : null)" aria-busy="@(_busy ? "true" : "false")">
+            <table class="users-table members-table stores-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@L["ColStore"]</th>
+                        <th scope="col" class="members-opt">@L["ColContact"]</th>
+                        <th scope="col" class="members-opt">@L["ColGroups"]</th>
+                        <th scope="col" class="members-num">@L["ColTaxMachines"]</th>
+                        <th scope="col" class="members-num members-opt" title="@L["MembersRegisteredTitle"]">@L["ColMembers"]</th>
+                        <th scope="col" class="members-num" title="@L["TotalReceiptsTitle"]">@L["ColReceipts"]</th>
+                        <th scope="col" class="members-num members-opt stores-wide" title="@L["TotalPointsTitle"]">@L["ColPoints"]</th>
+                        <th scope="col" class="members-num members-opt stores-wide" title="@L["RewardsRedeemedTitle"]">@L["ColRedeemed"]</th>
+                        <th scope="col">@L["ColStatus"]</th>
+                        <th scope="col" class="users-actions"><span class="users-sr">@L["Actions"]</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var store in visible)
+                    {
+                        var taxMachines = TaxMachineCount(store);
+                        var owner = OwnerName(store);
+                        <tr class="@(store.IsActive ? null : "is-inactive")" @key="store.Id">
+                            <td>
+                                <div class="users-person">
+                                    <span class="users-avatar" aria-hidden="true">@Initials(store.BusinessName)</span>
+                                    <div class="users-person-text">
+                                        <span class="users-name">@store.BusinessName</span>
+                                        <span class="users-email" title="@AddressLine(store)">@AddressLine(store)</span>
+                                        @if (!string.IsNullOrEmpty(store.VatNumber))
+                                        {
+                                            <span class="members-sub">@L["VAT"] @store.VatNumber</span>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="members-opt">
+                                <div class="stores-contact">
+                                    <span>@(string.IsNullOrEmpty(store.Phone) ? "—" : store.Phone)</span>
+                                    @if (!string.IsNullOrEmpty(store.Email))
+                                    {
+                                        <span class="users-email" title="@store.Email">@store.Email</span>
+                                    }
+                                    @if (owner.Length > 0)
+                                    {
+                                        <span class="members-sub">@L["Owner"]: @owner</span>
+                                    }
+                                </div>
+                            </td>
+                            <td class="members-opt">
+                                @if (store.Groups is { Count: > 0 } groups)
+                                {
+                                    <div class="stores-groups">
+                                        @foreach (var group in groups)
+                                        {
+                                            <button type="button" class="stores-group" title="@L["FilterByGroup"]"
+                                                    @onclick="() => _groupFilter = group.Id.ToString()">
+                                                @group.Name
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="members-sub">—</span>
+                                }
+                            </td>
+                            <td class="members-num">
+                                <button type="button" class="stores-tm" title="@L["ManageTaxMachines"]" disabled="@_busy"
+                                        @onclick="() => OpenTaxMachinesAsync(store)">
+                                    @if (taxMachines == 0 && store.IsActive)
+                                    {
+                                        <span class="members-pill is-warn">@L["None"]</span>
+                                    }
+                                    else
+                                    {
+                                        @(taxMachines is { } count ? N(count) : StatPlaceholder)
+                                    }
+                                </button>
+                            </td>
+                            <td class="members-num members-opt">@Stat(store, s => s.MembersRegistered)</td>
+                            <td class="members-num">@Stat(store, s => s.TotalTransactions)</td>
+                            <td class="members-num members-opt stores-wide">@Stat(store, s => s.TotalPointsAwarded)</td>
+                            <td class="members-num members-opt stores-wide">@Stat(store, s => s.RewardsRedeemed)</td>
+                            <td>
+                                <span class="users-status @(store.IsActive ? "on" : "off")">
+                                    @(store.IsActive ? L["Active"] : L["Inactive"])
+                                </span>
+                            </td>
+                            <td class="users-actions">
+                                <FluentButton Appearance="Appearance.Stealth" IconStart="@(new Icons.Regular.Size16.Edit())"
+                                              Title="@L["Edit"]" aria-label="@L["Edit"]"
+                                              Disabled="_busy" OnClick="@(() => EditAsync(store))" />
+                                <FluentButton Appearance="Appearance.Stealth" IconStart="@(new Icons.Regular.Size16.ReceiptMoney())"
+                                              Title="@L["TaxMachines"]" aria-label="@L["TaxMachines"]"
+                                              Disabled="_busy" OnClick="@(() => OpenTaxMachinesAsync(store))" />
+                                <FluentButton Appearance="Appearance.Stealth" IconStart="@(new Icons.Regular.Size16.Tag())"
+                                              Title="@L["Groups"]" aria-label="@L["Groups"]"
+                                              Disabled="_busy" OnClick="@(() => OpenGroupsAsync(store))" />
+                                <FluentButton Appearance="Appearance.Stealth" IconStart="@(new Icons.Regular.Size16.Drop())"
+                                              Title="@L["FuelCodes"]" aria-label="@L["FuelCodes"]"
+                                              Disabled="_busy" OnClick="@(() => OpenFuelCodesAsync(store))" />
+                                <FluentButton Appearance="Appearance.Stealth" IconStart="@(new Icons.Regular.Size16.Delete())"
+                                              Title="@L["Delete"]" aria-label="@L["Delete"]"
+                                              Disabled="_busy" OnClick="@(() => DeleteAsync(store))" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (visible.Count > 0 && visible.Count != _stores.Count)
+    {
+        <p class="users-footnote">@string.Format(L["ShowingOf"], N(visible.Count), N(_stores.Count))</p>
+    }
+    @if (_statsFailed && !_statsLoading)
+    {
+        <p class="users-footnote" role="status">
+            @L["StatsPartial"]
+            <button type="button" class="users-link" @onclick="ReloadStatsAsync">@L["Retry"]</button>
+        </p>
+    }
+    <p class="users-footnote">@L["StatsFootnote"]</p>
+}
+
+@code {
+    [Parameter] public int RouteCompanyId { get; set; }
+
+    // Same widths as before the redesign: the dialogs' internal layouts are tuned to them.
+    private static readonly DialogParameters EditorDialog = new() { Width = "55%", PreventDismissOnOverlayClick = true, PreventScroll = true };
+    private static readonly DialogParameters TaxMachinesDialogParams = new() { Width = "40%", PreventDismissOnOverlayClick = true, PreventScroll = true };
+    private static readonly DialogParameters GroupsDialogParams = new() { Width = "50%", PreventDismissOnOverlayClick = true, PreventScroll = true };
+    private static readonly DialogParameters FuelCodesDialogParams = new() { Width = "50%", PreventDismissOnOverlayClick = true, PreventScroll = false };
+
+    private const string StatPlaceholder = "…";
+
+    private bool _ready;
+    private bool _isPlatformAdmin;
+    private int _claimCompanyId;
+    private string? _claimCompanyName;
+    private string? _fetchedCompanyName;
+
+    private int _companyId;
+    private int _loadedCompanyId = -1;
+    private int _loadSequence;
+
+    private List<StoreDto>? _stores;
+    private List<StoreGroupDto> _groups = [];
+    private Dictionary<int, StoreStatsDto>? _stats;
+
+    // Company-wide, from the members API: store stats only see members with a registration store.
+    private int? _membersTotal;
+    private int? _membersSelfRegistered;
+
+    // Greek digit grouping (1.234) in both UI languages, as the business reads figures.
+    private static readonly CultureInfo Numbers = CultureInfo.GetCultureInfo("el-GR");
+
+    private static string N(int value) => value.ToString("N0", Numbers);
+
+    private bool _loading = true;
+    private bool _loadFailed;
+    private bool _statsLoading;
+    private bool _statsFailed;
+    private bool _busy;
+
+    private string? _search;
+    private string? _groupFilter;
+    private string _status = "all";
+    private bool _showGaps;
+
+    private (string Value, string Label)[] StatusOptions =>
+        [("all", L["All"]), ("active", L["Active"]), ("inactive", L["Inactive"])];
+
+    // -- Derived view state ----------------------------------------------------
+
+    private string CompanyName =>
+        (_isPlatformAdmin ? null : _claimCompanyName)
+        ?? (CompanyCtx.CompanyId == _companyId ? CompanyCtx.CompanyName : null)
+        ?? _fetchedCompanyName
+        ?? string.Empty;
+
+    private string HeaderMeta
+    {
+        get
+        {
+            var parts = new List<string>(2);
+            if (!string.IsNullOrEmpty(CompanyName)) parts.Add(CompanyName);
+            if (_stores is { Count: > 0 } && !_loadFailed)
+                parts.Add($"{N(_stores.Count)} {(_stores.Count == 1 ? L["StoreSingular"] : L["StorePlural"])}");
+            return string.Join(" · ", parts);
+        }
+    }
+
+    private int ActiveCount => _stores?.Count(s => s.IsActive) ?? 0;
+
+    private int? TaxMachineCount(StoreDto store) =>
+        _stats is not null && _stats.TryGetValue(store.Id, out var stats) ? stats.TaxMachineCount : null;
+
+    private bool TaxMachineCountKnown => _stats?.Values.Any(s => s.TaxMachineCount is not null) ?? false;
+
+    private List<StoreDto> StoresWithoutTaxMachine => _stores is null
+        ? []
+        : _stores
+            .Where(s => s.IsActive && TaxMachineCount(s) == 0)
+            .OrderBy(s => s.BusinessName, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+    private string TaxMachineTotal =>
+        _stats is null ? StatPlaceholder
+        : TaxMachineCountKnown ? N(_stats.Values.Sum(s => s.TaxMachineCount ?? 0))
+        : "—";
+
+    private string? TaxMachineHint
+    {
+        get
+        {
+            if (!TaxMachineCountKnown) return null;
+            var missing = StoresWithoutTaxMachine.Count;
+            return missing == 0 ? L["AllStoresCovered"] : string.Format(L["StoresMissingTaxMachine"], missing);
+        }
+    }
+
+    private string Total(Func<StoreStatsDto, int> pick) =>
+        _stats is null ? StatPlaceholder : N(_stats.Values.Sum(pick));
+
+    private string MembersTotal =>
+        _membersTotal is { } total ? N(total)
+        : _statsLoading || _stats is null ? StatPlaceholder
+        : "—";
+
+    private string? MembersHint =>
+        _membersTotal is { } total && _membersSelfRegistered is { } self
+            ? string.Format(L["MembersHint"], N(total - self), N(self))
+            : null;
+
+    private string Stat(StoreDto store, Func<StoreStatsDto, int> pick) =>
+        _stats is not null && _stats.TryGetValue(store.Id, out var stats) ? N(pick(stats))
+        : _statsLoading ? StatPlaceholder
+        : "—";
+
+    private IEnumerable<StoreDto> Visible
+    {
+        get
+        {
+            var term = _search?.Trim();
+            return (_stores ?? [])
+                .Where(s => _status == "all" || (_status == "active") == s.IsActive)
+                .Where(s => string.IsNullOrEmpty(_groupFilter)
+                    || (s.Groups?.Any(g => g.Id.ToString() == _groupFilter) ?? false))
+                .Where(s => string.IsNullOrEmpty(term) || Matches(s, term))
+                .OrderBy(s => !s.IsActive)
+                .ThenBy(s => s.BusinessName, StringComparer.CurrentCultureIgnoreCase);
+        }
+    }
+
+    private static bool Matches(StoreDto s, string term) =>
+        new[] { s.BusinessName, s.City, s.Address, s.Region, s.ZipCode, s.VatNumber, s.Phone, s.Email, OwnerName(s) }
+            .Any(field => !string.IsNullOrEmpty(field) && field.Contains(term, StringComparison.CurrentCultureIgnoreCase));
+
+    private static string OwnerName(StoreDto s) => $"{s.OwnerFirstName} {s.OwnerLastName}".Trim();
+
+    private static string AddressLine(StoreDto s) =>
+        string.Join(", ", new[] { s.Address, $"{s.ZipCode} {s.City}".Trim() }.Where(p => !string.IsNullOrWhiteSpace(p)));
+
+    private static string Initials(string name)
+    {
+        var initials = string.Concat(name
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Where(word => char.IsLetterOrDigit(word[0]))
+            .Take(2)
+            .Select(word => char.ToUpper(word[0], CultureInfo.CurrentCulture)));
+        return initials.Length > 0 ? initials : "?";
+    }
+
+    private void ClearFilters()
+    {
+        _search = null;
+        _groupFilter = null;
+        _status = "all";
+    }
+
+    // -- Lifecycle -------------------------------------------------------------
+
+    protected override void OnInitialized() => CompanyCtx.OnChanged += OnCompanyChanged;
+
+    public void Dispose() => CompanyCtx.OnChanged -= OnCompanyChanged;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!_ready) return;
+
+        ResolveCompany();
+        if (_companyId != _loadedCompanyId)
+        {
+            ClearFilters();
+            _showGaps = false;
+            await LoadAsync();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var token = await AuthProvider.GetTokenAsync();
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            Navigation.NavigateTo("/login", true);
+            return;
+        }
+        ApiClient.SetToken(token);
+
+        var user = (await AuthProvider.GetAuthenticationStateAsync()).User;
+        _isPlatformAdmin = user.IsInRole("PlatformAdmin");
+        if (!_isPlatformAdmin && !user.IsInRole("Operator"))
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        if (!_isPlatformAdmin)
+        {
+            int.TryParse(user.FindFirst("companyId")?.Value, out _claimCompanyId);
+            _claimCompanyName = user.FindFirst("companyName")?.Value;
+        }
+
+        _ready = true;
+        ResolveCompany();
+        await LoadAsync();
+    }
+
+    private void ResolveCompany()
+    {
+        // Operators are pinned to their JWT company; admins follow the route, then the header picker.
+        _companyId = !_isPlatformAdmin
+            ? _claimCompanyId
+            : RouteCompanyId > 0 ? RouteCompanyId
+            : CompanyCtx.IsSet ? CompanyCtx.CompanyId : 0;
+    }
+
+    private void OnCompanyChanged()
+    {
+        if (!_ready) return;
+        _ = InvokeAsync(() =>
+        {
+            if (_isPlatformAdmin && CompanyCtx.IsSet && CompanyCtx.CompanyId != _companyId)
+            {
+                Navigation.NavigateTo($"/companies/{CompanyCtx.CompanyId}/stores");
+                return;
+            }
+            StateHasChanged();
+        });
+    }
+
+    // -- Data loading ----------------------------------------------------------
+
+    /// <summary>
+    /// Loads the store list, renders it straight away, then fills in the per-store statistics.
+    /// After a change, <paramref name="showSkeleton"/> is false so the table stays in place.
+    /// </summary>
+    private async Task LoadAsync(bool showSkeleton = true)
+    {
+        var sequence = ++_loadSequence;
+        var companyId = _companyId;
+        _loadedCompanyId = companyId;
+
+        if (companyId <= 0)
+        {
+            _stores = null;
+            _stats = null;
+            _loading = false;
+            _loadFailed = false;
+            StateHasChanged();
+            return;
+        }
+
+        if (showSkeleton)
+        {
+            _loading = true;
+            _loadFailed = false;
+            _stores = null;
+            _stats = null;
+            _membersTotal = null;
+            _membersSelfRegistered = null;
+            _statsFailed = false;
+            StateHasChanged();
+        }
+
+        var nameTask = string.IsNullOrEmpty(CompanyName)
+            ? FetchAsync<CompanyNameDto>(ApiClient.GetCompanyByIdAsync(companyId))
+            : Task.FromResult<CompanyNameDto?>(null);
+        var stores = await FetchAsync<List<StoreDto>>(ApiClient.GetStoresAsync(companyId));
+        var company = await nameTask;
+
+        if (sequence != _loadSequence) return;   // company switched while loading
+
+        _fetchedCompanyName = company?.Name ?? _fetchedCompanyName;
+        _loading = false;
+
+        if (stores is null)
+        {
+            if (showSkeleton) _loadFailed = true;
+            else ToastService.ShowWarning(L["RefreshFailed"]);
+            StateHasChanged();
+            return;
+        }
+
+        _stores = stores;
+        _groups = stores
+            .SelectMany(s => s.Groups ?? [])
+            .DistinctBy(g => g.Id)
+            .OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+        if (_groupFilter is { Length: > 0 } && !_groups.Any(g => g.Id.ToString() == _groupFilter))
+            _groupFilter = null;
+        StateHasChanged();
+
+        await LoadStatsAsync(sequence);
+    }
+
+    private async Task LoadStatsAsync(int sequence)
+    {
+        if (_stores is not { } stores) return;
+
+        var companyId = _companyId;
+        _statsLoading = true;
+        StateHasChanged();
+
+        var totalTask = FetchAsync<MemberCountDto>(ApiClient.GetMembersAsync(companyId, status: "all", size: 1));
+        var selfTask = FetchAsync<MemberCountDto>(ApiClient.GetMembersAsync(companyId, status: "all", source: "self", size: 1));
+        var results = await Task.WhenAll(stores.Select(s =>
+            FetchAsync<StoreStatsDto>(ApiClient.GetStoreStatsAsync(companyId, s.Id))));
+        var total = await totalTask;
+        var self = await selfTask;
+
+        if (sequence != _loadSequence) return;
+
+        _stats = results.OfType<StoreStatsDto>().ToDictionary(s => s.StoreId);
+        _membersTotal = total?.TotalCount;
+        _membersSelfRegistered = self?.TotalCount;
+        _statsFailed = results.Any(r => r is null) || total is null;
+        _statsLoading = false;
+        StateHasChanged();
+    }
+
+    private Task ReloadStatsAsync() => LoadStatsAsync(_loadSequence);
+
+    private static async Task<T?> FetchAsync<T>(Task<HttpResponseMessage> request) where T : class
+    {
+        try
+        {
+            using var response = await request;
+            if (!response.IsSuccessStatusCode) return null;
+            var wrapper = await response.Content.ReadFromJsonAsync<ApiResponse<T>>();
+            return wrapper?.Data;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    // -- Actions ---------------------------------------------------------------
+
+    private async Task CreateAsync()
+    {
+        var model = new StoreFormModel { IsNew = true };
+        while (true)
+        {
+            var dialog = await DialogService.ShowDialogAsync<EditStoreDialog>(model, EditorDialog);
+            var result = await dialog.Result;
+            if (result.Cancelled || result.Data is not StoreFormModel form) return;
+
+            var outcome = await SendBusyAsync(() => ApiClient.CreateStoreAsync(_companyId, ToRequest(form)));
+            if (outcome.Ok)
+            {
+                ToastService.ShowSuccess(string.Format(L["StoreCreated"], form.BusinessName));
+                await LoadAsync(showSkeleton: false);
+                return;
+            }
+
+            // Reopen with what was typed, so a rejected save never loses the user's input.
+            ToastService.ShowError(Describe(outcome.Error, L["CreateStoreFailed"]));
+            model = form;
+        }
+    }
+
+    private async Task EditAsync(StoreDto store)
+    {
+        var model = StoreFormModel.FromDto(store);
+        while (true)
+        {
+            var dialog = await DialogService.ShowDialogAsync<EditStoreDialog>(model, EditorDialog);
+            var result = await dialog.Result;
+            if (result.Cancelled || result.Data is not StoreFormModel form) return;
+
+            var outcome = await SendBusyAsync(() => ApiClient.UpdateStoreAsync(_companyId, store.Id, ToRequest(form)));
+            if (outcome.Ok)
+            {
+                ToastService.ShowSuccess(string.Format(L["StoreSaved"], form.BusinessName));
+                await LoadAsync(showSkeleton: false);
+                return;
+            }
+
+            ToastService.ShowError(Describe(outcome.Error, L["SaveFailed"]));
+            model = form;
+        }
+    }
+
+    private async Task OpenTaxMachinesAsync(StoreDto store)
+    {
+        _busy = true;
+        var current = await FetchAsync<List<TaxMachineDto>>(ApiClient.GetTaxMachinesAsync(_companyId, store.Id));
+        _busy = false;
+        if (current is null)
+        {
+            ToastService.ShowError(L["TaxMachinesLoadFailed"]);
+            return;
+        }
+
+        var model = new TaxMachinesDialogModel
+        {
+            StoreId = store.Id,
+            StoreName = store.BusinessName,
+            TaxMachines = current.Select(t => new TaxMachineDto
+            {
+                SerialNumber = t.SerialNumber,
+                StoreId = t.StoreId,
+                IsActive = t.IsActive
+            }).ToList(),
+            OriginalSerials = current.Select(t => t.SerialNumber).ToList()
+        };
+
+        var dialog = await DialogService.ShowDialogAsync<TaxMachinesDialog>(model, TaxMachinesDialogParams);
+        var result = await dialog.Result;
+        if (result.Cancelled || result.Data is not TaxMachinesDialogModel updated) return;
+
+        var removed = updated.OriginalSerials
+            .Where(serial => !updated.TaxMachines.Any(t => t.SerialNumber == serial))
+            .ToList();
+        var added = updated.TaxMachines
+            .Select(t => t.SerialNumber)
+            .Where(serial => !updated.OriginalSerials.Contains(serial))
+            .ToList();
+        if (removed.Count == 0 && added.Count == 0) return;
+
+        var failures = new List<string>();
+        _busy = true;
+        StateHasChanged();
+        try
+        {
+            foreach (var serial in removed)
+            {
+                var outcome = await SendAsync(() => ApiClient.DeleteTaxMachineAsync(_companyId, serial));
+                if (!outcome.Ok) failures.Add(string.Format(L["TaxMachineRemoveFailed"], serial));
+            }
+            foreach (var serial in added)
+            {
+                var outcome = await SendAsync(() => ApiClient.AddTaxMachineAsync(_companyId, store.Id, new { SerialNumber = serial }));
+                if (!outcome.Ok)
+                    failures.Add(string.Format(
+                        outcome.Status == HttpStatusCode.Conflict ? L["SerialInUse"] : L["TaxMachineAddFailed"], serial));
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+
+        if (failures.Count == 0)
+            ToastService.ShowSuccess(string.Format(L["TaxMachinesSaved"], store.BusinessName));
+        else
+            ToastService.ShowError(string.Join(" ", failures));
+
+        await LoadAsync(showSkeleton: false);
+    }
+
+    private async Task OpenGroupsAsync(StoreDto store)
+    {
+        var model = new StoreGroupDialogModel
+        {
+            CompanyId = _companyId,
+            StoreId = store.Id,
+            StoreName = store.BusinessName,
+            CurrentGroups = store.Groups
+        };
+
+        var dialog = await DialogService.ShowDialogAsync<ManageGroupsDialog>(model, GroupsDialogParams);
+        var result = await dialog.Result;
+        if (result.Cancelled || result.Data is null) return;
+
+        await LoadAsync(showSkeleton: false);
+    }
+
+    private async Task OpenFuelCodesAsync(StoreDto store)
+    {
+        var model = new StoreFuelCodesDialogModel
+        {
+            CompanyId = _companyId,
+            StoreId = store.Id,
+            StoreName = store.BusinessName
+        };
+
+        var dialog = await DialogService.ShowDialogAsync<StoreFuelCodesDialog>(model, FuelCodesDialogParams);
+        await dialog.Result;
+    }
+
+    private async Task DeleteAsync(StoreDto store)
+    {
+        var dialog = await DialogService.ShowConfirmationAsync(
+            string.Format(L["DeleteConfirm"], store.BusinessName),
+            L["Delete"], L["Cancel"], L["DeleteTitle"]);
+        var result = await dialog.Result;
+        if (result.Cancelled) return;
+
+        var outcome = await SendBusyAsync(() => ApiClient.DeleteStoreAsync(_companyId, store.Id));
+        if (outcome.Ok)
+        {
+            ToastService.ShowSuccess(string.Format(L["StoreDeleted"], store.BusinessName));
+            await LoadAsync(showSkeleton: false);
+        }
+        else if (outcome.Status == HttpStatusCode.Conflict)
+        {
+            // The database refuses to drop a store that receipts, members or tax machines still point at.
+            ToastService.ShowWarning(string.Format(L["DeleteHasHistory"], store.BusinessName));
+        }
+        else
+        {
+            ToastService.ShowError(Describe(outcome.Error, L["DeleteFailed"]));
+        }
+    }
+
+    private static object ToRequest(StoreFormModel f) => new
+    {
+        f.BusinessName, f.VatNumber, f.ZipCode,
+        f.Address, f.City, f.Region,
+        f.Phone, f.Email, f.Description,
+        f.OwnerFirstName, f.OwnerLastName,
+        f.Latitude, f.Longitude
+    };
+
+    // -- HTTP helpers ----------------------------------------------------------
+
+    private readonly record struct SendResult(bool Ok, HttpStatusCode? Status, string? Error);
+
+    private async Task<SendResult> SendBusyAsync(Func<Task<HttpResponseMessage>> call)
+    {
+        _busy = true;
+        StateHasChanged();
+        try
+        {
+            return await SendAsync(call);
+        }
+        finally
+        {
+            _busy = false;
+            StateHasChanged();
+        }
+    }
+
+    private static async Task<SendResult> SendAsync(Func<Task<HttpResponseMessage>> call)
+    {
+        try
+        {
+            using var response = await call();
+            return response.IsSuccessStatusCode
+                ? new SendResult(true, response.StatusCode, null)
+                : new SendResult(false, response.StatusCode, await ReadErrorAsync(response));
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            return new SendResult(false, null, null);
+        }
+    }
+
+    private static async Task<string?> ReadErrorAsync(HttpResponseMessage response)
+    {
+        if (response.StatusCode == HttpStatusCode.Forbidden) return "Forbidden";
+        try
+        {
+            var wrapper = await response.Content.ReadFromJsonAsync<ApiResponse<object>>();
+            return wrapper?.ErrorMessage;
+        }
+        catch (Exception ex) when (ex is JsonException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    private string Describe(string? code, string fallback) => code switch
+    {
+        "Forbidden"     => L["ErrForbidden"],
+        "StoreNotFound" => L["ErrStoreNotFound"],
+        _               => fallback
+    };
+
+    private sealed class MemberCountDto
+    {
+        public int TotalCount { get; set; }
+    }
+
+    private sealed class CompanyNameDto
+    {
+        public string? Name { get; set; }
+    }
+}

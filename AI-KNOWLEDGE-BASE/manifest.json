@@ -1,0 +1,67 @@
+{
+  "package": "UdoWcl Marketing Knowledge Base",
+  "version": "1.2",
+  "audience": "Marketing site chatbot, prospects, retailers, non-technical stakeholders",
+  "style": "Business and benefit oriented. No source code, file, class, or database references. Features and rules derived from how the software behaves.",
+  "confidenceLegend": {
+    "Confirmed": "The software demonstrably behaves this way.",
+    "Inferred": "Strongly implied by how the software works.",
+    "Unclear": "Cannot be fully established without deeper review."
+  },
+  "markdown": [
+    "markdown/00-SOLUTION-OVERVIEW.md",
+    "markdown/01-PRODUCT-CAPABILITIES.md",
+    "markdown/02-FEATURE-CATALOG.md",
+    "markdown/03-BUSINESS-RULES.md",
+    "markdown/04-ROLES-AND-PERMISSIONS.md",
+    "markdown/05-USER-WORKFLOWS.md",
+    "markdown/06-MOBILE-APP.md",
+    "markdown/07-BACKOFFICE.md",
+    "markdown/08-CONFIGURATION-CATALOG.md",
+    "markdown/09-INTEGRATIONS-AND-AUTOMATION.md",
+    "markdown/10-TRUST-PRIVACY-SECURITY.md",
+    "markdown/11-GLOSSARY.md",
+    "markdown/12-AI-QUESTION-MAP.md",
+    "markdown/13-DOCUMENTATION-GAPS.md"
+  ],
+  "localization": {
+    "el": {
+      "language": "Greek",
+      "markdown": [
+        "markdown/el/00-EPISKOPISI-LYSIS.md",
+        "markdown/el/01-DYNATOTITES-PROIONTOS.md",
+        "markdown/el/02-KATALOGOS-LEITOURGION.md",
+        "markdown/el/03-EPICHEIRISIAKOI-KANONES.md",
+        "markdown/el/04-ROLOI-KAI-DIKAIOMATA.md",
+        "markdown/el/05-DIADROMES-CHRISTON.md",
+        "markdown/el/06-EFARMOGI-KINITOU.md",
+        "markdown/el/07-BACKOFFICE.md",
+        "markdown/el/08-KATALOGOS-PARAMETROPOIISIS.md",
+        "markdown/el/09-ENSOMATOSEIS-KAI-AUTOMATISMOI.md",
+        "markdown/el/10-EMPISTOSYNI-APORRITO-ASFALEIA.md",
+        "markdown/el/11-GLOSSARI.md",
+        "markdown/el/12-CHARTIS-EROTISEON-AI.md",
+        "markdown/el/13-KENA-TEKMIRIOSIS.md"
+      ]
+    }
+  },
+  "structured": [
+    "structured/features.json",
+    "structured/business-rules.json",
+    "structured/permissions.json",
+    "structured/workflows.json",
+    "structured/configuration.json",
+    "structured/integrations.json",
+    "structured/glossary.json"
+  ],
+  "idSchemes": {
+    "features": "FEAT-XXX",
+    "businessRules": "BR-XXX",
+    "workflows": "WF-XX",
+    "configuration": "CFG-XXX",
+    "roles": "ROLE-XXX",
+    "integrations": "INT-XXX",
+    "automation": "JOB-XXX",
+    "capabilities": "CAP-XX"
+  }
+}

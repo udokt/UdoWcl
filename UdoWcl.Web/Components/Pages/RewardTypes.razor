@@ -1,0 +1,136 @@
+@page "/companies/{CompanyId:int}/reward-types"
+@layout DashboardLayout
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@using System.Net.Http.Json
+@using UdoWcl.Web.Models
+
+<PageTitle>Reward Types — udo</PageTitle>
+
+
+<FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center"
+             Style="margin-bottom:1rem">
+    <h2 style="margin:0;flex:1">
+        <FluentIcon Value="@(new Icons.Regular.Size24.Gift())" Style="vertical-align:middle;margin-right:6px" />
+        Reward Types
+    </h2>
+    
+        <FluentButton Appearance="Appearance.Accent"
+                      IconStart="@(new Icons.Regular.Size16.Add())"
+                      OnClick="@(() => OpenEditAsync(null))">New Reward</FluentButton>
+ 
+</FluentStack>
+
+<div style="border:1px solid var(--neutral-stroke-rest);border-radius:var(--layer-corner-radius);overflow:hidden">
+    <FluentDataGrid Items="_rewards" ResizableColumns="true"
+                    GridTemplateColumns="2fr 1fr 1fr 1fr 1fr 1fr auto"
+                    Loading="@(_rewards == null)">
+        <PropertyColumn Property="@(r => r.Name)"       Title="Name"        Sortable="true" />
+        <PropertyColumn Property="@(r => r.RewardKind)" Title="Kind"        Sortable="true" />
+        <PropertyColumn Property="@(r => r.PointsCost)" Title="Points Cost" Sortable="true" />
+        <PropertyColumn Property="@(r => r.Value)"      Title="€ Value"     Sortable="true" />
+        <TemplateColumn Title="Tier" Sortable="true">
+            <FluentBadge Appearance="@(context.MemberCategoryId == null ? Appearance.Neutral : Appearance.Accent)">
+                @(context.MemberCategoryName ?? "For All")
+            </FluentBadge>
+        </TemplateColumn>
+        <TemplateColumn Title="Active">
+            <FluentBadge Appearance="@(context.IsActive ? Appearance.Accent : Appearance.Neutral)">
+                @(context.IsActive ? "Yes" : "No")
+            </FluentBadge>
+        </TemplateColumn>
+        <TemplateColumn Title="Actions" Align="Align.End">
+            @if (context.MemberCategoryId is int tierId)
+            {
+                <FluentButton IconEnd="@(new Icons.Regular.Size16.Mail())" title="Notification emails"
+                              OnClick="@(() => OpenRecipientsAsync(tierId, context.MemberCategoryName))" />
+            }
+            <FluentButton IconEnd="@(new Icons.Regular.Size16.Edit())" title="Edit"
+                          OnClick="@(() => OpenEditAsync(context))" />
+            <FluentButton IconEnd="@(new Icons.Regular.Size16.Delete())" title="Delete"
+                          OnClick="@(() => DeleteAsync(context.Id))" />
+        </TemplateColumn>
+    </FluentDataGrid>
+</div>
+
+@code {
+    [Parameter] public int CompanyId { get; set; }
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private IQueryable<RewardTypeRow>? _rewards;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var token = await AuthProvider.GetTokenAsync();
+        ApiClient.SetToken(token);
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        var res = await ApiClient.GetRewardTypesAsync(CompanyId);
+        if (res.IsSuccessStatusCode)
+        {
+            var wrapper = await res.Content.ReadFromJsonAsync<ApiWrapper<List<RewardTypeRow>>>();
+            _rewards = (wrapper?.Data ?? []).AsQueryable();
+        }
+    }
+
+    private async Task OpenEditAsync(RewardTypeRow? row)
+    {
+        var dialog = await DialogService.ShowDialogAsync<EditRewardTypeDialog>(
+            row is null
+                ? new RewardTypeDialogRow(0, CompanyId, string.Empty, null, 100, 0,
+                                          null, null, null, true, null, null, "Discount", null, null,
+                                          null, null, null, null, null, false, null, null)
+                : new RewardTypeDialogRow(row.Id, row.CompanyId, row.Name, row.Description,
+                                          row.PointsCost, row.Value, row.SvgIcon,
+                                          row.MemberCategoryId, row.MemberCategoryName,
+                                          row.IsActive, row.ValidFrom, row.ValidTo,
+                                          row.RewardKind, row.TermsAndConditions, row.MaxRedemptionsPerMember,
+                                          row.MaxIssuedPerMember,
+                                          row.ImageUrl, row.ThumbnailUrl, row.ShortDescription, row.BadgeLabel,
+                                          row.SendSmsOnRedemption, row.FundedCost, row.EstimatedCost),
+            new DialogParameters { Title = row is null ? "New Reward" : "Edit Reward", Width = "990px" });
+
+        var result = await dialog.Result;
+        if (!result.Cancelled) await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task OpenRecipientsAsync(int tierId, string? tierName)
+    {
+        var dialog = await DialogService.ShowDialogAsync<TierNotificationRecipientsDialog>(
+            new TierNotificationRecipientsDialogModel(CompanyId, tierId, tierName ?? string.Empty),
+            new DialogParameters { Title = "Notification emails", Width = "700px" });
+        await dialog.Result;
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        var confirm = await DialogService.ShowConfirmationAsync(
+            "Delete this reward type?", "Delete", "Cancel", "Confirm Delete");
+        var r = await confirm.Result;
+        if (r.Cancelled) return;
+
+        await ApiClient.DeleteRewardTypeAsync(CompanyId, id);
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private record RewardTypeRow(
+        int Id, int CompanyId, string Name, string? Description,
+        int PointsCost, decimal Value, string? SvgIcon,
+        int? MemberCategoryId, string? MemberCategoryName,
+        bool IsActive, DateTime? ValidFrom, DateTime? ValidTo,
+        string RewardKind, string? TermsAndConditions, int? MaxRedemptionsPerMember,
+        int? MaxIssuedPerMember,
+        string? ImageUrl, string? ThumbnailUrl, string? ShortDescription, string? BadgeLabel,
+        bool SendSmsOnRedemption,
+        decimal? FundedCost = null, decimal? EstimatedCost = null);
+    private record ApiWrapper<T>(T? Data);
+}

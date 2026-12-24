@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="Stores" xml:space="preserve"><value>Stores</value></data>
+  <data name="StoreSingular" xml:space="preserve"><value>store</value></data>
+  <data name="StorePlural" xml:space="preserve"><value>stores</value></data>
+  <data name="AddStore" xml:space="preserve"><value>Add store</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading stores…</value></data>
+  <data name="SelectCompanyFirst" xml:space="preserve"><value>Select a company from the header to see its stores.</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>The stores could not be loaded.</value></data>
+  <data name="RefreshFailed" xml:space="preserve"><value>The change was saved, but the list could not be refreshed. Reload the page to see it.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="NoStoresYet" xml:space="preserve"><value>This company has no stores yet. Add the first one to start accepting receipts.</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>No stores match these filters.</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Search name, city, VAT, phone…</value></data>
+  <data name="Group" xml:space="preserve"><value>Group</value></data>
+  <data name="AllGroups" xml:space="preserve"><value>All groups</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="All" xml:space="preserve"><value>All</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="KpiStores" xml:space="preserve"><value>Stores</value></data>
+  <data name="KpiStoresHint" xml:space="preserve"><value>{0} active · {1} inactive</value></data>
+  <data name="KpiTaxMachines" xml:space="preserve"><value>Tax machines</value></data>
+  <data name="AllStoresCovered" xml:space="preserve"><value>Every active store has one</value></data>
+  <data name="StoresMissingTaxMachine" xml:space="preserve"><value>{0} active store(s) without one</value></data>
+  <data name="KpiMembers" xml:space="preserve"><value>Registered members</value></data>
+  <data name="MembersHint" xml:space="preserve"><value>{0} via store · {1} self-registered</value></data>
+  <data name="KpiReceipts" xml:space="preserve"><value>Receipts scanned</value></data>
+  <data name="PointsAwardedHint" xml:space="preserve"><value>{0} points awarded · {1} rewards redeemed</value></data>
+  <data name="StoresWithoutTaxMachine" xml:space="preserve"><value>{0} active store(s) have no tax machine registered — receipts from them are rejected.</value></data>
+  <data name="Show" xml:space="preserve"><value>Show</value></data>
+  <data name="Hide" xml:space="preserve"><value>Hide</value></data>
+  <data name="AddTaxMachine" xml:space="preserve"><value>Add tax machine</value></data>
+  <data name="ColStore" xml:space="preserve"><value>Store</value></data>
+  <data name="ColContact" xml:space="preserve"><value>Contact</value></data>
+  <data name="ColGroups" xml:space="preserve"><value>Groups</value></data>
+  <data name="ColTaxMachines" xml:space="preserve"><value>Tax machines</value></data>
+  <data name="ColMembers" xml:space="preserve"><value>Members</value></data>
+  <data name="ColReceipts" xml:space="preserve"><value>Receipts</value></data>
+  <data name="ColPoints" xml:space="preserve"><value>Points</value></data>
+  <data name="ColRedeemed" xml:space="preserve"><value>Redeemed</value></data>
+  <data name="ColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="MembersRegisteredTitle" xml:space="preserve"><value>Members registered at this store</value></data>
+  <data name="TotalReceiptsTitle" xml:space="preserve"><value>Total receipts scanned</value></data>
+  <data name="TotalPointsTitle" xml:space="preserve"><value>Total points awarded</value></data>
+  <data name="RewardsRedeemedTitle" xml:space="preserve"><value>Rewards redeemed</value></data>
+  <data name="VAT" xml:space="preserve"><value>VAT</value></data>
+  <data name="Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="None" xml:space="preserve"><value>None</value></data>
+  <data name="ManageTaxMachines" xml:space="preserve"><value>Manage tax machines</value></data>
+  <data name="FilterByGroup" xml:space="preserve"><value>Show only this group</value></data>
+  <data name="ShowingOf" xml:space="preserve"><value>Showing {0} of {1} stores</value></data>
+  <data name="StatsPartial" xml:space="preserve"><value>Statistics could not be loaded for some stores.</value></data>
+  <data name="StatsFootnote" xml:space="preserve"><value>Figures are all-time totals. Receipts and points are counted for the tax machines currently registered to each store.</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="TaxMachines" xml:space="preserve"><value>Tax Machines</value></data>
+  <data name="Groups" xml:space="preserve"><value>Groups</value></data>
+  <data name="FuelCodes" xml:space="preserve"><value>Fuel Codes</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Delete store</value></data>
+  <data name="DeleteConfirm" xml:space="preserve"><value>Delete the store “{0}”? This cannot be undone.</value></data>
+  <data name="StoreCreated" xml:space="preserve"><value>Store “{0}” created.</value></data>
+  <data name="CreateStoreFailed" xml:space="preserve"><value>Failed to create store. Check the details and try again.</value></data>
+  <data name="StoreSaved" xml:space="preserve"><value>Store “{0}” saved.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>The store could not be saved. Check the details and try again.</value></data>
+  <data name="StoreDeleted" xml:space="preserve"><value>Store “{0}” deleted.</value></data>
+  <data name="DeleteFailed" xml:space="preserve"><value>The store could not be deleted.</value></data>
+  <data name="DeleteHasHistory" xml:space="preserve"><value>“{0}” cannot be deleted because receipts, members or tax machines are linked to it.</value></data>
+  <data name="TaxMachinesLoadFailed" xml:space="preserve"><value>The tax machines could not be loaded.</value></data>
+  <data name="TaxMachinesSaved" xml:space="preserve"><value>Tax machines for “{0}” saved.</value></data>
+  <data name="TaxMachineAddFailed" xml:space="preserve"><value>Could not add tax machine {0}.</value></data>
+  <data name="TaxMachineRemoveFailed" xml:space="preserve"><value>Could not remove tax machine {0}.</value></data>
+  <data name="SerialInUse" xml:space="preserve"><value>Tax machine {0} is already registered.</value></data>
+  <data name="ErrForbidden" xml:space="preserve"><value>You do not have permission to change this store.</value></data>
+  <data name="ErrStoreNotFound" xml:space="preserve"><value>This store no longer exists.</value></data>
+</root>

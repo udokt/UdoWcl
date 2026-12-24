@@ -1,0 +1,362 @@
+@page "/admin/points-expiry-backfill"
+@layout DashboardLayout
+@inject UdoWclApiClient ApiClient
+@inject NavigationManager Navigation
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@using System.Net.Http.Json
+@using UdoWcl.Web.Models
+
+<PageTitle>Points Expiry Backfill — udo</PageTitle>
+
+<style>
+    .bf-wrap         { max-width: 920px; margin: 0 auto; padding: 1.5rem; }
+    .bf-card         { background: #fff; border-radius: 8px; padding: 1.75rem; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 1.5rem; }
+    .info-box        { background: #eff6ff; border-left: 4px solid #3b82f6; padding: .9rem 1rem; border-radius: 4px; margin-bottom: 1.25rem; }
+    .warn-box        { background: #fef3c7; border-left: 4px solid #f59e0b; padding: .9rem 1rem; border-radius: 4px; margin-bottom: 1.25rem; }
+    .dryrun-badge    { display:inline-block; background:#7c3aed; color:#fff; font-size:.72rem; font-weight:700; padding:.15rem .5rem; border-radius:999px; margin-left:.5rem; vertical-align:middle; }
+    .live-badge      { display:inline-block; background:#059669; color:#fff; font-size:.72rem; font-weight:700; padding:.15rem .5rem; border-radius:999px; margin-left:.5rem; vertical-align:middle; }
+    .scope-row       { display: flex; gap: .75rem; align-items: flex-end; margin-bottom: 1rem; }
+    .btn-row         { display: flex; gap: .75rem; }
+    .stat-grid       { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: .75rem; margin: 1.25rem 0; }
+    .stat-card       { border-radius: 6px; padding: .9rem; text-align: center; background: #f9fafb; }
+    .stat-val        { font-size: 1.9rem; font-weight: 700; color: #111827; }
+    .stat-lbl        { font-size: .8rem; color: #6b7280; margin-top: .2rem; }
+    .stat-hint       { font-size: .72rem; color: #9ca3af; margin-top: .25rem; }
+    .summary-table   { width: 100%; border-collapse: collapse; font-size: .875rem; margin-top: .75rem; }
+    .summary-table th { background: #f3f4f6; text-align: left; padding: .5rem .75rem; border-bottom: 2px solid #e5e7eb; }
+    .summary-table td { padding: .45rem .75rem; border-bottom: 1px solid #f3f4f6; }
+    .count-badge     { display:inline-block; background:#fee2e2; color:#991b1b; font-weight:700; padding:.1rem .5rem; border-radius:999px; }
+    .error-list      { max-height: 380px; overflow-y: auto; background: #fef2f2; border: 1px solid #fca5a5; border-radius: 6px; padding: .9rem 1rem; }
+    .error-item      { padding: .35rem 0; border-bottom: 1px solid #fca5a5; font-size: .82rem; color: #991b1b; font-family: monospace; }
+    .error-item:last-child { border-bottom: none; }
+    .success-box     { background: #d1fae5; border-left: 4px solid #10b981; padding: .9rem 1rem; border-radius: 4px; margin-top: 1.25rem; }
+    @@keyframes spin  { to { transform: rotate(360deg); } }
+    .spin            { animation: spin .9s linear infinite; display:inline-block; }
+</style>
+
+<div class="bf-wrap">
+    <h2 style="margin-bottom:.35rem">Points Expiry Backfill</h2>
+    <p style="color:#6b7280;margin:0 0 1.5rem">
+        Rebuilds the <em>remaining points</em> of every expiry lot by replaying each member's points history,
+        so the nightly expiry job only removes points that were never spent. Safe to re-run.
+    </p>
+
+    <div class="bf-card">
+        <div class="info-box">
+            <strong>How it works</strong>
+            <ul style="margin:.5rem 0 0 1.5rem;color:#374151;font-size:.875rem">
+                <li>Picks every member that still has a lot with no remaining amount (lots created before the FIFO fix)</li>
+                <li>Replays the member's ledger: each redemption / negative adjustment uses up the <strong>soonest-expiring</strong> lot first</li>
+                <li>Migrated Qivos lots are treated as spendable from the member's opening balance</li>
+                <li>If the open lots end up larger than the member's balance, they are trimmed and the member is listed as an <strong>anomaly</strong> (usually points already lost to the old expiry logic)</li>
+                <li>Until a member is rebuilt, the nightly expiry job <strong>skips</strong> their old lots — nobody loses points while waiting</li>
+            </ul>
+        </div>
+
+        <div class="warn-box">
+            <strong>&#9888;&#65039; Before running for real</strong>
+            <ul style="margin:.5rem 0 0 1.5rem;color:#92400e;font-size:.875rem">
+                <li>Run <strong>Dry Run</strong> first and review the report — nothing is written</li>
+                <li>Take a <strong>database backup</strong></li>
+                <li>Avoid 01:00 UTC, when the nightly expiry job runs</li>
+                <li>If the request times out, work done so far is kept — just run it again to continue</li>
+            </ul>
+        </div>
+
+        <div class="scope-row">
+            <FluentTextField @bind-Value="_memberIdText"
+                             Label="Single member ID (optional)"
+                             Placeholder="Leave empty for all members needing a rebuild"
+                             Style="flex:1"
+                             Disabled="@_running" />
+        </div>
+
+        <div class="btn-row">
+            <FluentButton Appearance="Appearance.Neutral"
+                          Style="flex:1"
+                          OnClick="@(() => RunAsync(dryRun: true))"
+                          Disabled="@_running">
+                @if (_running && _lastWasDryRun)
+                {
+                    <span class="spin"><FluentIcon Value="@(new Icons.Regular.Size20.ArrowSync())" /></span>
+                    <span style="margin-left:.4rem">Analysing…</span>
+                }
+                else
+                {
+                    <FluentIcon Value="@(new Icons.Regular.Size20.Search())" />
+                    <span style="margin-left:.4rem">Dry Run (report only)</span>
+                }
+            </FluentButton>
+
+            <FluentButton Appearance="Appearance.Accent"
+                          Style="flex:1"
+                          OnClick="@(() => RunAsync(dryRun: false))"
+                          Disabled="@_running">
+                @if (_running && !_lastWasDryRun)
+                {
+                    <span class="spin"><FluentIcon Value="@(new Icons.Regular.Size20.ArrowSync())" /></span>
+                    <span style="margin-left:.4rem">Rebuilding…</span>
+                }
+                else
+                {
+                    <FluentIcon Value="@(new Icons.Regular.Size20.CalendarSync())" />
+                    <span style="margin-left:.4rem">Run Backfill</span>
+                }
+            </FluentButton>
+        </div>
+    </div>
+
+    @if (_result != null)
+    {
+        <div class="bf-card">
+            <h3 style="margin-top:0">
+                Report
+                @if (_result.IsDryRun)
+                {
+                    <span class="dryrun-badge">DRY RUN — no data written</span>
+                }
+                else
+                {
+                    <span class="live-badge">APPLIED</span>
+                }
+                @if (_lastMemberId is int scoped)
+                {
+                    <span style="font-size:.8rem;color:#6b7280;font-weight:400;margin-left:.5rem">member @scoped</span>
+                }
+            </h3>
+            <div style="font-size:.8rem;color:#6b7280">Completed @_completedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</div>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-val">@_result.MembersProcessed.ToString("N0")</div>
+                    <div class="stat-lbl">Members processed</div>
+                </div>
+                <div class="stat-card" style="background:#d1fae5">
+                    <div class="stat-val" style="color:#065f46">@_result.LotsUpdated.ToString("N0")</div>
+                    <div class="stat-lbl" style="color:#047857">@(_result.IsDryRun ? "Lots to update" : "Lots updated")</div>
+                </div>
+                <div class="stat-card" style="background:#e0f2fe">
+                    <div class="stat-val" style="color:#075985">@_result.PointsReleasedFromExpiry.ToString("N0")</div>
+                    <div class="stat-lbl" style="color:#0369a1">Points saved from wrong expiry</div>
+                    <div class="stat-hint">already spent, would have expired again</div>
+                </div>
+                <div class="stat-card" style="background:#fef3c7">
+                    <div class="stat-val" style="color:#92400e">@_result.AnomalyCount.ToString("N0")</div>
+                    <div class="stat-lbl" style="color:#b45309">Anomalies</div>
+                    <div class="stat-hint">members already affected</div>
+                </div>
+                <div class="stat-card" style="background:#fee2e2">
+                    <div class="stat-val" style="color:#991b1b">@_result.Errors.Count</div>
+                    <div class="stat-lbl" style="color:#b91c1c">Errors</div>
+                </div>
+            </div>
+
+            @if (_result.Anomalies.Any())
+            {
+                <h4 style="margin:1.5rem 0 .25rem">
+                    Anomalies
+                    <span style="font-size:.8rem;color:#6b7280;font-weight:400">
+                        (@(_result.Anomalies.Count < _result.AnomalyCount ? $"first {_result.Anomalies.Count} of {_result.AnomalyCount}" : $"{_result.AnomalyCount}") shown)
+                    </span>
+                </h4>
+                <p style="margin:0;color:#6b7280;font-size:.82rem">
+                    Their open lots held more points than their balance — typically points already removed by the old
+                    expiry logic. Keep this list if you later decide to restore those points.
+                </p>
+                <div style="text-align:right;margin:.5rem 0">
+                    <FluentButton Appearance="Appearance.Stealth" OnClick="CopyAnomaliesAsync">
+                        <FluentIcon Value="@(new Icons.Regular.Size16.Copy())" />
+                        <span style="margin-left:.3rem">Copy as CSV</span>
+                    </FluentButton>
+                </div>
+                <div style="max-height:420px;overflow-y:auto">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Company</th>
+                                <th style="text-align:right">Points trimmed</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in _result.Anomalies.OrderByDescending(a => a.ExcessTrimmed))
+                            {
+                                <tr>
+                                    <td><a href="@($"/companies/{a.CompanyId}/members/{a.MemberId}")" target="_blank">#@a.MemberId</a></td>
+                                    <td>@a.CompanyId</td>
+                                    <td style="text-align:right"><span class="count-badge">@a.ExcessTrimmed.ToString("N0")</span></td>
+                                    <td style="color:#6b7280;font-size:.82rem">@ExplainReason(a.Reason)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            @if (_result.Errors.Any())
+            {
+                <h4 style="margin:1.5rem 0 .5rem">
+                    Errors
+                    <span style="font-size:.8rem;color:#6b7280;font-weight:400">(first @_result.Errors.Count shown — affected members were left unchanged; re-run to retry)</span>
+                </h4>
+                <div class="error-list">
+                    @foreach (var e in _result.Errors)
+                    {
+                        <div class="error-item">@e</div>
+                    }
+                </div>
+            }
+
+            @if (!_result.Errors.Any())
+            {
+                @if (_result.MembersProcessed == 0)
+                {
+                    <div class="success-box">
+                        <strong style="color:#065f46">✓ Nothing to do</strong>
+                        <p style="margin:.25rem 0 0;color:#047857;font-size:.875rem">Every expiry lot already has its remaining points set.</p>
+                    </div>
+                }
+                else if (_result.IsDryRun)
+                {
+                    <div class="success-box">
+                        <strong style="color:#065f46">✓ Dry run finished without errors</strong>
+                        <p style="margin:.25rem 0 0;color:#047857;font-size:.875rem">
+                            Review the numbers above. When they look right, take a backup and press <strong>Run Backfill</strong>.
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <div class="success-box">
+                        <strong style="color:#065f46">✓ Backfill applied</strong>
+                        <p style="margin:.25rem 0 0;color:#047857;font-size:.875rem">
+                            @_result.MembersProcessed.ToString("N0") members rebuilt. Run a Dry Run again to confirm it reports
+                            0 members — that means every lot is now covered.
+                        </p>
+                    </div>
+                }
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private bool _running;
+    private bool _lastWasDryRun;
+    private int? _lastMemberId;
+    private string? _memberIdText;
+    private DateTime? _completedAt;
+    private PointsExpiryBackfillResultDto? _result;
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var token = await AuthProvider.GetTokenAsync();
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            Navigation.NavigateTo("/login", true);
+            return;
+        }
+        ApiClient.SetToken(token);
+
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        if (!state.User.IsInRole("PlatformAdmin"))
+        {
+            Navigation.NavigateTo("/dashboard", true);
+            return;
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task RunAsync(bool dryRun)
+    {
+        int? memberId = null;
+        if (!string.IsNullOrWhiteSpace(_memberIdText))
+        {
+            if (!int.TryParse(_memberIdText.Trim(), out var parsed) || parsed <= 0)
+            {
+                ToastService.ShowError("Member ID must be a positive number.");
+                return;
+            }
+            memberId = parsed;
+        }
+
+        if (!dryRun)
+        {
+            var scope = memberId is int id ? $"member #{id}" : "all members that still need a rebuild";
+            var dialog = await DialogService.ShowConfirmationAsync(
+                $"This writes the remaining points of every expiry lot for {scope}. Have you run a Dry Run and taken a database backup?",
+                "Run Backfill", "Cancel", "Confirm Points Expiry Backfill");
+            var answer = await dialog.Result;
+            if (answer.Cancelled) return;
+        }
+
+        _running       = true;
+        _lastWasDryRun = dryRun;
+        _lastMemberId  = memberId;
+        _result        = null;
+        StateHasChanged();
+
+        try
+        {
+            var response = await ApiClient.RunPointsExpiryBackfillAsync(dryRun, memberId);
+            if (response.IsSuccessStatusCode)
+            {
+                _result      = await response.Content.ReadFromJsonAsync<PointsExpiryBackfillResultDto>();
+                _completedAt = DateTime.UtcNow;
+                var action = dryRun ? "Dry run complete" : "Backfill complete";
+                if (_result is { Errors.Count: > 0 })
+                    ToastService.ShowWarning($"{action}: {_result.MembersProcessed} members, {_result.Errors.Count} errors — check the report");
+                else
+                    ToastService.ShowSuccess($"{action}: {_result?.MembersProcessed} members, {_result?.AnomalyCount} anomalies");
+            }
+            else
+            {
+                var body = await response.Content.ReadAsStringAsync();
+                ToastService.ShowError($"Request failed ({(int)response.StatusCode}): {body[..Math.Min(200, body.Length)]}");
+            }
+        }
+        catch (TaskCanceledException)
+        {
+            ToastService.ShowError("Backfill timed out after 30 minutes. Work done so far is kept — run it again to continue.");
+        }
+        catch (Exception ex)
+        {
+            ToastService.ShowError($"Error: {ex.Message}");
+        }
+        finally
+        {
+            _running = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task CopyAnomaliesAsync()
+    {
+        if (_result is null) return;
+        var csv = "MemberId,CompanyId,PointsTrimmed,Reason\n" + string.Join("\n",
+            _result.Anomalies.Select(a => $"{a.MemberId},{a.CompanyId},{a.ExcessTrimmed},{a.Reason}"));
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", csv);
+            ToastService.ShowSuccess($"Copied {_result.Anomalies.Count} rows to the clipboard");
+        }
+        catch (Exception ex)
+        {
+            ToastService.ShowError($"Could not copy: {ex.Message}");
+        }
+    }
+
+    private static string ExplainReason(string reason) => reason switch
+    {
+        "OpenLotsExceededBalance" => "Open lots exceeded the balance and were trimmed — likely points already lost to the old expiry logic",
+        _                         => reason
+    };
+}

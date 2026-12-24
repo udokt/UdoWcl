@@ -1,0 +1,8 @@
+@if (Value is not null)
+{
+    <span class="dash-delta @Value.Tone" title="@Value.Title">@Value.Text</span>
+}
+
+@code {
+    [Parameter] public DashboardDelta? Value { get; set; }
+}

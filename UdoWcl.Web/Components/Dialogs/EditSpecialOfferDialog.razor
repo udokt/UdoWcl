@@ -1,0 +1,427 @@
+@using Microsoft.FluentUI.AspNetCore.Components
+@using System.Globalization
+@using System.Net.Http.Json
+@using Microsoft.Extensions.Localization
+@using UdoWcl.Web.Models
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@inject IStringLocalizer<UdoWcl.Web.Components.Dialogs.EditSpecialOfferDialog> L
+@implements IDialogContentComponent<SpecialOfferDialogRow>
+
+<div class="so-form">
+
+	@if (_packageName is not null)
+	{
+		<FluentMessageBar Intent="MessageIntent.Info" AllowDismiss="false" Style="width:100%">
+			@string.Format(L["ManagedByPackage"], _packageName)
+		</FluentMessageBar>
+	}
+
+	@* ── Offer ── *@
+	<section class="so-section">
+		<div class="so-section-head">
+			<h4>@L["SectionOffer"]</h4>
+			@if (_packageName is null)
+			{
+				<FluentSwitch @bind-Value="_isActive" Label="@L["Active"]" />
+			}
+		</div>
+		<FluentTextField @bind-Value="_name" Label="@L["OfferName"]" Required="true" Style="width:100%" />
+		<FluentTextField @bind-Value="_description" Label="@L["Description"]" Style="width:100%" />
+		<span class="so-hint">@L["DescriptionHint"]</span>
+	</section>
+
+	@* ── Product ── *@
+	<section class="so-section">
+		<h4>@L["SectionProduct"]</h4>
+		<div class="so-grid so-grid-wide-narrow">
+			<FluentTextField @bind-Value="_productName" Label="@L["ProductName"]" Required="true" Style="width:100%" />
+			<FluentNumberField @bind-Value="_cashPrice" Label="@L["CashPrice"]" Min="0" Step="0.01" Style="width:100%" />
+		</div>
+		<span class="so-hint">@L["CashPriceHint"]</span>
+		<div class="so-grid so-grid-wide-narrow">
+			<span class="so-hint" style="align-self:center">@L["UnitCostHint"]</span>
+			<FluentNumberField @bind-Value="_unitCost" Label="@L["UnitCost"]" Min="0" Step="0.01" Style="width:100%" />
+		</div>
+		<FluentTextField @bind-Value="_productDescription" Label="@L["ProductDescription"]" Style="width:100%" />
+	</section>
+
+	@if (_packageName is not null)
+	{
+		@* Unlock rule, limits and dates are owned by the package; only the option's priority is its own. *@
+		<section class="so-section">
+			<h4>@L["SectionTrigger"]</h4>
+			<FluentNumberField @bind-Value="_priority" Label="@L["Priority"]" Style="width:220px" />
+			<span class="so-hint">@L["PackagePriorityHint"]</span>
+		</section>
+	}
+	else
+	{
+
+	@* ── Trigger ── *@
+	<section class="so-section">
+		<h4>@L["SectionTrigger"]</h4>
+		<div class="so-grid so-grid-3">
+			<FluentSelect TOption="string" @bind-Value="_triggerType" Label="@L["Trigger"]" Style="width:100%">
+				<FluentOption TOption="string" Value="MinLitres">@L["TriggerMinLitres"]</FluentOption>
+				<FluentOption TOption="string" Value="MinSpend">@L["TriggerMinSpend"]</FluentOption>
+			</FluentSelect>
+			<FluentNumberField @bind-Value="_triggerThreshold"
+							   Label="@(_triggerType == "MinSpend" ? L["ThresholdEuro"] : L["ThresholdLitres"])"
+							   Min="0" Step="0.01" Style="width:100%" />
+			<FluentNumberField @bind-Value="_priority" Label="@L["Priority"]" Style="width:100%" />
+		</div>
+		<span class="so-hint">@L["PriorityHint"]</span>
+
+		<div class="so-subsection">
+			<label class="so-label">
+				@L["FuelCodes"]
+				<span class="so-label-note">(@L["FuelCodesAllHint"])</span>
+			</label>
+
+			@if (_companyFuelCodes.Count > 0 || _customFuelCodes.Any())
+			{
+				<div class="so-checks">
+					@foreach (var reg in _companyFuelCodes)
+					{
+						var fc = reg.FuelCode;
+						<FluentCheckbox Value="@IsSelected(fc)"
+										ValueChanged="@(v => SetFuelCode(fc, v))"
+										title="@reg.Description">
+							@fc
+							@if (!string.IsNullOrWhiteSpace(reg.Description))
+							{
+								<span class="so-label-note"> — @reg.Description</span>
+							}
+						</FluentCheckbox>
+					}
+					@foreach (var fc in _customFuelCodes.ToList())
+					{
+						var captured = fc;
+						<FluentCheckbox Value="true" ValueChanged="@(v => SetFuelCode(captured, v))">
+							@captured <span class="so-label-note"> — @L["CustomCode"]</span>
+						</FluentCheckbox>
+					}
+				</div>
+			}
+
+			<FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Bottom">
+				<FluentTextField @bind-Value="_newFuelCode" Placeholder="@L["FuelCodePlaceholder"]" Style="width:220px" />
+				<FluentButton Appearance="Appearance.Outline"
+							  IconStart="@(new Icons.Regular.Size16.Add())"
+							  OnClick="AddFuelCode">@L["AddCode"]</FluentButton>
+			</FluentStack>
+		</div>
+	</section>
+
+	@* ── Limits per member ── *@
+	<section class="so-section">
+		<h4>@L["SectionLimits"]</h4>
+		<div class="so-grid">
+			<FluentNumberField @bind-Value="_maxUsesEver" Label="@L["MaxUsesEver"]" Min="1" Style="width:100%" />
+			<FluentNumberField @bind-Value="_maxIssuesEver" Label="@L["MaxIssuesEver"]" Min="1" Style="width:100%" />
+			<FluentNumberField @bind-Value="_usesPerWindowCount" Label="@L["UsesPerWindow"]" Min="1" Style="width:100%" />
+			<FluentNumberField @bind-Value="_usesPerWindowDays" Label="@L["WindowDays"]" Min="1" Style="width:100%" />
+		</div>
+		<span class="so-hint">@L["LimitsHint"]</span>
+
+		<FluentSelect TOption="string" @bind-Value="_memberCategoryStr" Label="@L["TierRestriction"]" Style="width:100%">
+			<FluentOption TOption="string" Value="">@L["AllTiers"]</FluentOption>
+			@foreach (var cat in _memberCategories)
+			{
+				<FluentOption TOption="string" Value="@cat.Id.ToString()">@cat.Name</FluentOption>
+			}
+		</FluentSelect>
+	</section>
+
+	@* ── Validity ── *@
+	<section class="so-section">
+		<h4>@L["SectionValidity"]</h4>
+		<div class="so-grid">
+			<FluentDatePicker @bind-Value="_validFrom" Culture="_dateCulture" Label="@L["ValidFrom"]" Style="width:100%" />
+			<FluentDatePicker @bind-Value="_validTo" Culture="_dateCulture" Label="@L["ValidTo"]" Style="width:100%" />
+		</div>
+		<span class="so-hint">@L["ValidityHint"]</span>
+		<FluentNumberField @bind-Value="_couponValidHours" Label="@L["CouponValidHours"]" Min="1" Max="720" Style="width:100%" />
+		<span class="so-hint">@L["CouponValidHoursHint"]</span>
+	</section>
+	}
+
+	@* ── App content ── *@
+	<section class="so-section">
+		<h4>@L["SectionAppContent"]</h4>
+		<div class="so-grid">
+			<div class="so-image-field">
+				<FluentTextField @bind-Value="_thumbnailUrl" Label="@L["ThumbnailUrl"]" Style="width:100%" />
+				@if (!string.IsNullOrWhiteSpace(_thumbnailUrl))
+				{
+					<img class="so-preview so-preview-thumb" src="@_thumbnailUrl" alt="@L["ThumbnailUrl"]" />
+				}
+			</div>
+			<div class="so-image-field">
+				<FluentTextField @bind-Value="_imageUrl" Label="@L["ImageUrl"]" Style="width:100%" />
+				@if (!string.IsNullOrWhiteSpace(_imageUrl))
+				{
+					<img class="so-preview" src="@_imageUrl" alt="@L["ImageUrl"]" />
+				}
+			</div>
+		</div>
+		<FluentTextArea @bind-Value="_terms" Label="@L["Terms"]" Rows="4" Resize="TextAreaResize.Vertical" Style="width:100%" />
+		<span class="so-hint">@L["TermsHint"]</span>
+	</section>
+</div>
+
+<FluentDialogFooter>
+	<FluentButton Appearance="Appearance.Accent" OnClick="SaveAsync" Loading="_saving" Disabled="_saving">@L["Save"]</FluentButton>
+	<FluentButton Appearance="Appearance.Neutral" OnClick="@(() => Dialog.CancelAsync())" Disabled="_saving">@L["Cancel"]</FluentButton>
+</FluentDialogFooter>
+
+@code {
+	[CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+	[Parameter] public SpecialOfferDialogRow Content { get; set; } = default!;
+
+	private string _name = string.Empty;
+	private string? _description;
+	private string _productName = string.Empty;
+	private string? _productDescription;
+	private decimal _cashPrice;
+	private decimal? _unitCost;
+	private string? _packageName;
+	private string _triggerType = "MinLitres";
+	private decimal _triggerThreshold = 30m;
+	private int _priority;
+	private int? _maxUsesEver;
+	private int? _usesPerWindowCount;
+	private int? _usesPerWindowDays;
+	private int? _maxIssuesEver;
+	private string? _memberCategoryStr;
+	private string? _imageUrl;
+	private string? _thumbnailUrl;
+	private string? _terms;
+	private DateTime? _validFrom;
+	private DateTime? _validTo;
+	private int? _couponValidHours;
+	private bool _isActive = true;
+	private List<string> _fuelCodes = [];
+	private string _newFuelCode = string.Empty;
+	private bool _saving;
+
+	private List<CatItem> _memberCategories = [];
+	private List<RegisteredFuelCode> _companyFuelCodes = [];
+
+	private record CatItem(int Id, string Name);
+	private record FuelItem(int Id, int CompanyId, string FuelCode, string? Description);
+	private record RegisteredFuelCode(string FuelCode, string? Description);
+	private record ApiEnv<T>(T? Data);
+
+	// Same dd/MM/yyyy display as the other editors.
+	private static readonly CultureInfo _dateCulture = CreateDateCulture();
+
+	private static CultureInfo CreateDateCulture()
+	{
+		var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+		culture.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
+		return culture;
+	}
+
+	protected override void OnParametersSet()
+	{
+		_packageName = Content.Offer?.PackageId is not null
+			? Content.Offer.PackageName ?? $"#{Content.Offer.PackageId}"
+			: Content.PackageId is not null ? Content.PackageName ?? $"#{Content.PackageId}" : null;
+
+		if (Content.Offer is not { } o) return;
+
+		_name = o.Name;
+		_description = o.Description;
+		_productName = o.ProductName;
+		_productDescription = o.ProductDescription;
+		_cashPrice = o.CashPrice;
+		_unitCost = o.UnitCost;
+		_triggerType = o.TriggerType;
+		_triggerThreshold = o.TriggerThreshold;
+		_priority = o.Priority;
+		_maxUsesEver = o.MaxUsesEver;
+		_usesPerWindowCount = o.UsesPerWindowCount;
+		_usesPerWindowDays = o.UsesPerWindowDays;
+		_maxIssuesEver = o.MaxIssuesEver;
+		_memberCategoryStr = o.MemberCategoryId?.ToString();
+		_imageUrl = o.ImageUrl;
+		_thumbnailUrl = o.ThumbnailUrl;
+		_terms = o.TermsAndConditions;
+		_validFrom = AsUtcDate(o.ValidFrom);
+		_validTo = AsUtcDate(o.ValidTo);
+		_couponValidHours = o.CouponValidHours;
+		_isActive = o.IsActive;
+		_fuelCodes = [.. o.FuelCodes];
+	}
+
+	protected override async Task OnInitializedAsync()
+	{
+		var token = await AuthProvider.GetTokenAsync();
+		ApiClient.SetToken(token);
+
+		var catRes = await ApiClient.GetMemberCategoriesAsync(Content.CompanyId);
+		if (catRes.IsSuccessStatusCode)
+		{
+			var env = await catRes.Content.ReadFromJsonAsync<ApiEnv<List<CatItem>>>();
+			_memberCategories = env?.Data ?? [];
+		}
+
+		var fuelRes = await ApiClient.GetFuelCodesAsync(Content.CompanyId);
+		if (fuelRes.IsSuccessStatusCode)
+		{
+			var env = await fuelRes.Content.ReadFromJsonAsync<ApiEnv<List<FuelItem>>>();
+			// Fuel codes can be registered per store, so the same code may appear more than once.
+			_companyFuelCodes = (env?.Data ?? [])
+				.GroupBy(f => f.FuelCode, StringComparer.OrdinalIgnoreCase)
+				.Select(g => new RegisteredFuelCode(
+					g.First().FuelCode,
+					g.Select(f => f.Description).FirstOrDefault(d => !string.IsNullOrWhiteSpace(d))))
+				.OrderBy(f => f.FuelCode, StringComparer.OrdinalIgnoreCase)
+				.ToList();
+		}
+	}
+
+	// The engine matches fuel codes case-insensitively.
+	private bool IsSelected(string code)
+		=> _fuelCodes.Contains(code, StringComparer.OrdinalIgnoreCase);
+
+	private IEnumerable<string> _customFuelCodes =>
+		_fuelCodes.Where(fc => !_companyFuelCodes.Any(r =>
+			string.Equals(r.FuelCode, fc, StringComparison.OrdinalIgnoreCase)));
+
+	private void SetFuelCode(string code, bool selected)
+	{
+		if (selected)
+		{
+			if (!IsSelected(code)) _fuelCodes.Add(code);
+		}
+		else
+		{
+			_fuelCodes.RemoveAll(c => string.Equals(c, code, StringComparison.OrdinalIgnoreCase));
+		}
+	}
+
+	private void AddFuelCode()
+	{
+		foreach (var code in _newFuelCode.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+		{
+			var registered = _companyFuelCodes.FirstOrDefault(r =>
+				string.Equals(r.FuelCode, code, StringComparison.OrdinalIgnoreCase));
+			SetFuelCode(registered?.FuelCode ?? code, true);
+		}
+		_newFuelCode = string.Empty;
+	}
+
+	private string? Validate()
+	{
+		if (string.IsNullOrWhiteSpace(_name)) return L["OfferNameRequired"];
+		if (string.IsNullOrWhiteSpace(_productName)) return L["ProductNameRequired"];
+		if (_cashPrice < 0) return L["CashPriceNegative"];
+		if (_unitCost < 0) return L["UnitCostNegative"];
+		// The package owns the remaining rules; the API applies them.
+		if (_packageName is not null) return null;
+		if (_triggerThreshold <= 0) return L["ThresholdRequired"];
+		if (_usesPerWindowCount.HasValue != _usesPerWindowDays.HasValue) return L["WindowPairRequired"];
+		if (_usesPerWindowCount is <= 0 || _usesPerWindowDays is <= 0
+			|| _maxUsesEver is <= 0 || _maxIssuesEver is <= 0) return L["LimitsPositive"];
+		if (_couponValidHours is < 1 or > 720) return L["CouponValidHoursRange"];
+		if (_validFrom.HasValue && _validTo.HasValue && _validTo.Value.Date < _validFrom.Value.Date)
+			return L["ValidToBeforeFrom"];
+		return null;
+	}
+
+	private async Task SaveAsync()
+	{
+		// A code typed but not yet added with the button is still meant to be saved.
+		if (!string.IsNullOrWhiteSpace(_newFuelCode)) AddFuelCode();
+
+		if (Validate() is { } error)
+		{
+			ToastService.ShowWarning(error);
+			return;
+		}
+
+		var body = new
+		{
+			Name = _name.Trim(),
+			Description = _description,
+			ProductName = _productName.Trim(),
+			ProductDescription = _productDescription,
+			CashPrice = _cashPrice,
+			TriggerType = _triggerType,
+			TriggerThreshold = _triggerThreshold,
+			Priority = _priority,
+			MaxUsesEver = _maxUsesEver,
+			UsesPerWindowCount = _usesPerWindowCount,
+			UsesPerWindowDays = _usesPerWindowDays,
+			MaxIssuesEver = _maxIssuesEver,
+			MemberCategoryId = int.TryParse(_memberCategoryStr, out var mcid) ? mcid : (int?)null,
+			ImageUrl = NullIfBlank(_imageUrl),
+			ThumbnailUrl = NullIfBlank(_thumbnailUrl),
+			TermsAndConditions = NullIfBlank(_terms),
+			IsActive = _isActive,
+			ValidFrom = AsUtcDate(_validFrom),
+			ValidTo = AsUtcDate(_validTo),
+			CouponValidHours = _couponValidHours,
+			FuelCodes = _fuelCodes.Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+			UnitCost = _unitCost,
+			// Create only: the new offer becomes an option of this package.
+			PackageId = Content.Offer is null ? Content.PackageId : null
+		};
+
+		_saving = true;
+		try
+		{
+			var token = await AuthProvider.GetTokenAsync();
+			ApiClient.SetToken(token);
+
+			var res = Content.Offer is null
+				? await ApiClient.CreateSpecialOfferAsync(Content.CompanyId, body)
+				: await ApiClient.UpdateSpecialOfferAsync(Content.CompanyId, Content.Offer.Id, body);
+
+			if (res.IsSuccessStatusCode)
+			{
+				ToastService.ShowSuccess(L["Saved"]);
+				await Dialog.CloseAsync();
+				return;
+			}
+
+			var raw = await res.Content.ReadAsStringAsync();
+			ToastService.ShowError(ExtractErrorMessage(raw) ?? L["SaveFailed"]);
+		}
+		finally
+		{
+			_saving = false;
+		}
+	}
+
+	// Postgres timestamptz rejects Kind=Unspecified/Local, so send date-only UTC values.
+	private static DateTime? AsUtcDate(DateTime? value)
+		=> value.HasValue ? DateTime.SpecifyKind(value.Value.Date, DateTimeKind.Utc) : null;
+
+	private static string? NullIfBlank(string? value)
+		=> string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+	private static string? ExtractErrorMessage(string json)
+	{
+		if (string.IsNullOrWhiteSpace(json)) return null;
+
+		try
+		{
+			using var doc = System.Text.Json.JsonDocument.Parse(json);
+			if (doc.RootElement.TryGetProperty("errorMessage", out var msg)
+				&& msg.ValueKind == System.Text.Json.JsonValueKind.String
+				&& !string.IsNullOrWhiteSpace(msg.GetString()))
+				return msg.GetString();
+		}
+		catch (System.Text.Json.JsonException)
+		{
+			// non-JSON body
+		}
+
+		return null;
+	}
+}

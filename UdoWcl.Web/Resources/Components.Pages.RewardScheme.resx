@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="AadeVerification" xml:space="preserve"><value>AADE Verification</value></data>
+  <data name="AadeVerificationDescription" xml:space="preserve"><value>Automatic retry behaviour for receipts pending tax-authority confirmation.</value></data>
+  <data name="AadeRetryMaxCount" xml:space="preserve"><value>Max Retry Attempts</value></data>
+  <data name="AadeRetryMaxCountHint" xml:space="preserve"><value>Number of times a pending receipt is re-checked against AADE before being marked failed.</value></data>
+  <data name="AutoDowngradeTier" xml:space="preserve"><value>Auto-downgrade tier</value></data>
+  <data name="AutoUpgradeTier" xml:space="preserve"><value>Auto-upgrade tier on lifetime points</value></data>
+  <data name="Branding" xml:space="preserve"><value>Branding</value></data>
+  <data name="BrandingDescription" xml:space="preserve"><value>How your loyalty currency is named across member-facing screens.</value></data>
+  <data name="DefaultPointsPerEuro" xml:space="preserve"><value>Default Points / €</value></data>
+  <data name="DefaultPointsPerLitre" xml:space="preserve"><value>Default Points / Litre</value></data>
+  <data name="EarningDefaults" xml:space="preserve"><value>Earning Defaults</value></data>
+  <data name="EarningDefaultsDescription" xml:space="preserve"><value>Base earning rate applied when no rule-specific override matches.</value></data>
+  <data name="ExpiryMonths" xml:space="preserve"><value>Expiry Months</value></data>
+  <data name="ExpiryPolicy" xml:space="preserve"><value>Expiry Policy</value></data>
+  <data name="ExpiryPolicyAnniversary" xml:space="preserve"><value>Anniversary (Jan 1)</value></data>
+  <data name="ExpiryPolicyNone" xml:space="preserve"><value>None (never expire)</value></data>
+  <data name="ExpiryPolicyRolling" xml:space="preserve"><value>Rolling</value></data>
+  <data name="FailedToSave" xml:space="preserve"><value>Failed to save.</value></data>
+  <data name="LimitByReceiptDateHint" xml:space="preserve"><value>Limit by receipt date. Leave blank for unlimited.</value></data>
+  <data name="MaxReceiptsPerDay" xml:space="preserve"><value>Max Receipts / Day</value></data>
+  <data name="ReceiptEligibility" xml:space="preserve"><value>Receipt Eligibility</value></data>
+  <data name="ReceiptEligibilityDescription" xml:space="preserve"><value>Restrict how far back a receipt can be dated relative to when the member joined.</value></data>
+  <data name="MaxReceiptAgeDaysBeforeRegistration" xml:space="preserve"><value>Max Receipt Age Before Registration (days)</value></data>
+  <data name="MaxReceiptAgeDaysBeforeRegistrationHint" xml:space="preserve"><value>Receipts dated more than this many days before the member's registration date will be rejected. Leave blank for no restriction.</value></data>
+  <data name="MaxReceiptAgeDays" xml:space="preserve"><value>Max Receipt Age (days)</value></data>
+  <data name="MaxReceiptAgeDaysHint" xml:space="preserve"><value>Receipts dated more than this many days ago will be rejected, regardless of member registration date. Leave blank for no restriction.</value></data>
+  <data name="AadeSmallReceiptCap" xml:space="preserve"><value>AADE Small Receipt Cap</value></data>
+  <data name="AadeSmallReceiptCapDescription" xml:space="preserve"><value>Limits how many small-value AADE receipts (below the threshold), dated the same day, a member can scan per day.</value></data>
+  <data name="AadeSmallReceiptMaxPerDay" xml:space="preserve"><value>Max Small Receipts / Day</value></data>
+  <data name="AadeSmallReceiptMaxPerDayHint" xml:space="preserve"><value>Applies only to AADE receipts dated the current day and below the euro threshold. Leave blank for no restriction.</value></data>
+  <data name="AadeSmallReceiptThresholdEuro" xml:space="preserve"><value>Small Receipt Threshold (€)</value></data>
+  <data name="Unrestricted" xml:space="preserve"><value>Unrestricted</value></data>
+  <data name="MinPointsToRedeem" xml:space="preserve"><value>Min Points to Redeem</value></data>
+  <data name="MinReceiptValueEuro" xml:space="preserve"><value>Min Receipt (€)</value></data>
+  <data name="PointsBehaviour" xml:space="preserve"><value>Points Behaviour</value></data>
+  <data name="PointsBehaviourDescription" xml:space="preserve"><value>Control how earned points expire over time and how fractional points are rounded.</value></data>
+  <data name="PointsCurrencyName" xml:space="preserve"><value>Points Currency Name</value></data>
+  <data name="PointsCurrencyNamePlaceholder" xml:space="preserve"><value>e.g. Points, Stars, Rewards</value></data>
+  <data name="PointsRounding" xml:space="preserve"><value>Points Rounding</value></data>
+  <data name="PointsRoundingDown" xml:space="preserve"><value>Round Down (truncate)</value></data>
+  <data name="PointsRoundingUp" xml:space="preserve"><value>Round Half-Up (&gt;= 0.5)</value></data>
+  <data name="RedeemStep" xml:space="preserve"><value>Redeem Step</value></data>
+  <data name="Redemption" xml:space="preserve"><value>Redemption</value></data>
+  <data name="RedemptionDescription" xml:space="preserve"><value>Thresholds and increments members must reach to redeem points for rewards.</value></data>
+  <data name="EuroPerPoint" xml:space="preserve"><value>Euro per Point (€)</value></data>
+  <data name="EuroPerPointHint" xml:space="preserve"><value>Monetary cost of one point, used to value campaign ROI. Leave empty to infer it from reward-type economics.</value></data>
+  <data name="RewardScheme" xml:space="preserve"><value>Reward Scheme</value></data>
+  <data name="RewardSchemeSaved" xml:space="preserve"><value>Reward scheme saved.</value></data>
+  <data name="RewardSchemeSettings" xml:space="preserve"><value>Reward Scheme</value></data>
+  <data name="RewardSchemeSubtitle" xml:space="preserve"><value>Configure how members earn and redeem loyalty points for this company.</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>Save Settings</value></data>
+  <data name="SaveBarHint" xml:space="preserve"><value>Changes apply to new receipts and redemptions after saving.</value></data>
+  <data name="SchemeActive" xml:space="preserve"><value>Scheme active</value></data>
+  <data name="SchemeInactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="TierAndStatus" xml:space="preserve"><value>Tier &amp; Status</value></data>
+  <data name="TierAndStatusDescription" xml:space="preserve"><value>Automatic tier movement and overall scheme availability.</value></data>
+  <data name="Unlimited" xml:space="preserve"><value>Unlimited</value></data>
+</root>
