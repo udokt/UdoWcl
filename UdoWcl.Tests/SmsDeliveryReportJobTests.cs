@@ -23,7 +23,7 @@ public class SmsDeliveryReportJobTests
         await using var db = CreateContext();
         var sentAt = new DateTime(2026, 9, 25, 12, 29, 47, DateTimeKind.Utc);
 
-        var company = new Company { Name = "Demo", VatNumber = "094138086", Email = "a@x", Phone = "2100000000" };
+        var company = new Company { Name = "Demo", VatNumber = "999000007", Email = "a@x", Phone = "2100000000" };
         db.Companies.Add(company);
         await db.SaveChangesAsync();
 
@@ -114,7 +114,7 @@ public class SmsDeliveryReportJobTests
         await using var db = CreateContext();
         var sentAt = DateTime.UtcNow;
 
-        var company = new Company { Name = "Demo", VatNumber = "094138086", Email = "a@x", Phone = "2100000000" };
+        var company = new Company { Name = "Demo", VatNumber = "999000007", Email = "a@x", Phone = "2100000000" };
         db.Companies.Add(company);
         await db.SaveChangesAsync();
 

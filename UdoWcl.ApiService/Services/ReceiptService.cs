@@ -81,10 +81,15 @@ public class ReceiptService(AppDbContext db, QrSelector qrSelector, IPointsEngin
         if (!scan.IsProviderSupported)
             return await Reject("ProviderNotSupported");
 
-        // The provider parsed the receipt but flagged it ineligible (e.g. credit/zero document,
-        // mixed-fuel invoice). Log the attempt with the provider-supplied reason.
+        // The provider parsed the receipt but flagged it ineligible (e.g. credit note, zero total).
+        // Log the attempt with the provider-supplied reason.
         if (scan.RejectReason is { } providerReject)
             return await Reject(providerReject);
+
+        // Fuel code and litres come from the fuel lines only, so shop items never count as litres.
+        var fuel = await ReceiptFuelClassifier.ClassifyAsync(db, companyId, scan);
+        if (fuel.RejectReason is { } fuelReject)
+            return await Reject(fuelReject);
 
         // ── 2. Validate member
         member = await db.Members.FirstOrDefaultAsync(
@@ -219,8 +224,8 @@ public class ReceiptService(AppDbContext db, QrSelector qrSelector, IPointsEngin
             StoreId          = taxMachineInfo.StoreId,
             TaxMachineSerial = taxMachineInfo.SerialNumber,
             TotalValue       = scan.TotalValue,
-            Litres           = scan.Litres,
-            FuelCode         = scan.FuelCode,
+            Litres           = fuel.Litres,
+            FuelCode         = fuel.FuelCode,
             Provider         = scan.Provider,
             StoreVatNumber   = scan.VatNumber,
             MemberVatNumber  = scan.MemberVatNumber,
@@ -243,9 +248,9 @@ public class ReceiptService(AppDbContext db, QrSelector qrSelector, IPointsEngin
 
         int points = await pointsEngine.EarnAsync(
             companyId, member.Id, receipt.Id,
-            scan.TotalValue, scan.Litres,
+            scan.TotalValue, fuel.Litres,
             productCategoryId: null, memberCategoryId: member.CategoryId,
-            fuelCode: scan.FuelCode, storeId: receipt.StoreId);
+            fuelCode: fuel.FuelCode, storeId: receipt.StoreId);
 
         if (points > 0)
             receipt.PointsAwarded = points;
@@ -255,9 +260,9 @@ public class ReceiptService(AppDbContext db, QrSelector qrSelector, IPointsEngin
         // pointing at a receipt that was rolled back, or vice versa.
         await specialOfferEngine.EvaluateForReceiptAsync(
             companyId, member.Id, receipt.Id, receipt.StoreId,
-            scan.TotalValue, scan.Litres,
+            scan.TotalValue, fuel.Litres,
             memberCategoryId: member.CategoryId,
-            fuelCode: scan.FuelCode);
+            fuelCode: fuel.FuelCode);
 
         // Build DTO and idempotency payload
         var dto = ToDto(receipt, member.MobileNumber);

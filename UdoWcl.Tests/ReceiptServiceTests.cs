@@ -264,16 +264,16 @@ public class ReceiptServiceTests
         {
             CompanyId = company.Id,
             StoreId = storeA.Id,
-            VatNumber = "090041666"
+            VatNumber = "099000002"
         });
         await db.SaveChangesAsync();
 
-        var banned = await ScanAtAsync(db, company.Id, member.MobileNumber, storeA, "090041666", "tx-banned");
+        var banned = await ScanAtAsync(db, company.Id, member.MobileNumber, storeA, "099000002", "tx-banned");
         Assert.False(banned.success);
         Assert.Equal("BannedVat", banned.error);
         Assert.Empty(db.Receipts);
 
-        var allowed = await ScanAtAsync(db, company.Id, member.MobileNumber, storeB, "090041666", "tx-allowed");
+        var allowed = await ScanAtAsync(db, company.Id, member.MobileNumber, storeB, "099000002", "tx-allowed");
         Assert.True(allowed.success);
         Assert.Null(allowed.error);
         Assert.Equal(storeB.Id, (await db.Receipts.SingleAsync()).StoreId);
@@ -288,7 +288,7 @@ public class ReceiptServiceTests
         {
             CompanyId = company.Id,
             StoreId = storeA.Id,
-            VatNumber = "090041666"
+            VatNumber = "099000002"
         });
         await db.SaveChangesAsync();
 
@@ -346,6 +346,125 @@ public class ReceiptServiceTests
 
         Assert.False(result.success);
         Assert.Equal("QrParseError", result.error);
+    }
+
+    [Fact]
+    public async Task ScanAsync_ShopItemBeforeFuel_EarnsPerLitreOnFuelOnly_AndStoresFuelLitres()
+    {
+        await using var db = CreateContext();
+        var (company, member, storeA, _) = await SeedTwoStoresAsync(db);
+        SeedFuelProgramme(db, company.Id, withRegistry: true);
+        await db.SaveChangesAsync();
+
+        var result = await ScanLinesAsync(db, company.Id, member.MobileNumber, storeA, "s1ecos",
+            new ScanLine("COFFEE", 2), new ScanLine("DIESEL", 30));
+
+        Assert.True(result.success, result.error);
+        var receipt = await db.Receipts.SingleAsync();
+        Assert.Equal("DIESEL", receipt.FuelCode);
+        Assert.Equal(30, receipt.Litres);
+        Assert.Equal(30, receipt.PointsAwarded);
+        Assert.Equal(30, (await db.MemberTransactions.SingleAsync()).Points);
+    }
+
+    [Fact]
+    public async Task ScanAsync_ShopOnlyReceipt_EarnsPerEuro_AndDoesNotTriggerLitreOffers()
+    {
+        await using var db = CreateContext();
+        var (company, member, storeA, _) = await SeedTwoStoresAsync(db);
+        SeedFuelProgramme(db, company.Id, withRegistry: true);
+        AddLitreOffer(db, company.Id, storeA.Id, minLitres: 25);
+        await db.SaveChangesAsync();
+
+        var result = await ScanLinesAsync(db, company.Id, member.MobileNumber, storeA, "s1ecos", new ScanLine("BOTTLED WATER", 40));
+
+        Assert.True(result.success, result.error);
+        var receipt = await db.Receipts.SingleAsync();
+        Assert.Equal(0, receipt.Litres);
+        Assert.Equal(80, receipt.PointsAwarded); // 40 EUR x 2
+        Assert.Empty(db.SpecialOfferCoupons);
+    }
+
+    [Fact]
+    public async Task ScanAsync_FuelReceipt_StillTriggersLitreOffers()
+    {
+        await using var db = CreateContext();
+        var (company, member, storeA, _) = await SeedTwoStoresAsync(db);
+        SeedFuelProgramme(db, company.Id, withRegistry: true);
+        AddLitreOffer(db, company.Id, storeA.Id, minLitres: 25);
+        await db.SaveChangesAsync();
+
+        await ScanLinesAsync(db, company.Id, member.MobileNumber, storeA, "epsilonnet", new ScanLine("DIESEL", 30));
+
+        Assert.Single(db.SpecialOfferCoupons);
+    }
+
+    [Fact]
+    public async Task ScanAsync_NoFuelRegistry_KeepsParserValues()
+    {
+        await using var db = CreateContext();
+        var (company, member, storeA, _) = await SeedTwoStoresAsync(db);
+        SeedFuelProgramme(db, company.Id, withRegistry: false);
+        await db.SaveChangesAsync();
+
+        await ScanLinesAsync(db, company.Id, member.MobileNumber, storeA, "s1ecos",
+            new ScanLine("DIESEL", 30), new ScanLine("DIESEL", 5));
+
+        var receipt = await db.Receipts.SingleAsync();
+        Assert.Equal(35, receipt.Litres);
+        Assert.Equal(35, receipt.PointsAwarded);
+    }
+
+    [Theory]
+    [InlineData("COFFEE", null)]
+    [InlineData("UNLEADED 95", "MixedFuelCodes")]
+    public async Task ScanAsync_Eskap_RejectsTwoFuels_ButAcceptsFuelWithShopItems(string secondLine, string? expectedError)
+    {
+        await using var db = CreateContext();
+        var (company, member, storeA, _) = await SeedTwoStoresAsync(db);
+        SeedFuelProgramme(db, company.Id, withRegistry: true);
+        await db.SaveChangesAsync();
+
+        var result = await ScanLinesAsync(db, company.Id, member.MobileNumber, storeA, "eskap",
+            new ScanLine("DIESEL", 30), new ScanLine(secondLine, 2));
+
+        Assert.Equal(expectedError, result.error);
+        Assert.Equal(expectedError ?? "Accepted", (await db.ReceiptScanAttempts.SingleAsync()).ReasonCode);
+        Assert.Equal(expectedError is null ? 1 : 0, await db.Receipts.CountAsync());
+    }
+
+    /// <summary>1 point per litre (higher priority) and 2 points per euro.</summary>
+    private static void SeedFuelProgramme(AppDbContext db, int companyId, bool withRegistry)
+    {
+        db.PointsRules.AddRange(
+            new PointsRule { CompanyId = companyId, Name = "Fuel", TriggerType = "PerLitre", BasePointsPerUnit = 1, Multiplier = 1, Priority = 10, IsActive = true },
+            new PointsRule { CompanyId = companyId, Name = "Shop", TriggerType = "PerEuro", BasePointsPerUnit = 2, Multiplier = 1, Priority = 1, IsActive = true });
+        if (withRegistry)
+            db.CompanyFuelCodes.AddRange(
+                new CompanyFuelCode { CompanyId = companyId, FuelCode = "DIESEL" },
+                new CompanyFuelCode { CompanyId = companyId, FuelCode = "UNLEADED 95" });
+    }
+
+    private static void AddLitreOffer(AppDbContext db, int companyId, int storeId, decimal minLitres) =>
+        db.SpecialOffers.Add(new SpecialOffer
+        {
+            CompanyId = companyId, Name = "Offer", ProductName = "Gift", TriggerType = "MinLitres",
+            TriggerThreshold = minLitres, IsActive = true,
+            Stores = [new SpecialOfferStore { StoreId = storeId, IsActive = true, Allocation = 100 }]
+        });
+
+    private static Task<(bool success, string? error, ReceiptDto? receipt)> ScanLinesAsync(
+        AppDbContext db, int companyId, string mobile, Store store, string provider, params ScanLine[] lines)
+    {
+        var scan = new ScanResult
+        {
+            Provider = provider, IsProviderSupported = true, TransactionId = "tx-lines", SerialNumber = "TM-A",
+            VatNumber = store.VatNumber, TotalValue = 40m, ReceiptDateTime = DateTime.UtcNow,
+            QrUrl = "https://example.test/tx-lines", Lines = lines,
+            FuelCode = lines[0].Description, Litres = lines.Sum(l => l.Quantity)
+        };
+        return CreateService(db, new FixedQrSelector(scan)).ScanAsync(
+            companyId, new ScanReceiptRequest(scan.QrUrl, mobile, ScanSource.WebOperator, "key-lines"), "Operator");
     }
 
     private static async Task<(Company company, Member member, Store storeA, Store storeB)> SeedTwoStoresAsync(AppDbContext db)

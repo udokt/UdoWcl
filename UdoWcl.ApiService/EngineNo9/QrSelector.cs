@@ -1,3 +1,6 @@
+using Microsoft.Extensions.Options;
+using UdoWcl.ApiService.Options;
+
 namespace UdoWcl.ApiService.EngineNo9;
 
 /// <summary>
@@ -5,11 +8,16 @@ namespace UdoWcl.ApiService.EngineNo9;
 /// appropriate provider.  Uses a shared <see cref="HttpClient"/> (DI-injected)
 /// to follow redirects and detect the final host without downloading the body.
 /// </summary>
-public class QrSelector(IHttpClientFactory httpClientFactory)
+public class QrSelector(
+    IHttpClientFactory httpClientFactory,
+    IOptions<ReceiptProviderOptions>? options = null,
+    ILogger<QrSelector>? logger = null)
 {
     public const string HttpClientName = "QrSelector";
 
     private const int MaxRedirects = 8;
+
+    private readonly ReceiptProviderOptions providerOptions = options?.Value ?? new ReceiptProviderOptions();
 
     /// <summary>
     /// Detects the provider from <paramref name="qrUrl"/>, parses the receipt
@@ -55,13 +63,13 @@ public class QrSelector(IHttpClientFactory httpClientFactory)
             // attacker-controlled origin could redirect through a real "epsilonnet" host to pass
             // detection while keeping control of the URL actually used to fetch receipt data.
             "epsilonnet" when parsedUri.Host == finalUri.Host
-                         => await ProviderEpsilon.ParseAsync(parsedUri, client, ct).ConfigureAwait(false),
+                         => await ParseEpsilonAsync(parsedUri, client, "epsilonnet", "EPSILON", ct).ConfigureAwait(false),
             "epsilonnet" => new ScanResult { IsProviderSupported = false },
             // Parochos runs the identical Epsilon Net UBL/XML platform on a different domain;
             // the same host-equality guard applies (ProviderEpsilon parses the pre-redirect URI).
             // Tagged distinctly ("parochos") with its own serial namespace ("PAROCHOS_").
             "parochos" when parsedUri.Host == finalUri.Host
-                         => await ProviderEpsilon.ParseAsync(parsedUri, client, ct, "parochos", "PAROCHOS").ConfigureAwait(false),
+                         => await ParseEpsilonAsync(parsedUri, client, "parochos", "PAROCHOS", ct).ConfigureAwait(false),
             "parochos"   => new ScanResult { IsProviderSupported = false },
             "s1ecos"     => ProviderS1.Parse(body, finalUri),
             // ESKAP serves the invoice HTML directly on its own host (no cross-host redirect for
@@ -69,5 +77,21 @@ public class QrSelector(IHttpClientFactory httpClientFactory)
             "eskap"      => ProviderEskap.Parse(body, finalUri),
             _            => new ScanResult { IsProviderSupported = false }
         };
+    }
+
+    private async Task<ScanResult> ParseEpsilonAsync(
+        Uri qrUri, HttpClient client, string providerTag, string serialPrefix, CancellationToken ct)
+    {
+        var scan = await ProviderEpsilon
+            .ParseAsync(qrUri, client, ct, providerTag, serialPrefix, providerOptions.EpsilonBranchVats)
+            .ConfigureAwait(false);
+
+        // Accepted on purpose: only recognised credit notes are refused, so an unfamiliar ID layout
+        // must not block genuine receipts. The warning is how such a layout gets noticed.
+        if (scan is { IsProviderSupported: true, RejectReason: null, DocumentType: null })
+            logger?.LogWarning("{Provider} receipt {TransactionId} has no readable document type; accepted as a sale",
+                providerTag, scan.TransactionId);
+
+        return scan;
     }
 }

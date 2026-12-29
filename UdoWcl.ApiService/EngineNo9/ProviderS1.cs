@@ -33,33 +33,23 @@ public static class ProviderS1
             root?.SelectSingleNode(".//table[contains(@class,'InvoiceSummary')]//tr[td[1][normalize-space()='Συνολική Αξία']]/td[2]")?
                 .InnerText ?? string.Empty);
 
-        // Litres — sum Ποσότητα across all InvoiceLines
-        var litres = root?
-            .SelectNodes(".//div[contains(@class,'InvoiceLines')]//tr[td[1][normalize-space()='Ποσότητα']]/td[2]")?
-            .Sum(n => ParseGreekNumber(n.InnerText.Trim())) ?? 0d;
-
-        // Fuel code — Περιγραφή Είδους from the first invoice line
-        var fuelCode = HtmlEntity.DeEntitize(
-            root?.SelectNodes(".//div[contains(@class,'InvoiceLines')]//tr[td[1][normalize-space()='Περιγραφή Είδους']]/td[2]")?
-                .FirstOrDefault()?.InnerText.Trim() ?? string.Empty);
-
-        // The page double-encodes text like "0,002%<s<=0,1%s max"; browsers show only the part before the
-        // first '<', so keep exactly that visible part.
-        fuelCode = HtmlEntity.DeEntitize(fuelCode);
-        var lt = fuelCode.IndexOf('<');
-        if (lt >= 0) fuelCode = fuelCode[..lt];
-        fuelCode = fuelCode.Trim();
+        // Lines — each invoice line is its own table of label/value rows
+        var lines = root?
+            .SelectNodes(".//div[contains(@class,'InvoiceLines')]//table")?
+            .Select(t => new ScanLine(
+                CleanDescription(t.SelectSingleNode(".//tr[td[1][normalize-space()='Περιγραφή Είδους']]/td[2]")?.InnerText),
+                ParseGreekNumber(t.SelectSingleNode(".//tr[td[1][normalize-space()='Ποσότητα']]/td[2]")?.InnerText ?? string.Empty)))
+            .ToList() ?? [];
 
         // Transaction ID — Μοναδικός Αριθμός Καταχώρησης Παραστατικού
         var transactionId = root?
             .SelectSingleNode(".//tr[td[1][normalize-space()='Μοναδικός Αριθμός Καταχώρησης Παραστατικού']]/td[2]")?
             .InnerText.Trim() ?? string.Empty;
 
-        // Document type (Είδος Παραστατικού) — only retail-type documents (1.*) are eligible
+        // Document type (Είδος Παραστατικού) — sales/service invoices and retail receipts only, never credit notes
         var docType = HtmlEntity.DeEntitize(root?
             .SelectSingleNode(".//tr[td[1][normalize-space()='Είδος Παραστατικού']]/td[2]")?
             .InnerText ?? string.Empty).Trim();
-        var rejectReason = docType.StartsWith("1.", StringComparison.Ordinal) ? null : "InvalidDocumentType";
 
         // Date/time — handles Greek AM/PM
         var dateText = root?
@@ -80,8 +70,16 @@ public static class ProviderS1
             "dd/MM/yyyy H:mm tt",   "dd/MM/yyyy h:mm tt"
         };
 
-        if (!DateTime.TryParseExact(dateText, formats, el, DateTimeStyles.None, out var receiptDateTime))
-            DateTime.TryParse(dateText, el, DateTimeStyles.None, out receiptDateTime);
+        var hasDate = DateTime.TryParseExact(dateText, formats, el, DateTimeStyles.None, out var receiptDateTime)
+                   || DateTime.TryParse(dateText, el, DateTimeStyles.None, out receiptDateTime);
+
+        string? rejectReason = null;
+        if (!ReceiptDocumentTypes.IsSale(docType))
+            rejectReason = ReceiptDocumentTypes.InvalidDocumentType;
+        else if (string.IsNullOrWhiteSpace(vat) || string.IsNullOrWhiteSpace(transactionId) || !hasDate)
+            rejectReason = "QrParseError";
+        else if (totalValue <= 0m)
+            rejectReason = "NonPositiveAmount";
 
         return new ScanResult
         {
@@ -93,11 +91,23 @@ public static class ProviderS1
             VatNumber           = vat,
             MemberVatNumber     = memberVat,
             TotalValue          = totalValue,
-            Litres              = litres,
-            FuelCode            = fuelCode,
+            Litres              = lines.Sum(l => l.Quantity),
+            FuelCode            = lines.FirstOrDefault()?.Description ?? string.Empty,
+            Lines               = lines,
+            DocumentType        = docType.Length == 0 ? null : docType,
             ReceiptDateTime     = ReceiptTime.FromAthensLocal(receiptDateTime),
             QrUrl               = qrUri.ToString()
         };
+    }
+
+    // The page double-encodes text like "0,002%<s<=0,1%s max"; browsers show only the part before the
+    // first '<', so keep exactly that visible part.
+    private static string CleanDescription(string? raw)
+    {
+        var text = HtmlEntity.DeEntitize(HtmlEntity.DeEntitize(raw?.Trim() ?? string.Empty));
+        var lt = text.IndexOf('<');
+        if (lt >= 0) text = text[..lt];
+        return text.Trim();
     }
 
     private static double ParseGreekNumber(string s)

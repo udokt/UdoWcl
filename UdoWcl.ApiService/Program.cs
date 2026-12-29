@@ -101,6 +101,7 @@ try
     // Named HttpClient for QR provider fetches (no auto-redirect, 5 s connect timeout,
     // own retry pipeline) — see ReceiptProviderHttpClient.
     builder.Services.AddReceiptProviderHttpClient();
+    builder.Services.Configure<ReceiptProviderOptions>(builder.Configuration.GetSection(ReceiptProviderOptions.SectionName));
     builder.Services.AddScoped<QrSelector>();
 
     // Application services

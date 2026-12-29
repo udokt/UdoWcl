@@ -51,7 +51,7 @@
   <data name="Reason_ReceiptTooOldForMember" xml:space="preserve"><value>Receipt dated too long before registration</value></data>
   <data name="Reason_BannedVat" xml:space="preserve"><value>Excluded VAT number</value></data>
   <data name="Reason_ReceiptNotSent" xml:space="preserve"><value>Not yet sent by the provider</value></data>
-  <data name="Reason_InvalidDocumentType" xml:space="preserve"><value>Not a retail receipt</value></data>
+  <data name="Reason_InvalidDocumentType" xml:space="preserve"><value>Document type not accepted</value></data>
   <data name="Reason_MixedFuelCodes" xml:space="preserve"><value>Mixed fuel types</value></data>
   <data name="Reason_NonPositiveAmount" xml:space="preserve"><value>Zero or negative amount</value></data>
   <data name="Reason_AadeGivenUp" xml:space="preserve"><value>Never confirmed by AADE</value></data>

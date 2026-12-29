@@ -47,24 +47,25 @@ public static class ProviderEskap
         var totalValue = ParseEskapDecimal(totalText);
 
         // Lines — #materialTable; locate columns by header text so the optional discount column can't shift them.
-        var (descriptions, litres) = ParseLines(doc);
-        var fuelCode = descriptions.FirstOrDefault(d => !string.IsNullOrWhiteSpace(d)) ?? string.Empty;
+        var lines = ParseLines(doc);
+        var fuelCode = lines.FirstOrDefault(l => !string.IsNullOrWhiteSpace(l.Description))?.Description ?? string.Empty;
+
+        // Document type — printed as a Greek title, not a myDATA code (e.g. "Τιμολόγιο Πώλησης").
+        var docType = ValueForPairedLabel(detailsCard, "Είδος Παραστατικού");
 
         // Validation ----------------------------------------------------------
+        // Mixed fuels are checked later by ReceiptFuelClassifier, which knows which lines are fuel.
         string? rejectReason = null;
-        if (string.IsNullOrWhiteSpace(vat)
+        if (docType.Contains("Πιστωτικ", StringComparison.OrdinalIgnoreCase))
+        {
+            rejectReason = ReceiptDocumentTypes.InvalidDocumentType;
+        }
+        else if (string.IsNullOrWhiteSpace(vat)
             || string.IsNullOrWhiteSpace(transactionId)
             || !hasDate
-            || descriptions.Count == 0)
+            || lines.Count == 0)
         {
             rejectReason = "QrParseError";
-        }
-        else if (descriptions.Where(d => !string.IsNullOrWhiteSpace(d))
-                             .Select(d => d.Trim())
-                             .Distinct()
-                             .Count() > 1)
-        {
-            rejectReason = "MixedFuelCodes";
         }
         else if (totalValue <= 0m)
         {
@@ -81,8 +82,10 @@ public static class ProviderEskap
             VatNumber           = vat,
             MemberVatNumber     = memberVat,
             TotalValue          = totalValue,
-            Litres              = litres,
+            Litres              = lines.Sum(l => l.Quantity),
             FuelCode            = fuelCode,
+            Lines               = lines,
+            DocumentType        = docType.Length == 0 ? null : docType,
             ReceiptDateTime     = hasDate ? ReceiptTime.FromAthensLocal(receiptDate) : default,
             QrUrl               = qrUri.ToString()
         };
@@ -182,16 +185,15 @@ public static class ProviderEskap
         return string.Empty;
     }
 
-    /// <summary>Reads the lines table, returning each line's description and the summed quantity.</summary>
-    private static (List<string> Descriptions, double Litres) ParseLines(HtmlNode doc)
+    /// <summary>Reads the lines table, returning each line's description and quantity.</summary>
+    private static List<ScanLine> ParseLines(HtmlNode doc)
     {
         var table = doc.SelectSingleNode("//table[@id='materialTable']");
-        var descriptions = new List<string>();
-        double litres = 0d;
-        if (table is null) return (descriptions, litres);
+        var lines = new List<ScanLine>();
+        if (table is null) return lines;
 
         var headers = table.SelectNodes(".//thead//th");
-        if (headers is null) return (descriptions, litres);
+        if (headers is null) return lines;
 
         int descCol = -1, qtyCol = -1;
         for (var i = 0; i < headers.Count; i++)
@@ -200,10 +202,10 @@ public static class ProviderEskap
             if (h.Equals("Περιγραφή", StringComparison.Ordinal)) descCol = i;
             else if (h.Equals("Ποσότητα", StringComparison.Ordinal)) qtyCol = i;
         }
-        if (descCol < 0 || qtyCol < 0) return (descriptions, litres);
+        if (descCol < 0 || qtyCol < 0) return lines;
 
         var rows = table.SelectNodes(".//tbody/tr");
-        if (rows is null) return (descriptions, litres);
+        if (rows is null) return lines;
 
         foreach (var row in rows)
         {
@@ -212,11 +214,9 @@ public static class ProviderEskap
 
             var desc = HtmlEntity.DeEntitize(cells[descCol].InnerText);
             desc = Regex.Replace(desc, @"\s+", " ").Trim();
-            descriptions.Add(desc);
-
-            litres += ParseEskapDouble(cells[qtyCol].InnerText);
+            lines.Add(new ScanLine(desc, ParseEskapDouble(cells[qtyCol].InnerText)));
         }
-        return (descriptions, litres);
+        return lines;
     }
 
     /// <summary>

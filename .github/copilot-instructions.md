@@ -45,7 +45,7 @@ The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the 
 | `UdoWcl.ServiceDefaults` | Shared Aspire service defaults (OpenTelemetry, health checks, resilience) |
 | `UdoWcl.MobileApp` | .NET MAUI mobile client (member-facing) |
 | `UdoWcl.Site` | Public member website (brand from the `Brand` config section) |
-| `UdoWcl.Tests` | xUnit v3 test project — ~637 unit tests (see Testing Notes below) |
+| `UdoWcl.Tests` | xUnit v3 test project — ~690 unit tests (see Testing Notes below) |
 
 ## Domain Model (key entities)
 - `Company` — top-level tenant
@@ -66,6 +66,14 @@ The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the 
 - `MemberConsentEvent` — append-only marketing-consent trail (see Consent below)
 - `BannedVat`, `CompanyFuelCode`, `GreekPostalCode`, `LegalDocument`, `FaqItem`, `IdempotencyKey`, `CouponOrderTracking` — supporting entities
 - `Qivos*` entities (`QivosMember`, `QivosTransaction`, `QivosCoupon`, `QivosPointLog`) — legacy migration source data, read via separate `QivosDbContext`
+
+## Receipt Parsing
+- **`ReceiptFuelClassifier` (`ApiService/Services/`) is the single place that decides which receipt lines are fuel** and the litres/fuel code used for the `Receipt`, points and offers. Parsers only return `ScanResult.Lines`; `ScanResult.FuelCode`/`Litres` are raw values. With a fuel registry (`CompanyFuelCode`), only exact description matches count, so a fuel missing from the list gives 0 litres. Without a registry or lines (AADE), the parser values are kept.
+- Two different fuels on one receipt: only ESKAP rejects (`MixedFuelCodes`); the other providers count the first fuel.
+- Credit notes are refused (`ReceiptDocumentTypes`). S1 accepts only 1.x, 2.x, 11.1, 11.2, 11.3, 11.5; Epsilon/Parochos refuse only recognised credit notes and log a warning when the type is unreadable.
+- `ReceiptProviders:EpsilonBranchVats` lists Epsilon issuers whose branches share one VAT (serial `EPSILON_{vat}_{NN}`). Changing it changes the serials its receipts resolve to, so update the tax machines at the same time.
+- Test fixtures must use made-up VATs, MARKs, names and receipt links, never real ones.
+- Basket / product-category work follows `docs/Basket-Implementation-Plan.md`; keep its status table current.
 
 ## Points Engine — IMPORTANT
 - **`PointsEngine.EarnAsync()`** (`UdoWcl.ApiService/Services/PointsEngine.cs`) is the single authoritative place for **rule-based** point calculation (priority-ordered `PointsRule` matching, fuel-code routing, `PerLitre`/`PerEuro`/bonus formulas, rounding mode from `RewardScheme.PointsRoundingMode`).
@@ -219,7 +227,7 @@ UdoWcl.ApiService/
 				LegalDocumentService, FaqService, IdempotencyService, EasySmsService, SmtpEmailSender,
 				Qivos/QivosService, Qivos/QivosMigrationService
   DTOs/         Dtos.cs (main), SpecialOfferReportDtos.cs, QivosDtos.cs (legacy migration), FaqDtos.cs
-  EngineNo9/    QrSelector, ProviderAade, ProviderEpsilon, ProviderS1, ScanResult
+  EngineNo9/    QrSelector, ProviderAade, ProviderEpsilon, ProviderEskap, ProviderS1, ReceiptDocumentTypes, ScanResult
   Jobs/         BirthdayPointsJob, PointsExpiryJob, DeletionPurgeJob, AadeRetryJob, CampaignEmailJob,
 				CampaignDispatchJob, CampaignAttributionJob, SmsDeliveryReportJob,
 				SpecialOfferCouponExpiryJob, SmsHealthMonitorJob (Hangfire recurring jobs)

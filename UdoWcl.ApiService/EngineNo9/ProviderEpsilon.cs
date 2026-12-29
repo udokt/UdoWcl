@@ -8,6 +8,8 @@ public static class ProviderEpsilon
 {
     private const int MaxRedirects = 8;
 
+    private const string UblCreditNoteTypeCode = "381";
+
     /// <summary>
     /// Fetches and parses the Epsilon Net receipt for the already-validated
     /// <paramref name="qrUri"/> (the final, redirect-resolved URI from QR detection —
@@ -21,7 +23,8 @@ public static class ProviderEpsilon
         HttpClient httpClient,
         CancellationToken ct = default,
         string providerTag = "epsilonnet",
-        string serialPrefix = "EPSILON")
+        string serialPrefix = "EPSILON",
+        IReadOnlyCollection<string>? branchVats = null)
     {
         var lastSegment = qrUri.Segments.Length > 0 ? qrUri.Segments[^1].TrimEnd('/') : string.Empty;
         var colonIdx = lastSegment.IndexOf(':');
@@ -37,18 +40,26 @@ public static class ProviderEpsilon
             return new ScanResult { IsProviderSupported = false };
 
         var (_, xml) = fetched.Value;
-        return Parse(xml, qrUri, providerTag, serialPrefix);
+        return Parse(xml, qrUri, providerTag, serialPrefix, branchVats);
     }
 
-    /// <summary>Parses an already-fetched Epsilon-family UBL document.</summary>
+    /// <summary>
+    /// Parses an already-fetched Epsilon-family UBL document. <paramref name="branchVats"/> lists the issuers
+    /// whose serial carries a branch suffix (see <c>ReceiptProviderOptions.EpsilonBranchVats</c>).
+    /// </summary>
     public static ScanResult Parse(
         string xml,
         Uri qrUri,
         string providerTag = "epsilonnet",
-        string serialPrefix = "EPSILON")
+        string serialPrefix = "EPSILON",
+        IReadOnlyCollection<string>? branchVats = null)
     {
-        var doc = new XmlDocument();
-        doc.LoadXml(xml);
+        var doc = new XmlDocument { XmlResolver = null };
+        using (var reader = XmlReader.Create(new StringReader(xml),
+            new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }))
+        {
+            doc.Load(reader);
+        }
         var root = doc.DocumentElement!;
 
         // Issuer VAT — first CompanyID, strip a 2-character country prefix. Unchanged.
@@ -63,9 +74,9 @@ public static class ProviderEpsilon
 
         var serial = $"{serialPrefix}_{vat}";
 
-        // Some companies have multiple branches — use last two digits of branch ID.
+        // Issuers whose branches share one VAT are told apart by the last two digits of the document series.
         // Epsilon-only special case; must not apply to other providers sharing this parser.
-        if (providerTag == "epsilonnet" && vat == "800383672")
+        if (providerTag == "epsilonnet" && vat.Length > 0 && branchVats?.Contains(vat) == true)
         {
             var lastTwo = ExtractLastTwoDigits(root);
             serial = $"{serialPrefix}_{vat}_{lastTwo}";
@@ -73,7 +84,7 @@ public static class ProviderEpsilon
 
         var dateNodes = root.SelectNodes("//*[name()='cbc:IssueDate']");
         var dateText  = dateNodes?[0]?.InnerText ?? string.Empty;
-        DateTime.TryParseExact(dateText, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+        var hasDate = DateTime.TryParseExact(dateText, "yyyy-MM-dd", CultureInfo.InvariantCulture,
             DateTimeStyles.None, out var receiptDateTime);
 
         // The MARK is the cbc:ID of the AdditionalDocumentReference described as M.AR.K. It is absent until the
@@ -86,11 +97,25 @@ public static class ProviderEpsilon
         var valueNodes = root.SelectNodes("//*[name()='cbc:PayableAmount']");
         decimal.TryParse(valueNodes?[0]?.InnerText, NumberStyles.Any, CultureInfo.InvariantCulture, out var totalValue);
 
-        var lineNodes = root.SelectNodes("//*[name()='cac:InvoiceLine']");
-        var fuelCode  = lineNodes?[0]?.ChildNodes[3]?.ChildNodes[0]?.InnerText ?? string.Empty;
+        var lines = root.SelectNodes("//*[local-name()='InvoiceLine']")!
+            .Cast<XmlNode>()
+            .Select(ParseLine)
+            .ToList();
 
-        var qtyNodes = root.SelectNodes("//*[name()='cbc:InvoicedQuantity']");
-        double.TryParse(qtyNodes?[0]?.ChildNodes[0]?.InnerText, NumberStyles.Any, CultureInfo.InvariantCulture, out var litres);
+        var docType = ReadDocumentType(root);
+        var isCreditNote = ReceiptDocumentTypes.IsCreditNote(docType)
+            || root.LocalName == "CreditNote"
+            || root.SelectSingleNode("./*[local-name()='InvoiceTypeCode']")?.InnerText.Trim() == UblCreditNoteTypeCode;
+
+        string? rejectReason = null;
+        if (isCreditNote)
+            rejectReason = ReceiptDocumentTypes.InvalidDocumentType;
+        else if (transactionId.Length == 0)
+            rejectReason = "ReceiptNotSent";
+        else if (vat.Length == 0 || !hasDate)
+            rejectReason = "QrParseError";
+        else if (totalValue <= 0m)
+            rejectReason = "NonPositiveAmount";
 
         return new ScanResult
         {
@@ -101,12 +126,31 @@ public static class ProviderEpsilon
             VatNumber           = vat,
             MemberVatNumber     = memberVat,
             TotalValue          = totalValue,
-            Litres              = litres,
-            FuelCode            = fuelCode,
+            Litres              = lines.FirstOrDefault()?.Quantity ?? 0d,
+            FuelCode            = lines.FirstOrDefault()?.Description ?? string.Empty,
+            Lines               = lines,
+            DocumentType        = docType,
             ReceiptDateTime     = ReceiptTime.FromAthensLocal(receiptDateTime),
             QrUrl               = qrUri.ToString(),
-            RejectReason        = transactionId.Length == 0 ? "ReceiptNotSent" : null
+            RejectReason        = rejectReason
         };
+    }
+
+    private static ScanLine ParseLine(XmlNode line)
+    {
+        var name = line.SelectSingleNode("./*[local-name()='Item']/*[local-name()='Name']")?.InnerText.Trim() ?? string.Empty;
+        double.TryParse(line.SelectSingleNode("./*[local-name()='InvoicedQuantity']")?.InnerText,
+            NumberStyles.Any, CultureInfo.InvariantCulture, out var quantity);
+        return new ScanLine(name, quantity);
+    }
+
+    // The document ID is "vat|date|branch|myDATA type|series|number". InvoiceTypeCode is 380 for both invoices
+    // and retail receipts, so it cannot be used to tell the types apart.
+    private static string? ReadDocumentType(XmlElement root)
+    {
+        var parts = (root.SelectSingleNode("./*[local-name()='ID']")?.InnerText ?? string.Empty).Split('|');
+        var code = parts.Length > 3 ? parts[3].Trim() : string.Empty;
+        return code.Length == 0 ? null : code;
     }
 
     private static string? NormalizeCustomerVat(string? raw)

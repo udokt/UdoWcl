@@ -4,16 +4,17 @@ namespace UdoWcl.Tests;
 
 public class EskapProviderTests
 {
-    private static readonly Uri QrUri = new("https://www.eskap.gr/invoice/SBNOmv7Iurvf5mHuGylzVjAO8PMCxAhl");
+    private static readonly Uri QrUri = new("https://www.eskap.gr/invoice/demo0000000000000000000000000001");
 
-    // Real ESKAP invoice HTML, trimmed to the structure the parser reads.
+    // ESKAP invoice HTML trimmed to the structure the parser reads; identifiers are made up.
     private static string Invoice(
-        string issuerVat = "998953839",
-        string buyerVat = "800831264",
+        string issuerVat = "999000003",
+        string buyerVat = "999000004",
         bool includeCounterparty = true,
-        string mark = "400015532441821",
+        string mark = "400000000000001",
         string issueDate = "05/10/2026",
         string total = "300,00€",
+        string docType = "Τιμολόγιο Πώλησης",
         params (string Code, string Desc, string Qty)[] lines)
     {
         if (lines.Length == 0)
@@ -40,7 +41,7 @@ public class EskapProviderTests
                 <div><span class="fw-semibold mb-3 text-gray">Στοιχεία Συναλλασσόμενου</span><hr class="box"></div>
                 <div class="table-responsive">
                   <table class="table w-auto border-0 m-0"><tbody>
-                    <tr><td class="fw-normal border-0">Επωνυμία:</td><td class="text-gray fw-light border-0">ΖΑΝΕΤΑΣ ΣΙΑ ΟΕ</td></tr>
+                    <tr><td class="fw-normal border-0">Επωνυμία:</td><td class="text-gray fw-light border-0">DEMO BUYER</td></tr>
                     <tr><td class="fw-normal border-0">Α.Φ.Μ.:</td><td class="text-gray fw-light border-0">{buyerVat}</td></tr>
                   </tbody></table>
                 </div>
@@ -57,9 +58,9 @@ public class EskapProviderTests
                   <div><span class="fw-semibold mb-3 text-gray">Στοιχεία Εκδότη</span><hr class="box"></div>
                   <div>
                     <ul class="list-unstyled">
-                      <li class="fw-semibold">ΦΩΤΙΑΔΗΣ OIL ΟΕ</li>
+                      <li class="fw-semibold">DEMO STATION</li>
                       <li><span class="fw-normal">Α.Φ.Μ.: </span><span class="fw-light">{{issuerVat}}</span></li>
-                      <li><span class="fw-normal">Δ.Ο.Υ.: </span><span class="fw-light">ΚΑΤΕΡΙΝΗΣ</span></li>
+                      <li><span class="fw-normal">Δ.Ο.Υ.: </span><span class="fw-light">DEMO</span></li>
                     </ul>
                   </div>
                 </div>
@@ -76,7 +77,7 @@ public class EskapProviderTests
                       <li class="fw-normal">Α/Α Παραστατικού:</li>
                     </ul>
                     <ul class="list-unstyled values">
-                      <li class="text-gray fw-light">Τιμολόγιο Πώλησης</li>
+                      <li class="text-gray fw-light">{{docType}}</li>
                       <li class="text-gray fw-light">05/10/2026 10:28:31</li>
                       <li class="text-gray fw-light">{{issueDate}}</li>
                       <li class="text-gray fw-light">1ΤΔΑΠ</li>
@@ -124,7 +125,7 @@ public class EskapProviderTests
                   <div><span class="fw-semibold mb-3 text-gray">Σήμανση</span><hr class="line"></div>
                   <ul class="list-unstyled">
                     <li class="fw-semibold">Αναγνωριστικό Παραστατικού</li>
-                    <li class="fw-light text-break">3F4F9734D5881BF12F00DBCD4CF8BE49D9E887A2</li>
+                    <li class="fw-light text-break">0000000000000000000000000000000000000001</li>
                     <li class="fw-semibold">Μοναδικός Αριθμός Καταχώρησης Παραστατικού</li>
                     <li class="fw-light">{{mark}}</li>
                   </ul>
@@ -143,10 +144,10 @@ public class EskapProviderTests
         Assert.True(result.IsProviderSupported);
         Assert.Null(result.RejectReason);
         Assert.Equal("eskap", result.Provider);
-        Assert.Equal("ESKAP_998953839", result.SerialNumber);
-        Assert.Equal("998953839", result.VatNumber);
-        Assert.Equal("800831264", result.MemberVatNumber);
-        Assert.Equal("400015532441821", result.TransactionId);
+        Assert.Equal("ESKAP_999000003", result.SerialNumber);
+        Assert.Equal("999000003", result.VatNumber);
+        Assert.Equal("999000004", result.MemberVatNumber);
+        Assert.Equal("400000000000001", result.TransactionId);
         Assert.Equal(300.00m, result.TotalValue);
         Assert.Equal(142.32, result.Litres, 2);
         Assert.Equal("ΠΕΤΡΕΛΑΙΟ TITAN", result.FuelCode);
@@ -181,7 +182,7 @@ public class EskapProviderTests
     }
 
     [Fact]
-    public void Parse_MultipleLinesDifferentFuel_Rejects()
+    public void Parse_MultipleLinesDifferentProducts_ReturnsLinesForTheClassifierToJudge()
     {
         var result = ProviderEskap.Parse(
             Invoice(lines: new[]
@@ -191,8 +192,18 @@ public class EskapProviderTests
             }),
             QrUri);
 
-        Assert.True(result.IsProviderSupported);
-        Assert.Equal("MixedFuelCodes", result.RejectReason);
+        Assert.Null(result.RejectReason);
+        Assert.Equal([new ScanLine("ΠΕΤΡΕΛΑΙΟ TITAN", 100), new ScanLine("UNLEADED 95", 42.32)], result.Lines);
+    }
+
+    [Theory]
+    [InlineData("Πιστωτικό Τιμολόγιο / Συσχετιζόμενο")]
+    [InlineData("ΠΙΣΤΩΤΙΚΟ ΣΤΟΙΧΕΙΟ ΛΙΑΝΙΚΗΣ")]
+    public void Parse_CreditNote_IsRejected(string docType)
+    {
+        var result = ProviderEskap.Parse(Invoice(docType: docType), QrUri);
+
+        Assert.Equal("InvalidDocumentType", result.RejectReason);
     }
 
     [Fact]
@@ -229,8 +240,8 @@ public class EskapProviderTests
     [Fact]
     public void Parse_IssuerVatWithElPrefix_StripsToDigits()
     {
-        var result = ProviderEskap.Parse(Invoice(issuerVat: "EL998953839"), QrUri);
-        Assert.Equal("998953839", result.VatNumber);
-        Assert.Equal("ESKAP_998953839", result.SerialNumber);
+        var result = ProviderEskap.Parse(Invoice(issuerVat: "EL999000003"), QrUri);
+        Assert.Equal("999000003", result.VatNumber);
+        Assert.Equal("ESKAP_999000003", result.SerialNumber);
     }
 }

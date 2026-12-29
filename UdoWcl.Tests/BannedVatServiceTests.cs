@@ -27,7 +27,7 @@ public class BannedVatServiceTests
         var service = new BannedVatService(db);
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            service.CreateAsync(company.Id, new CreateBannedVatRequest("090041666", foreignStore.Id, null), "op"));
+            service.CreateAsync(company.Id, new CreateBannedVatRequest("099000002", foreignStore.Id, null), "op"));
 
         Assert.Equal("StoreNotInCompany", ex.Message);
         Assert.Empty(db.BannedVats);
@@ -42,11 +42,11 @@ public class BannedVatServiceTests
 
         var service = new BannedVatService(db);
         var dto = await service.CreateAsync(
-            company.Id, new CreateBannedVatRequest("090041666", store.Id, "fleet"), "op");
+            company.Id, new CreateBannedVatRequest("099000002", store.Id, "fleet"), "op");
 
         Assert.Equal(store.Id, dto.StoreId);
         Assert.Equal("Athens", dto.StoreName);
-        Assert.Equal("090041666", dto.VatNumber);
+        Assert.Equal("099000002", dto.VatNumber);
 
         var listed = await service.GetByCompanyAsync(company.Id);
         var row = Assert.Single(listed);
