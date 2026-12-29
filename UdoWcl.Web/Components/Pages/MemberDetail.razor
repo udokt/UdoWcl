@@ -434,16 +434,6 @@ else
                                           OnClick="OpenCardAddressDialog" />
                         </AuthorizeView>
                     </div>
-                    @if (_member.QivosId.HasValue)
-                    {
-                        <div class="md-field">
-                            <span class="md-field-lbl">Qivos Profile</span>
-                            <a href="/qivos/members/@_member.QivosId.Value" style="font-size:.82rem;display:inline-flex;align-items:center;gap:.3rem">
-                                <FluentIcon Value="@(new Icons.Regular.Size16.History())" />
-                                ??????? ?????? ??????
-                            </a>
-                        </div>
-                    }
                     <div class="md-field">
                         <span class="md-field-lbl">??/??? ????????</span>
                         <span class="md-field-val">@_member.RegDate.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>

@@ -9,8 +9,8 @@ public class PointsExpiry
     /// <summary>
     /// Points of this lot not yet spent or expired. Spends consume lots soonest-expiring first
     /// (PointsEngine.ApplyDeltaAsync) and expiry removes only this amount (PointsExpiryJob).
-    /// <c>null</c> = legacy lot not yet rebuilt by PointsExpiryBackfillService; such lots are
-    /// neither consumed nor expired until the backfill has set them.
+    /// Always set when a lot is created. <c>null</c> = remainder unknown; such lots are neither
+    /// consumed nor expired.
     /// </summary>
     public int? RemainingPoints { get; set; }
     public DateTime ExpiresAt { get; set; }

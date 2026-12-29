@@ -232,7 +232,7 @@ public class PointsExpiryJobTests
     }
 
     [Fact]
-    public async Task RunAsync_SkipsLotsNotYetBackfilled()
+    public async Task RunAsync_SkipsLotsWithUnknownRemainder()
     {
         await using var db = CreateContext();
         var member = await SeedMemberAsync(db, "6900000010", usable: 50, lifetime: 100);

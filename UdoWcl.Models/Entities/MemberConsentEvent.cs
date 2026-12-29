@@ -21,7 +21,7 @@ public enum ConsentSource
     Operator = 3,
     /// <summary>Revoked automatically as a consequence of an account deletion request.</summary>
     AccountDeletion = 4,
-    /// <summary>Inherited state imported from the legacy Qivos platform — not first-party evidence.</summary>
+    /// <summary>State imported from another system — not first-party evidence.</summary>
     Migration = 5,
     /// <summary>
     /// Reconstructed from the consent flags that existed before this history table did. Records
@@ -53,7 +53,7 @@ public enum ConsentActorType
 /// <see cref="PolicyDocumentSlug"/>/<see cref="PolicyVersion"/> snapshot the legal document in
 /// force at the moment of the decision, because the document itself is mutable and would
 /// otherwise retroactively rewrite what the member agreed to. They are deliberately NULL for
-/// <see cref="ConsentSource.Migration"/> rows: a member imported from a legacy system never saw
+/// <see cref="ConsentSource.Migration"/> rows: a member imported from another system never saw
 /// this platform's policy, and stamping a version onto them would manufacture false evidence.
 /// </para>
 /// </summary>

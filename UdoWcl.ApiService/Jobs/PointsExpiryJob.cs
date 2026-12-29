@@ -8,8 +8,8 @@ namespace UdoWcl.ApiService.Jobs;
 /// Expires points whose ExpiresAt has passed.
 /// Deducts each lot's <see cref="UdoWcl.Models.Entities.PointsExpiry.RemainingPoints"/> (not its
 /// original amount — spends already consumed part of it) and records a PointsExpired transaction.
-/// Lots with a NULL RemainingPoints have not been rebuilt by PointsExpiryBackfillService yet and
-/// are skipped, so un-backfilled data can never cause wrong expiries.
+/// Lots with a NULL RemainingPoints have an unknown remainder and are skipped, so they can never
+/// cause wrong expiries.
 /// Runs daily at 01:00 UTC.
 /// </summary>
 public class PointsExpiryJob(AppDbContext db, ILogger<PointsExpiryJob> logger, IPointsEngine pointsEngine)

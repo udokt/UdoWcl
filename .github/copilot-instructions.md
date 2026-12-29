@@ -13,6 +13,7 @@ It is a general Greek fiscal-receipt loyalty product: members scan the QR code o
 The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the product). They are not linked by git.
 - When a fix in either solution is about **receipt parsing (EngineNo9/AADE/Epsilon/S1), security, auth/OTP, GDPR/consent, Greek legal or fiscal rules, the points ledger, or .NET/package updates**, tell the user that it should also go into the other solution, and offer to port it.
 - Product features, branding and new customer work belong only in UdoWcl; do not port them to UdoCl unless asked.
+- **UdoCl's Qivos and data-migration/backfill tools were removed from UdoWcl on purpose** (they belonged to the first customer). Never port them back; the name survives only in EF migrations, which must not be edited.
 - Keep namespaces and file layout aligned (`UdoCl.X` ↔ `UdoWcl.X`, `UdoCl.Antamivi` ↔ `UdoWcl.Site`) so fixes can be copied file-by-file.
 
 ## Branding — never hard-code a brand
@@ -44,7 +45,7 @@ The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the 
 | `UdoWcl.AppHost` | Aspire host — wires DB connection string and API |
 | `UdoWcl.ApiService` | REST API — controllers, services, DTOs, EngineNo9 receipt parser, Hangfire jobs |
 | `UdoWcl.Web` | Blazor Server UI — dashboard, CRUD pages, JWT auth state |
-| `UdoWcl.Models` | EF Core entities, `AppDbContext`, `QivosDbContext`, migrations |
+| `UdoWcl.Models` | EF Core entities, `AppDbContext`, migrations |
 | `UdoWcl.ServiceDefaults` | Shared Aspire service defaults (OpenTelemetry, health checks, resilience) |
 | `UdoWcl.MobileApp` | .NET MAUI mobile client (member-facing) |
 | `UdoWcl.Site` | Public member website (brand from the `Brand` config section) |
@@ -69,7 +70,6 @@ The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the 
 - `AuditLog` — append-only config change trail (see Audit Trail below)
 - `MemberConsentEvent` — append-only marketing-consent trail (see Consent below)
 - `BannedVat`, `CompanyFuelCode`, `GreekPostalCode`, `LegalDocument`, `FaqItem`, `IdempotencyKey`, `CouponOrderTracking` — supporting entities
-- `Qivos*` entities (`QivosMember`, `QivosTransaction`, `QivosCoupon`, `QivosPointLog`) — legacy migration source data, read via separate `QivosDbContext`
 
 ## Receipt Parsing
 - **`ReceiptFuelClassifier` (`ApiService/Services/`) is the single place that decides which receipt lines are fuel** and the litres/fuel code used for the `Receipt`, points and offers. Parsers only return `ScanResult.Lines`; `ScanResult.FuelCode`/`Litres` are raw values. With a fuel registry (`CompanyFuelCode`), only exact description matches count, so a fuel missing from the list gives 0 litres. Without a registry or lines (AADE), the parser values are kept.
@@ -85,19 +85,19 @@ The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the 
 
 ## Points Engine — IMPORTANT
 - **`PointsEngine.EarnAsync()`** (`UdoWcl.ApiService/Services/PointsEngine.cs`) is the single authoritative place for **rule-based** point calculation (priority-ordered `PointsRule` matching, fuel-code routing, `PerLitre`/`PerEuro`/bonus formulas, rounding mode from `RewardScheme.PointsRoundingMode`).
-- **`PointsEngine.ApplyDeltaAsync()` is the single authoritative primitive for mutating a balance.** Every flow that awards or deducts points — earning, welcome bonus (`MemberService`), birthday bonus (`Jobs/BirthdayPointsJob`), manual adjustment, expiry (`Jobs/PointsExpiryJob`) — goes through it, so the balance change and its `MemberTransaction` ledger row can never drift apart. **Never** assign to `Member.TotalUsablePoints`/`LifeTimePoints` directly; the only legitimate direct writes are inside `ApplyDeltaAsync` itself and the initial `QivosMigrationService` import.
+- **`PointsEngine.ApplyDeltaAsync()` is the single authoritative primitive for mutating a balance.** Every flow that awards or deducts points — earning, welcome bonus (`MemberService`), birthday bonus (`Jobs/BirthdayPointsJob`), manual adjustment, expiry (`Jobs/PointsExpiryJob`) — goes through it, so the balance change and its `MemberTransaction` ledger row can never drift apart. **Never** assign to `Member.TotalUsablePoints`/`LifeTimePoints` directly; the only legitimate direct writes are inside `ApplyDeltaAsync` itself.
 - This makes `MemberTransaction` a complete, replayable ledger — any historical balance can be reconstructed from it. Preserve that property: a new flow that mutates points without a ledger row silently breaks all historical and analytical reporting.
 - `PointsEngine.RedeemAsync`/`TryRedeemAsync` use an explicit DB transaction + optimistic concurrency (`Member.Version`/xmin) + idempotency-key replay — this is the most robustly engineered flow in the codebase; follow this pattern (explicit transaction) when adding new money/points-affecting operations.
 - `PointsEngine.EarnAsync` does **not** call `SaveChangesAsync` itself — callers (e.g. `ReceiptService`) are responsible for committing atomically alongside the triggering entity (e.g. the `Receipt`).
-- **Expiry lots are FIFO.** Each `PointsExpiry` lot tracks `RemainingPoints`; every negative `ApplyDeltaAsync` (redemption, negative adjustment) consumes open lots soonest-expiring first, and `PointsExpiryJob` expires only `RemainingPoints`. A NULL `RemainingPoints` marks a legacy lot not yet rebuilt by `PointsExpiryBackfillService` (`POST api/migration/points-expiry-backfill?dryRun=true`) — such lots are neither consumed nor expired. Never deduct points outside `ApplyDeltaAsync`, or lots and balance drift apart.
+- **Expiry lots are FIFO.** Each `PointsExpiry` lot tracks `RemainingPoints`; every negative `ApplyDeltaAsync` (redemption, negative adjustment) consumes open lots soonest-expiring first, and `PointsExpiryJob` expires only `RemainingPoints`. Every new lot must set `RemainingPoints`: a NULL means "remainder unknown", such lots are neither consumed nor expired, and nothing repairs them. Never deduct points outside `ApplyDeltaAsync`, or lots and balance drift apart.
 
 ## Consent — IMPORTANT
 - **`ConsentService.ApplyAsync()` (`ApiService/Services/ConsentService.cs`) is the single authoritative primitive for mutating marketing consent**, exactly as `PointsEngine.ApplyDeltaAsync` is for points. It updates the `Member.ConsentSms`/`ConsentEmail`/`ConsentViber` flags, `ConsentDate` and the per-channel `SmsOptOutDate`/`EmailOptOutDate`/`ViberOptOutDate`, and appends one `MemberConsentEvent` per actual change. **Never** assign to those flags or timestamps directly.
 - Like `EarnAsync`, it does **not** call `SaveChangesAsync` — the caller commits, so the flag change and its history row land in the same transaction.
 - `Member.Consent*` booleans are only a **materialised view of the latest event per channel**. `MemberConsentEvent` is the authoritative history: every current consent state must be explainable by it.
-- Call sites: `MemberService.RegisterAsync`/`UpdateAsync`/`RequestDeletionAsync`, `ProfileTokenService.CompleteAsync`, `QivosMigrationService`.
+- Call sites: `MemberService.RegisterAsync`/`UpdateAsync`/`RequestDeletionAsync`, `ProfileTokenService.CompleteAsync`.
 - **Consent fields on `UpdateMemberRequest` are `bool?` by design** — null means "leave unchanged". A non-nullable default of `false` silently revoked (and would now permanently record revoking) consent on every partial profile update.
-- **Never stamp `PolicyVersion` on a decision the member did not make against this platform's policy.** `Migration` and `Backfill` events deliberately carry no policy slug/version; doing otherwise manufactures GDPR evidence.
+- **Never stamp `PolicyVersion` on a decision the member did not make against this platform's policy.** Imported consents (`ConsentSource.Migration`/`Backfill`, not written by any code today; the numbers are stored, so never renumber) must carry no policy slug/version; doing otherwise manufactures GDPR evidence.
 - GDPR: `MemberService.HardDeleteAsync` deletes consent events (full erasure), while `DeletionPurgeJob` retains them and redacts only `IpAddress` (the anonymised member keeps proof that consent was withdrawn).
 
 ## Auth
@@ -124,7 +124,7 @@ The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the 
 ## Completed Features
 - [x] EF Core schema + 30+ migrations (see `UdoWcl.Models/Migrations`) — includes reward scheme, tiering, promotions, refresh tokens, legal docs, FAQ, store groups
 - [x] JWT auth — operator login, member OTP login (atomic check-and-consume), role seeding, default PlatformAdmin seed, refresh tokens
-- [x] API — Companies, Stores, TaxMachines, Members, Receipts, Auth, Operators, Cashiers, PointsRules, RewardScheme, RewardTypes, Redemptions, Campaigns, Promotions, MemberCategories, BannedVats, FuelCodes, PostalCodes, Faq, Legal, Profile, Qivos migration endpoints
+- [x] API — Companies, Stores, TaxMachines, Members, Receipts, Auth, Operators, Cashiers, PointsRules, RewardScheme, RewardTypes, Redemptions, Campaigns, Promotions, MemberCategories, BannedVats, FuelCodes, PostalCodes, Faq, Legal, Profile endpoints
 - [x] EngineNo9 receipt parser — AADE, Epsilon, S1 providers; serial extracted from QR only
 - [x] Points/Rewards engine — rule-based earning, tiering, redemption with idempotency + optimistic concurrency, points expiry
 - [x] Background jobs (Hangfire) — birthday points, points expiry, deletion purge (GDPR), AADE retry, campaign dispatch/attribution, SMS delivery reports, special-offer coupon expiry
@@ -132,7 +132,6 @@ The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the 
 - [x] Special offers — coupon issuing/expiry engine
 - [x] Special-offer monitoring — `SpecialOfferReportService` (read-only) + `SpecialOffers.razor` list (status, usage, take-up, stock) and `SpecialOfferDetail.razor` (`/companies/{id}/special-offers/{offerId}`: overview, stores, "who used it" with audited CSV export)
 - [x] Config audit trail — `AuditSaveChangesInterceptor` over `RewardScheme`/`MemberCategory`/`PointsRule`
-- [x] Qivos legacy migration — separate `QivosDbContext`, `QivosMigrationService`, dedicated `Controllers/Qivos/*`
 - [x] Blazor — Login, Dashboard, Companies, Stores (drill-down `/companies/{id}/stores`), dialogs for editing companies/stores/tax machines
 - [x] Blazor — TestScan page (`/test/scan`) — member lookup, quick register, submit QR URL
 - [x] MAUI mobile app project scaffolded (`UdoWcl.MobileApp`)
@@ -237,15 +236,12 @@ UdoWcl.ApiService/
 				PointsRulesController, MemberCategoriesController, CampaignsController, PromotionsController,
 				SpecialOffersController, OperatorsController, CashiersController, BannedVatsController,
 				FuelCodesController, PostalCodesController, FaqController, LegalController, ProfileController,
-				PublicController, VersionController, MigrationController, ReceiptLinesController (lines, coverage, products),
-				Qivos/QivosMembersController, Qivos/QivosStatsController
+				PublicController, VersionController, ReceiptLinesController (lines, coverage, products)
   Services/     CompanyService, StoreService, ReceiptService, AuthService, MemberService, PointsEngine,
 				SpecialOfferEngine, SpecialOfferReportService, CampaignService, PromotionService, BannedVatService, ProfileTokenService,
 				LegalDocumentService, FaqService, IdempotencyService, EasySmsService, SmtpEmailSender,
-				ReceiptFuelClassifier, ReceiptLineCapture, ReceiptLineService, ProductNameNormalizer,
-
-				Qivos/QivosService, Qivos/QivosMigrationService
-  DTOs/         Dtos.cs (main), SpecialOfferReportDtos.cs, QivosDtos.cs (legacy migration), FaqDtos.cs
+				ReceiptFuelClassifier, ReceiptLineCapture, ReceiptLineService, ProductNameNormalizer
+  DTOs/         Dtos.cs (main), SpecialOfferReportDtos.cs, FaqDtos.cs
   EngineNo9/    QrSelector, ProviderAade, ProviderEpsilon, ProviderEskap, ProviderS1, ReceiptDocumentTypes, ScanResult
   Jobs/         BirthdayPointsJob, PointsExpiryJob, DeletionPurgeJob, AadeRetryJob, CampaignEmailJob,
 				CampaignDispatchJob, CampaignAttributionJob, SmsDeliveryReportJob,
@@ -259,21 +255,20 @@ UdoWcl.Models/
   Entities/     Company, Store, TaxMachine, Member, Receipt, ReceiptLine, CompanyProduct, PendingReceipt, AppUser, RewardScheme, RewardType,
 				Redemption, PointsRule, PointsExpiry, MemberCategory, MemberTransaction, Campaign, CampaignAudience,
 				Promotion, BannedVat, CompanyFuelCode, StoreGroup, FaqItem, LegalDocument, IdempotencyKey, AuditLog, ...
-  Qivos/        QivosMember, QivosTransaction, QivosCoupon, QivosPointLog (legacy source-schema mirror)
-  Data/         AppDbContext.cs (primary), QivosDbContext.cs (legacy read-only source)
+  Data/         AppDbContext.cs
   Migrations/
 
 UdoWcl.Web/
   Auth/         JwtAuthStateProvider.cs
   Services/     UdoWclApiClient.cs, TokenRefresher.cs, AuthTokenRefreshHandler.cs, CompanyContext.cs
   Models/       StoreModels, CompanyModels, MemberModels, CampaignModels, RewardModels,
-				SpecialOfferModels, FaqModels, UserModels, MigrationModels, ...
+				SpecialOfferModels, FaqModels, UserModels, ...
   Components/
 	Layout/     DashboardLayout.razor, NavMenu.razor
 	Pages/      Login, Home, Companies, Stores, Members, MemberDetail, Receipts, Redemptions,
 				PointsRules, RewardScheme, RewardTypes, MemberCategories, Campaigns, CampaignResults,
 				Promotions, SpecialOffers, SpecialOfferDetail, BannedVats, FuelCodes, Products, Faqs, LegalEditor, Users,
-				Pos, PosStats, TestScan, Qivos* (migration pages)
+				Pos, PosStats, TestScan
 	Dialogs/    EditCompanyDialog, EditStoreDialog, TaxMachinesDialog, EditPointsRuleDialog,
 				EditMemberCategoryDialog, EditRewardTypeDialog, EditSpecialOfferDialog,
 				CampaignDetailDialog, ManageGroupsDialog, ... (18 total)

@@ -58,19 +58,6 @@ builder.Services.AddHttpClient<UdoWclApiClient>(client =>
    .RemoveAllResilienceHandlers();
 #pragma warning restore EXTEXP0001
 
-// One-off Qivos expiry import. The shared client keeps the default 100s timeout.
-// Standard resilience (10s attempt / 30s total) is removed so this call can finish.
-#pragma warning disable EXTEXP0001 // RemoveAllResilienceHandlers is experimental
-builder.Services.AddHttpClient("QivosMigration", client =>
-    {
-        client.BaseAddress = apiBaseUrl;
-        client.Timeout = TimeSpan.FromMinutes(30);
-    })
-    .RemoveAllResilienceHandlers()
-    .AddHttpMessageHandler<AuthTokenRefreshHandler>();
-#pragma warning restore EXTEXP0001
-
-
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

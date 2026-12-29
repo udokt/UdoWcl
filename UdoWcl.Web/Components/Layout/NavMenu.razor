@@ -92,14 +92,10 @@
 
                 @if (_companyId > 0)
                 {
-                    <FluentNavGroup Title="@L["ToolsAndLegacy"]" Icon="@(new Icons.Regular.Size20.Wrench())" IconColor="Color.Accent"
+                    <FluentNavGroup Title="@L["Tools"]" Icon="@(new Icons.Regular.Size20.Wrench())" IconColor="Color.Accent"
                                     @bind-Expanded="_toolsExpanded">
                         <FluentNavLink Href="/test/scan"
                                        Icon="@(new Icons.Regular.Size20.BeakerSettings())">@L["TestScan"]</FluentNavLink>
-                        <FluentNavLink Href="/qivos/members"
-                                       Icon="@(new Icons.Regular.Size20.DatabaseSearch())">@L["QivosMembers"]</FluentNavLink>
-                        <FluentNavLink Href="/qivos/stats"
-                                       Icon="@(new Icons.Regular.Size20.DataBarVertical())">@L["QivosAnalytics"]</FluentNavLink>
                     </FluentNavGroup>
                 }
             </AuthorizeView>
@@ -110,10 +106,6 @@
                                 @bind-Expanded="_adminExpanded">
                     <FluentNavLink Href="/companies" Match="NavLinkMatch.All"
                                    Icon="@(new Icons.Regular.Size20.BuildingMultiple())">@L["Companies"]</FluentNavLink>
-                    <FluentNavLink Href="/admin/qivos-migration"
-                                   Icon="@(new Icons.Regular.Size20.ArrowImport())">@L["QivosMigration"]</FluentNavLink>
-                    <FluentNavLink Href="/admin/points-expiry-backfill"
-                                   Icon="@(new Icons.Regular.Size20.CalendarSync())">@L["PointsExpiryBackfill"]</FluentNavLink>
                 </FluentNavGroup>
             </AuthorizeView>
 
@@ -135,11 +127,6 @@
     private static readonly HashSet<string> ProgrammePages = new(StringComparer.OrdinalIgnoreCase)
     {
         "reward-scheme", "points-rules", "member-categories", "reward-types", "fuel-codes", "products"
-    };
-
-    private static readonly HashSet<string> AdminPaths = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "companies", "admin/qivos-migration", "admin/points-expiry-backfill"
     };
 
     protected override void OnInitialized()
@@ -173,10 +160,9 @@
         if (segments.Length >= 3 && segments[0].Equals("companies", StringComparison.OrdinalIgnoreCase)
             && ProgrammePages.Contains(segments[2]))
             _programmeExpanded = true;
-        if (path.Equals("test/scan", StringComparison.OrdinalIgnoreCase)
-            || segments[0].Equals("qivos", StringComparison.OrdinalIgnoreCase))
+        if (path.Equals("test/scan", StringComparison.OrdinalIgnoreCase))
             _toolsExpanded = true;
-        if (AdminPaths.Contains(path))
+        if (path.Equals("companies", StringComparison.OrdinalIgnoreCase))
             _adminExpanded = true;
     }
 

@@ -40,15 +40,15 @@ public class DashboardServiceTests
     }
 
     [Fact]
-    public async Task Overview_UsesActiveMembersReceiptDateAndExcludesOpeningBalance()
+    public async Task Overview_UsesActiveMembersAndReceiptDate()
     {
         await using var db = CreateContext();
         var (company, store, active) = await SeedAsync(db, maxReceiptAgeDays: 10);
 
         var inactive = new Member { CompanyId = company.Id, MobileNumber = "6900000002", IsActive = false, RegDate = Utc(9, 11) };
         var pending = new Member { CompanyId = company.Id, MobileNumber = "6900000003", IsPendingDeletion = true, RegDate = Utc(9, 12) };
-        var imported = new Member { CompanyId = company.Id, MobileNumber = "6900000004", QivosId = Guid.NewGuid(), RegDate = new DateTime(2024, 3, 1, 0, 0, 0, DateTimeKind.Utc) };
-        db.Members.AddRange(inactive, pending, imported);
+        var older = new Member { CompanyId = company.Id, MobileNumber = "6900000004", RegDate = new DateTime(2024, 3, 1, 0, 0, 0, DateTimeKind.Utc) };
+        db.Members.AddRange(inactive, pending, older);
         await db.SaveChangesAsync();
 
         db.Receipts.AddRange(
@@ -62,7 +62,6 @@ public class DashboardServiceTests
             Attempt(company, ScanAttemptOutcome.Accepted, "Accepted", Utc(9, 16, 3)));
 
         db.MemberTransactions.AddRange(
-            new MemberTransaction { MemberId = imported.Id, TransactionKind = "ManualAdjustment", Points = 500, Notes = PointsExpiryBackfillService.MigrationOpeningBalanceNote, CreatedAt = Utc(9, 1, 12) },
             new MemberTransaction { MemberId = active.Id, TransactionKind = "PointsEarned", Points = 20, CreatedAt = Utc(9, 15) },
             new MemberTransaction { MemberId = active.Id, TransactionKind = "PointsRedeemed", Points = -8, CreatedAt = Utc(9, 20) });
         await db.SaveChangesAsync();

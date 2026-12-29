@@ -251,8 +251,7 @@ public class PointsEngine(
     // Spends use up the member's open expiry lots soonest-expiring first, so expiry later removes
     // only points that are genuinely left. Whatever the lots cannot cover came from points that
     // never expire (e.g. welcome bonus) and needs no bookkeeping. Lots with a NULL
-    // RemainingPoints are legacy rows awaiting PointsExpiryBackfillService, which replays the
-    // full ledger (including this spend), so they are deliberately left untouched here.
+    // RemainingPoints have an unknown remainder, so they are deliberately left untouched here.
     private async Task ConsumeExpiryLotsAsync(int memberId, int amount, CancellationToken ct)
     {
         var persisted = await db.PointsExpiries

@@ -219,8 +219,7 @@ public record MemberDetailDto(
     bool BypassDailyReceiptLimit,
     bool IsPendingDeletion,
     DateTime? DeletionScheduledFor,
-    bool ProfileCompleted,
-    Guid? QivosId = null
+    bool ProfileCompleted
 );
 
 /// <summary>Operator/PlatformAdmin patches the per-member daily receipt limit override.</summary>
@@ -280,7 +279,7 @@ public record UpdateMemberCardAddressRequest(
 /// <summary>
 /// One immutable consent decision for one channel, as recorded in the consent history.
 /// <paramref name="PolicyVersion"/> is null when no policy applied at the time — notably for
-/// decisions inherited from the legacy platform, which are not first-party consent evidence.
+/// decisions imported from another system, which are not first-party consent evidence.
 /// </summary>
 public record MemberConsentEventDto(
     long Id,

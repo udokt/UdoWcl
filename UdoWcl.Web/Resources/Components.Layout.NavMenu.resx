@@ -37,10 +37,6 @@
   <data name="Company" xml:space="preserve"><value>Company</value></data>
   <data name="TermsOfUse" xml:space="preserve"><value>Terms of Use</value></data>
   <data name="SupportInfo" xml:space="preserve"><value>Support Info</value></data>
-  <data name="ToolsAndLegacy" xml:space="preserve"><value>Tools &amp; Legacy Data</value></data>
-  <data name="QivosMembers" xml:space="preserve"><value>Qivos Members</value></data>
-  <data name="QivosAnalytics" xml:space="preserve"><value>Qivos Analytics</value></data>
+  <data name="Tools" xml:space="preserve"><value>Tools</value></data>
   <data name="PlatformAdmin" xml:space="preserve"><value>Platform Admin</value></data>
-  <data name="QivosMigration" xml:space="preserve"><value>Qivos Migration</value></data>
-  <data name="PointsExpiryBackfill" xml:space="preserve"><value>Points Expiry Backfill</value></data>
 </root>

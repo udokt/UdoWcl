@@ -26,7 +26,7 @@ public sealed record ConsentDecision
 
     /// <summary>
     /// When false, no policy slug/version is stamped on the event. Use for decisions the member
-    /// did not make against this platform's policy (e.g. legacy imports).
+    /// did not make against this platform's policy (e.g. imported consents).
     /// </summary>
     public bool CapturePolicyVersion { get; init; } = true;
 
@@ -156,7 +156,7 @@ public class ConsentService(AppDbContext db) : IConsentService
             .ThenByDescending(e => e.Id)
             .ToListAsync(ct);
 
-    /// <summary>PostgreSQL <c>timestamptz</c> requires UTC kind; legacy imports often carry Unspecified.</summary>
+    /// <summary>PostgreSQL <c>timestamptz</c> requires UTC kind; imported values often carry Unspecified.</summary>
     private static DateTime Normalize(DateTime value) => value.Kind switch
     {
         DateTimeKind.Utc => value,

@@ -443,5 +443,5 @@ public class MemberService(
         m.TotalUsablePoints, m.LifeTimePoints, m.ExpiredPoints,
         m.ConsentSms, m.ConsentEmail, m.ConsentViber, m.IsActive,
         m.BypassDailyReceiptLimit, m.IsPendingDeletion, m.DeletionScheduledFor,
-        m.ProfileCompleted, m.QivosId);
+        m.ProfileCompleted);
 }

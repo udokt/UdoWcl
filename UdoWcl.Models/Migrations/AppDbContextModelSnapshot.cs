@@ -1267,9 +1267,6 @@ namespace UdoWcl.Models.Migrations
                     b.Property<string>("PushDeviceToken")
                         .HasColumnType("text");
 
-                    b.Property<Guid?>("QivosId")
-                        .HasColumnType("uuid");
-
                     b.Property<int?>("ReferredByMemberId")
                         .HasColumnType("integer");
 

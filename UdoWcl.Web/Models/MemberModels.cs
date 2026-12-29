@@ -92,7 +92,6 @@ public class MemberDetailModel
     public bool BypassDailyReceiptLimit { get; set; }
     public bool IsPendingDeletion { get; set; }
     public DateTime? DeletionScheduledFor { get; set; }
-    public Guid? QivosId { get; set; }
 
     public string DisplayName =>
         string.IsNullOrWhiteSpace(FirstName) && string.IsNullOrWhiteSpace(LastName)

@@ -60,9 +60,7 @@ public sealed class DashboardService(AppDbContext db) : IDashboardService
 
         var ledger = db.MemberTransactions.AsNoTracking()
             .Where(t => t.Member.CompanyId == companyId);
-        var issuedSource = ledger.Where(t => t.Points > 0
-            && !(t.TransactionKind == "ManualAdjustment"
-                 && t.Notes == PointsExpiryBackfillService.MigrationOpeningBalanceNote));
+        var issuedSource = ledger.Where(t => t.Points > 0);
         var issued = await SumBetween(issuedSource, t => t.CreatedAt, t => (long)t.Points, p, ct);
         var redeemedSource = ledger.Where(t => t.TransactionKind == "PointsRedeemed");
         var redeemed = await SumBetween(redeemedSource, t => t.CreatedAt, t => (long)-t.Points, p, ct);

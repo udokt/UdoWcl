@@ -33,8 +33,6 @@ public class Member : BaseEntity
     public bool ConsentViber { get; set; } = false;
     /// <summary>Timestamp of the most recent opt-in on any channel.</summary>
     public DateTime? ConsentDate { get; set; }
-    /// <summary>Legacy Qivos member ID for queries/auditing.</summary>
-    public Guid? QivosId { get; set; }
     public string? Region { get; set; }
     /// <summary>Timestamp of the most recent SMS opt-out. Null while consent has never been withdrawn.</summary>
     public DateTime? SmsOptOutDate { get; set; }

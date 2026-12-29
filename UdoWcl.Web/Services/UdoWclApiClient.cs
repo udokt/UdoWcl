@@ -8,7 +8,7 @@ namespace UdoWcl.Web.Services;
 /// Typed HTTP client for the UdoWcl API service.
 /// The token is set externally by JwtAuthStateProvider after login.
 /// </summary>
-public class UdoWclApiClient(HttpClient http, IHttpClientFactory httpClientFactory)
+public class UdoWclApiClient(HttpClient http)
 {
     public void SetToken(string? token)
     {
@@ -608,53 +608,6 @@ public class UdoWclApiClient(HttpClient http, IHttpClientFactory httpClientFacto
 
     public Task<HttpResponseMessage> GetCampaignStoreAudienceAsync(int companyId) =>
         http.GetAsync($"api/companies/{companyId}/campaigns/store-audience");
-
-    // ──
-
-    public Task<HttpResponseMessage> GetQivosStatsAsync() =>
-        http.GetAsync("api/qivos/stats");
-
-    public Task<HttpResponseMessage> GetQivosMembersAsync(string? search, int page, int size = 50) =>
-        http.GetAsync($"api/qivos/members?page={page}&size={size}" +
-                      (string.IsNullOrWhiteSpace(search) ? "" : $"&search={Uri.EscapeDataString(search)}"));
-
-    public Task<HttpResponseMessage> GetQivosMemberAsync(Guid memberQid) =>
-        http.GetAsync($"api/qivos/members/{memberQid}");
-
-    public Task<HttpResponseMessage> GetQivosPointLogsAsync(Guid memberQid, int page, int size = 50) =>
-        http.GetAsync($"api/qivos/members/{memberQid}/pointlogs?page={page}&size={size}");
-
-    public Task<HttpResponseMessage> GetQivosCouponsAsync(Guid memberQid, int page, int size = 50) =>
-        http.GetAsync($"api/qivos/members/{memberQid}/coupons?page={page}&size={size}");
-
-    public Task<HttpResponseMessage> GetQivosTransactionsAsync(Guid memberQid, int page, int size = 50) =>
-        http.GetAsync($"api/qivos/members/{memberQid}/transactions?page={page}&size={size}");
-
-    // ── Migration ────────────────────────────────────────────────────────────────────────────────
-
-    public Task<HttpResponseMessage> RunQivosMigrationAsync(bool dryRun = false) =>
-        http.PostAsync($"api/migration/qivos-members?dryRun={dryRun}", null);
-
-    public Task<HttpResponseMessage> RunQivosPointExpiryMigrationAsync(bool dryRun = false)
-    {
-        // Separate client: this one-off import outlives the shared client's 100s timeout
-        // and the standard resilience attempt timeout.
-        var migration = httpClientFactory.CreateClient("QivosMigration");
-        if (http.DefaultRequestHeaders.Authorization is { } auth)
-            migration.DefaultRequestHeaders.Authorization = auth;
-        return migration.PostAsync($"api/migration/qivos-point-expiries?dryRun={dryRun}", null);
-    }
-
-    public Task<HttpResponseMessage> RunPointsExpiryBackfillAsync(bool dryRun, int? memberId = null)
-    {
-        // Same long-running admin client as the Qivos import: a full replay can outlive 100s.
-        var migration = httpClientFactory.CreateClient("QivosMigration");
-        if (http.DefaultRequestHeaders.Authorization is { } auth)
-            migration.DefaultRequestHeaders.Authorization = auth;
-        var url = $"api/migration/points-expiry-backfill?dryRun={dryRun}"
-                + (memberId is int id ? $"&memberId={id}" : string.Empty);
-        return migration.PostAsync(url, null);
-    }
 
     // ── Legal Documents ──────────────────────────────────────────────────────
 

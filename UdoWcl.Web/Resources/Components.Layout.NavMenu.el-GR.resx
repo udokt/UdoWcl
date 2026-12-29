@@ -213,22 +213,10 @@
   <data name="SupportInfo" xml:space="preserve">
     <value>Στοιχεία Υποστήριξης</value>
   </data>
-  <data name="ToolsAndLegacy" xml:space="preserve">
-    <value>Εργαλεία &amp; Παλαιά Δεδομένα</value>
-  </data>
-  <data name="QivosMembers" xml:space="preserve">
-    <value>Μέλη Qivos</value>
-  </data>
-  <data name="QivosAnalytics" xml:space="preserve">
-    <value>Στατιστικά Qivos</value>
+  <data name="Tools" xml:space="preserve">
+    <value>Εργαλεία</value>
   </data>
   <data name="PlatformAdmin" xml:space="preserve">
     <value>Διαχείριση Πλατφόρμας</value>
-  </data>
-  <data name="QivosMigration" xml:space="preserve">
-    <value>Μετάπτωση Qivos</value>
-  </data>
-  <data name="PointsExpiryBackfill" xml:space="preserve">
-    <value>Ανασύνθεση Λήξης Πόντων</value>
   </data>
 </root>

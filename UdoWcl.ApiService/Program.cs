@@ -14,7 +14,6 @@ using UdoWcl.ApiService.Infrastructure;
 using UdoWcl.ApiService.Jobs;
 using UdoWcl.ApiService.Options;
 using UdoWcl.ApiService.Services;
-using UdoWcl.ApiService.Services.Qivos;
 using UdoWcl.Models.Data;
 using UdoWcl.Models.Entities;
 
@@ -44,10 +43,6 @@ try
     builder.Services.AddDbContext<AppDbContext>((sp, options) =>
         options.UseNpgsql(builder.Configuration.GetConnectionString("udowcldb"))
                .AddInterceptors(sp.GetRequiredService<AuditSaveChangesInterceptor>()));
-
-    // Qivos legacy schema (read-only, same database)
-    builder.Services.AddDbContext<QivosDbContext>(options =>
-        options.UseNpgsql(builder.Configuration.GetConnectionString("udowcldb")));
 
     // elpostcodes schema (same database). Own context so AppDbContext migrations never own these tables.
     builder.Services.AddDbContext<ElPostcodesDbContext>(options =>
@@ -122,14 +117,11 @@ try
     builder.Services.AddScoped<ISpecialOfferReportService, SpecialOfferReportService>();
     builder.Services.AddScoped<IBannedVatService, BannedVatService>();
     builder.Services.AddScoped<IProfileTokenService, ProfileTokenService>();
-    builder.Services.AddScoped<IQivosService,      QivosService>();
     builder.Services.AddScoped<ICampaignService, CampaignService>();
     builder.Services.AddScoped<ILegalDocumentService, LegalDocumentService>();
     builder.Services.AddScoped<IFaqService, FaqService>();
         builder.Services.AddScoped<IPromotionService, PromotionService>();
     builder.Services.AddScoped<IContentInteractionService, ContentInteractionService>();
-    builder.Services.AddScoped<QivosMigrationService>();
-    builder.Services.AddScoped<PointsExpiryBackfillService>();
     // Idempotency helper
     builder.Services.AddScoped<IIdempotencyService, IdempotencyService>();
 
