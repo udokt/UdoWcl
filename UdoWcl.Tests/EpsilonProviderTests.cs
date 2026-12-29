@@ -31,7 +31,16 @@ public class EpsilonProviderTests
 
         Assert.Null(result.RejectReason);
         Assert.Equal("11.1", result.DocumentType);
-        Assert.Equal([new ScanLine("CAR SHAMPOO", 2), new ScanLine("DIESEL", 30.25)], result.Lines);
+        Assert.Equal(
+            [
+                // No VAT percentage: the gross amount is unknown, never assumed equal to the net.
+                new ScanLine("CAR SHAMPOO", 2) { Unit = "H87", NetAmount = 17.33m },
+                new ScanLine("DIESEL", 30.25)
+                {
+                    Unit = "LTR", NetAmount = 40.33m, VatPercent = 24m, VatAmount = 9.6792m, GrossAmount = 50.0092m
+                }
+            ],
+            result.Lines);
         // Values used when the company has no fuel registry: the first line only.
         Assert.Equal("CAR SHAMPOO", result.FuelCode);
         Assert.Equal(2, result.Litres);
@@ -120,7 +129,10 @@ public class EpsilonProviderTests
             <cbc:ID>2</cbc:ID>
             <cbc:InvoicedQuantity unitCode="LTR">30.25</cbc:InvoicedQuantity>
             <cbc:LineExtensionAmount currencyID="EUR">40.33</cbc:LineExtensionAmount>
-            <cac:Item><cbc:Name>DIESEL</cbc:Name></cac:Item>
+            <cac:Item>
+              <cbc:Name>DIESEL</cbc:Name>
+              <cac:ClassifiedTaxCategory><cbc:Percent>24.00</cbc:Percent></cac:ClassifiedTaxCategory>
+            </cac:Item>
           </cac:InvoiceLine>
         </Invoice>
         """;

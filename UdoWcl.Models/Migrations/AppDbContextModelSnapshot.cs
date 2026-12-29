@@ -927,6 +927,41 @@ namespace UdoWcl.Models.Migrations
                     b.ToTable("companyfuelcodes");
                 });
 
+            modelBuilder.Entity("UdoWcl.Models.Entities.CompanyProduct", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("NameHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId", "NameHash")
+                        .IsUnique();
+
+                    b.ToTable("companyproducts");
+                });
+
             modelBuilder.Entity("UdoWcl.Models.Entities.ContentInteraction", b =>
                 {
                     b.Property<long>("Id")
@@ -2014,8 +2049,22 @@ namespace UdoWcl.Models.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("DocumentType")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.Property<string>("FuelCode")
                         .HasColumnType("text");
+
+                    b.Property<int?>("LineCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("LinesStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("None");
 
                     b.Property<double>("Litres")
                         .HasColumnType("double precision");
@@ -2083,6 +2132,58 @@ namespace UdoWcl.Models.Migrations
                     b.HasIndex("StoreId", "ReceiptDateTime");
 
                     b.ToTable("receipts");
+                });
+
+            modelBuilder.Entity("UdoWcl.Models.Entities.ReceiptLine", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal?>("GrossAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("NetAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<int?>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("ReceiptId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UnitCode")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<decimal?>("VatAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal?>("VatPercent")
+                        .HasPrecision(7, 4)
+                        .HasColumnType("numeric(7,4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("ReceiptId", "LineNumber")
+                        .IsUnique();
+
+                    b.ToTable("receiptlines");
                 });
 
             modelBuilder.Entity("UdoWcl.Models.Entities.ReceiptScanAttempt", b =>
@@ -2343,6 +2444,13 @@ namespace UdoWcl.Models.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("LineCaptureMode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("Off");
+
                     b.Property<int?>("MaxReceiptAgeDays")
                         .HasColumnType("integer");
 
@@ -2366,6 +2474,9 @@ namespace UdoWcl.Models.Migrations
                     b.Property<string>("PointsRoundingMode")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<int?>("ReceiptLineRetentionMonths")
+                        .HasColumnType("integer");
 
                     b.Property<int>("RedeemStepPoints")
                         .HasColumnType("integer");
@@ -3302,6 +3413,17 @@ namespace UdoWcl.Models.Migrations
                     b.Navigation("Store");
                 });
 
+            modelBuilder.Entity("UdoWcl.Models.Entities.CompanyProduct", b =>
+                {
+                    b.HasOne("UdoWcl.Models.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+                });
+
             modelBuilder.Entity("UdoWcl.Models.Entities.ContentInteraction", b =>
                 {
                     b.HasOne("UdoWcl.Models.Entities.Member", "Member")
@@ -3668,6 +3790,24 @@ namespace UdoWcl.Models.Migrations
                     b.Navigation("TaxMachine");
                 });
 
+            modelBuilder.Entity("UdoWcl.Models.Entities.ReceiptLine", b =>
+                {
+                    b.HasOne("UdoWcl.Models.Entities.CompanyProduct", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("UdoWcl.Models.Entities.Receipt", "Receipt")
+                        .WithMany("Lines")
+                        .HasForeignKey("ReceiptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Receipt");
+                });
+
             modelBuilder.Entity("UdoWcl.Models.Entities.Redemption", b =>
                 {
                     b.HasOne("UdoWcl.Models.Entities.Member", "Member")
@@ -4031,6 +4171,11 @@ namespace UdoWcl.Models.Migrations
                     b.Navigation("PointsRules");
 
                     b.Navigation("Receipts");
+                });
+
+            modelBuilder.Entity("UdoWcl.Models.Entities.Receipt", b =>
+                {
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("UdoWcl.Models.Entities.Redemption", b =>

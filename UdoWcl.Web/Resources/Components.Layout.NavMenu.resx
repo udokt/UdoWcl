@@ -22,6 +22,7 @@
   <data name="RewardTypes" xml:space="preserve"><value>Reward Types</value></data>
   <data name="Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="FuelCodes" xml:space="preserve"><value>Fuel Codes</value></data>
+  <data name="Products" xml:space="preserve"><value>Products</value></data>
   <data name="Redemptions" xml:space="preserve"><value>Redemptions</value></data>
   <data name="MyStats" xml:space="preserve"><value>My Stats</value></data>
   <data name="Faqs" xml:space="preserve"><value>FAQs</value></data>

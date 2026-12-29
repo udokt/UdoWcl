@@ -30,6 +30,12 @@ public class DeletionPurgeJob(AppDbContext db, ILogger<DeletionPurgeJob> logger)
                 await db.PointsExpiries  .Where(e => e.MemberId == member.Id).ExecuteDeleteAsync();
                 await db.PendingReceipts  .Where(p => p.MemberId == member.Id).ExecuteDeleteAsync();
 
+                // What the member bought is personal data. The receipts stay for accounting, without lines.
+                // A subquery, not a navigation: EF can turn a join here into a delete on receipts.
+                await db.ReceiptLines
+                    .Where(l => db.Receipts.Any(r => r.Id == l.ReceiptId && r.MemberId == member.Id))
+                    .ExecuteDeleteAsync();
+
                 // MemberTransactions and NotificationLogs are NOT deleted: they are the audit
                 // trail proving why a coupon/reward/points grant was made to this customer, and
                 // must survive for campaign attribution accuracy and tax authority (AADE) audits.

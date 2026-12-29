@@ -64,6 +64,8 @@
                                        Icon="@(new Icons.Regular.Size20.Gift())">@L["RewardTypes"]</FluentNavLink>
                         <FluentNavLink Href="@($"/companies/{_companyId}/fuel-codes")"
                                        Icon="@(new Icons.Regular.Size20.Drop())">@L["FuelCodes"]</FluentNavLink>
+                        <FluentNavLink Href="@($"/companies/{_companyId}/products")"
+                                       Icon="@(new Icons.Regular.Size20.Cart())">@L["Products"]</FluentNavLink>
                     </FluentNavGroup>
                 }
 
@@ -132,7 +134,7 @@
 
     private static readonly HashSet<string> ProgrammePages = new(StringComparer.OrdinalIgnoreCase)
     {
-        "reward-scheme", "points-rules", "member-categories", "reward-types", "fuel-codes"
+        "reward-scheme", "points-rules", "member-categories", "reward-types", "fuel-codes", "products"
     };
 
     private static readonly HashSet<string> AdminPaths = new(StringComparer.OrdinalIgnoreCase)

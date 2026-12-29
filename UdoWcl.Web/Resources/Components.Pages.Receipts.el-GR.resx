@@ -44,4 +44,16 @@
   <data name="SourceIosApp" xml:space="preserve"><value>Εφαρμογή iOS</value></data>
   <data name="SourceWebOperator" xml:space="preserve"><value>Web (διαχειριστής)</value></data>
   <data name="SourceWebMember" xml:space="preserve"><value>Web (μέλος)</value></data>
+  <data name="DocumentType" xml:space="preserve"><value>Τύπος παραστατικού</value></data>
+  <data name="Lines" xml:space="preserve"><value>Γραμμές</value></data>
+  <data name="LineProduct" xml:space="preserve"><value>Προϊόν</value></data>
+  <data name="LineQuantity" xml:space="preserve"><value>Ποσότητα</value></data>
+  <data name="LineVat" xml:space="preserve"><value>ΦΠΑ</value></data>
+  <data name="LineGross" xml:space="preserve"><value>Σύνολο</value></data>
+  <data name="LineNet" xml:space="preserve"><value>{0} καθαρή αξία</value></data>
+  <data name="LinesNotCaptured" xml:space="preserve"><value>Δεν αποθηκεύτηκαν γραμμές για αυτή την απόδειξη.</value></data>
+  <data name="LinesNotProvided" xml:space="preserve"><value>Ο πάροχος δεν έδωσε γραμμές για αυτή την απόδειξη.</value></data>
+  <data name="LinesDeleted" xml:space="preserve"><value>Οι γραμμές αυτής της απόδειξης έχουν διαγραφεί.</value></data>
+  <data name="LinesUnreconciled" xml:space="preserve"><value>Οι γραμμές δεν ήταν δυνατό να συμφωνηθούν με το σύνολο της απόδειξης.</value></data>
+  <data name="LinesLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των γραμμών.</value></data>
 </root>

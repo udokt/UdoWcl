@@ -239,6 +239,35 @@ else
                 </div>
             </section>
 
+            @* ── Receipt Lines ── *@
+            <section class="rs-card">
+                <header class="rs-card-header">
+                    <span class="rs-card-icon"><FluentIcon Value="@(new Icons.Regular.Size20.Cart())" /></span>
+                    <div>
+                        <h3>@L["ReceiptLines"]</h3>
+                        <p>@L["ReceiptLinesDescription"]</p>
+                    </div>
+                </header>
+                <div class="rs-card-body">
+                    <div class="rs-field-grid">
+                        <div class="rs-field-with-hint">
+                            <FluentSelect TOption="string" @bind-Value="_model.LineCaptureMode"
+                                          Label="@L["LineCaptureMode"]" Style="width:100%">
+                                <FluentOption TOption="string" Value="Off">@L["LineCaptureModeOff"]</FluentOption>
+                                <FluentOption TOption="string" Value="WithoutDescriptions">@L["LineCaptureModeWithoutDescriptions"]</FluentOption>
+                                <FluentOption TOption="string" Value="Full">@L["LineCaptureModeFull"]</FluentOption>
+                            </FluentSelect>
+                            <p class="rs-hint">@L["LineCaptureModeHint"]</p>
+                        </div>
+                        <div class="rs-field-with-hint">
+                            <FluentNumberField @bind-Value="_model.ReceiptLineRetentionMonths"
+                                               Label="@L["ReceiptLineRetentionMonths"]" Min="1" Max="60" Style="width:100%" />
+                            <p class="rs-hint">@L["ReceiptLineRetentionMonthsHint"]</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
         </div>
 
         @* ── Save bar ── *@
@@ -296,6 +325,8 @@ else
                 _model.AutoDowngradeTier     = s.AutoDowngradeTier;
                 _model.PointsRoundingMode    = s.PointsRoundingMode;
                 _model.AadeRetryMaxCount     = s.AadeRetryMaxCount;
+                _model.LineCaptureMode       = s.LineCaptureMode;
+                _model.ReceiptLineRetentionMonths = s.ReceiptLineRetentionMonths;
             }
         }
         _loading = false;
@@ -323,12 +354,23 @@ else
             _model.AutoUpgradeTier,
             _model.AutoDowngradeTier,
             _model.PointsRoundingMode,
-            _model.AadeRetryMaxCount
+            _model.AadeRetryMaxCount,
+            _model.LineCaptureMode,
+            _model.ReceiptLineRetentionMonths
         });
         if (res.IsSuccessStatusCode)
+        {
+            // The API keeps the stored retention when the field is left empty, so show what was saved.
+            var saved = await res.Content.ReadFromJsonAsync<ApiWrapper<RewardSchemeDto>>();
+            _model.ReceiptLineRetentionMonths = saved?.Data?.ReceiptLineRetentionMonths;
             ToastService.ShowSuccess(L["RewardSchemeSaved"]);
-        else
-            ToastService.ShowError(L["FailedToSave"]);
+            return;
+        }
+
+        var error = res.StatusCode == System.Net.HttpStatusCode.BadRequest
+            ? (await res.Content.ReadFromJsonAsync<ApiResponse<object>>())?.ErrorMessage
+            : null;
+        ToastService.ShowError(error is "LineRetentionRequired" or "InvalidLineRetention" ? L[error] : L["FailedToSave"]);
     }
 
     private record RewardSchemeDto(
@@ -339,6 +381,7 @@ else
         string ExpiryPolicy, int? ExpiryMonths, bool AutoUpgradeTier, bool AutoDowngradeTier,
         string PointsRoundingMode, int AadeRetryMaxCount = 5, decimal? EuroPerPoint = null,
         int? MaxReceiptAgeDaysBeforeRegistration = null, int? MaxReceiptAgeDays = null,
-        int? AadeSmallReceiptMaxPerDay = null, decimal AadeSmallReceiptThresholdEuro = 10m);
+        int? AadeSmallReceiptMaxPerDay = null, decimal AadeSmallReceiptThresholdEuro = 10m,
+        string LineCaptureMode = "Off", int? ReceiptLineRetentionMonths = null);
     private record ApiWrapper<T>(T? Data);
 }

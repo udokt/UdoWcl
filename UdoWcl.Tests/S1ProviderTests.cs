@@ -30,6 +30,8 @@ public class S1ProviderTests
               <tr><td>Περιγραφή Είδους</td><td>{l.Description}</td></tr>
               <tr><td>Ποσότητα</td><td>{l.Quantity}</td></tr>
               <tr><td>Είδος Ποσότητας</td><td>1</td></tr>
+              <tr><td>Καθαρή Αξία</td><td>1.000,50</td></tr>
+              <tr><td>Ποσό ΦΠΑ</td><td>240,12</td></tr>
             </table></div>
             """))}
         </div></body></html>
@@ -41,7 +43,12 @@ public class S1ProviderTests
         var result = ProviderS1.Parse(Page(lines: [("CAR SHAMPOO", "2,0000"), ("DIESEL", "1.030,5000")]), QrUri);
 
         Assert.Null(result.RejectReason);
-        Assert.Equal([new ScanLine("CAR SHAMPOO", 2), new ScanLine("DIESEL", 1030.5)], result.Lines);
+        Assert.Equal(
+            [
+                new ScanLine("CAR SHAMPOO", 2) { Unit = "1", NetAmount = 1000.50m, VatAmount = 240.12m, GrossAmount = 1240.62m },
+                new ScanLine("DIESEL", 1030.5) { Unit = "1", NetAmount = 1000.50m, VatAmount = 240.12m, GrossAmount = 1240.62m }
+            ],
+            result.Lines);
         Assert.Equal("SOFTONE_999000001", result.SerialNumber);
         Assert.Equal("400000000000001", result.TransactionId);
         Assert.Equal(71.50m, result.TotalValue);

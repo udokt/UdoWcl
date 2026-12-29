@@ -1,7 +1,31 @@
 namespace UdoWcl.ApiService.EngineNo9;
 
-/// <summary>One product line as printed on the receipt.</summary>
-public record ScanLine(string Description, double Quantity);
+/// <summary>One product line as printed on the receipt. Amounts are null when the provider does not give them.</summary>
+public record ScanLine(string Description, double Quantity)
+{
+    private const decimal MaxAmount = 1_000_000_000_000m;
+
+    /// <summary>Unit as the provider reports it (UN/ECE code, myDATA code or printed text).</summary>
+    public string? Unit { get; init; }
+    public decimal? NetAmount { get; init; }
+    public decimal? VatPercent { get; init; }
+    public decimal? VatAmount { get; init; }
+    /// <summary>Net plus VAT, to 4 decimals.</summary>
+    public decimal? GrossAmount { get; init; }
+
+    /// <summary>
+    /// Reads an already-normalised (dot-decimal) amount. Null when missing, unreadable or implausibly large,
+    /// so a damaged line can never overflow a calculation or a database column.
+    /// </summary>
+    internal static decimal? ParseAmount(string? invariantText) =>
+        decimal.TryParse(invariantText, System.Globalization.NumberStyles.Any,
+            System.Globalization.CultureInfo.InvariantCulture, out var d) && Math.Abs(d) < MaxAmount
+            ? decimal.Round(d, 4)
+            : null;
+
+    internal static decimal? ParsePercent(string? invariantText) =>
+        ParseAmount(invariantText) is { } p and >= 0m and <= 100m ? p : null;
+}
 
 /// <summary>Parsed receipt data returned by any provider.</summary>
 public class ScanResult

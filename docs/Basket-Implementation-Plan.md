@@ -7,7 +7,7 @@ Store what was bought on each receipt, group products into categories, and earn 
 | Phase | Content | Status |
 |---|---|---|
 | 1a | Receipt and fuel fixes | Implemented |
-| 1b | Store receipt lines and product names (no effect on points) | Not started |
+| 1b | Store receipt lines and product names (no effect on points) | Implemented; Off by default |
 | 2 | Product categories | Not started |
 | 2b | AI category suggestions | Not started; depends on a manual trial |
 | 3a | Earning by category | Not started |
@@ -59,14 +59,14 @@ No points change in this phase.
 
 | Mode | Effect |
 |---|---|
-| Off | Nothing is stored. Use for pharmacies and other sensitive trades. |
+| Off (default) | No lines or product names are stored, only the receipt's document type. Use for pharmacies and other sensitive trades. |
 | WithoutDescriptions | Amounts only. The product name list is not filled. |
 | Full | Lines and product names are stored. |
 
 **Privacy and operations**
 - `HardDeleteAsync` and `DeletionPurgeJob` delete the member's lines.
-- A retention job deletes old lines.
-- Names containing personal or sensitive data can be removed from the product list.
+- A daily job deletes lines older than the company's retention period (1 to 60 months, counted from the receipt date). Capture cannot be turned on without a period. The receipt and the product names stay.
+- Names containing personal or sensitive data can be removed from the product list. Only a hash of the name is kept, so later scans do not add it again.
 - The privacy policy and retention period must be agreed before capture is enabled for real members.
 - A coverage view shows how many receipts have lines and how many reconcile, per provider.
 

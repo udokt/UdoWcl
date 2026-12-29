@@ -25,6 +25,8 @@ public class RewardSchemeModel
     public bool   AutoDowngradeTier     { get; set; } = false;
     public string PointsRoundingMode    { get; set; } = "Down";
     public int    AadeRetryMaxCount     { get; set; } = 5;
+    public string LineCaptureMode       { get; set; } = "Off";
+    public int?   ReceiptLineRetentionMonths { get; set; }
 }
 
 public class PointsRuleModel

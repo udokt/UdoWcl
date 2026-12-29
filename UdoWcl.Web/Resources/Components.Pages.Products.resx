@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="PageTitle" xml:space="preserve"><value>Products — udo</value></data>
+  <data name="Heading" xml:space="preserve"><value>Products</value></data>
+  <data name="Description" xml:space="preserve"><value>Product names read from scanned receipts. New names appear only while saving receipt lines is set to "With product names" in the reward scheme settings.</value></data>
+  <data name="CoverageHeading" xml:space="preserve"><value>Receipts with lines</value></data>
+  <data name="CoverageDescription" xml:space="preserve"><value>Receipts scanned in the last {0} days while saving lines was on. AADE receipts never contain lines.</value></data>
+  <data name="NoCoverage" xml:space="preserve"><value>No receipts have been scanned with saving lines turned on.</value></data>
+  <data name="ColProvider" xml:space="preserve"><value>Provider</value></data>
+  <data name="ColReceipts" xml:space="preserve"><value>Receipts</value></data>
+  <data name="ColWithLines" xml:space="preserve"><value>With lines</value></data>
+  <data name="ColReconciled" xml:space="preserve"><value>Lines match the total</value></data>
+  <data name="SearchLabel" xml:space="preserve"><value>Product name</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="NoProducts" xml:space="preserve"><value>No products found.</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>The data could not be loaded.</value></data>
+  <data name="ColName" xml:space="preserve"><value>Name</value></data>
+  <data name="ColLines" xml:space="preserve"><value>Receipt lines</value></data>
+  <data name="ColFirstSeen" xml:space="preserve"><value>First seen</value></data>
+  <data name="RemoveName" xml:space="preserve"><value>Remove name</value></data>
+  <data name="RemoveNameTitle" xml:space="preserve"><value>Remove product name</value></data>
+  <data name="RemoveNameConfirm" xml:space="preserve"><value>Remove the name "{0}"? It disappears from all receipts and will not be saved again. This cannot be undone.</value></data>
+  <data name="NameRemoved" xml:space="preserve"><value>The name was removed.</value></data>
+  <data name="RemoveNameFailed" xml:space="preserve"><value>The name could not be removed.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="PageXofY" xml:space="preserve"><value>Page {0} of {1}</value></data>
+</root>

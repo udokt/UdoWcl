@@ -25,8 +25,17 @@ public class Receipt
     public ScanSource ScanSource { get; set; } = ScanSource.PosTerminal;
     public int PointsAwarded { get; set; } = 0;
     public DateTime ReceiptDateTime { get; set; }
+    /// <summary>myDATA code or printed title, as read from the provider. Null when not found.</summary>
+    public string? DocumentType { get; set; }
+    /// <summary>
+    /// Lines the provider returned at scan time (0 = none, e.g. AADE). Null when line capture was off.
+    /// Kept after the lines themselves are deleted by the retention job.
+    /// </summary>
+    public int? LineCount { get; set; }
+    public ReceiptLinesStatus LinesStatus { get; set; } = ReceiptLinesStatus.None;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+    public ICollection<ReceiptLine> Lines { get; set; } = [];
     public Member Member { get; set; } = null!;
     public Store Store { get; set; } = null!;
     public TaxMachine TaxMachine { get; set; } = null!;

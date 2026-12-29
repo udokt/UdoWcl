@@ -116,6 +116,18 @@ public class UdoWclApiClient(HttpClient http, IHttpClientFactory httpClientFacto
         return http.GetAsync($"api/companies/{companyId}/receipts?{string.Join("&", query)}");
     }
 
+    public Task<HttpResponseMessage> GetReceiptLinesAsync(int companyId, string receiptId) =>
+        http.GetAsync($"api/companies/{companyId}/receipt-lines?receiptId={Uri.EscapeDataString(receiptId)}");
+
+    public Task<HttpResponseMessage> GetLineCoverageAsync(int companyId, int days) =>
+        http.GetAsync($"api/companies/{companyId}/receipt-lines/coverage?days={days}");
+
+    public Task<HttpResponseMessage> GetCompanyProductsAsync(int companyId, string? search, int page, int pageSize) =>
+        http.GetAsync($"api/companies/{companyId}/products?search={Uri.EscapeDataString(search ?? string.Empty)}&page={page}&pageSize={pageSize}");
+
+    public Task<HttpResponseMessage> RemoveCompanyProductNameAsync(int companyId, int productId) =>
+        http.DeleteAsync($"api/companies/{companyId}/products/{productId}/name");
+
     // ── FAQ
     public Task<HttpResponseMessage> GetFaqsAsync(int companyId) =>
         http.GetAsync($"api/companies/{companyId}/faq");

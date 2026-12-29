@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+
+  <data name="PageTitle" xml:space="preserve"><value>Προϊόντα — udo</value></data>
+  <data name="Heading" xml:space="preserve"><value>Προϊόντα</value></data>
+  <data name="Description" xml:space="preserve"><value>Ονόματα προϊόντων από τις αποδείξεις που σαρώνονται. Νέα ονόματα εμφανίζονται μόνο όσο η αποθήκευση γραμμών είναι στην επιλογή «Με ονόματα προϊόντων» στις ρυθμίσεις του σχεδίου ανταμοιβής.</value></data>
+  <data name="CoverageHeading" xml:space="preserve"><value>Αποδείξεις με γραμμές</value></data>
+  <data name="CoverageDescription" xml:space="preserve"><value>Αποδείξεις που σαρώθηκαν τις τελευταίες {0} ημέρες με ενεργή την αποθήκευση γραμμών. Οι αποδείξεις ΑΑΔΕ δεν περιέχουν ποτέ γραμμές.</value></data>
+  <data name="NoCoverage" xml:space="preserve"><value>Δεν έχουν σαρωθεί αποδείξεις με ενεργή την αποθήκευση γραμμών.</value></data>
+  <data name="ColProvider" xml:space="preserve"><value>Πάροχος</value></data>
+  <data name="ColReceipts" xml:space="preserve"><value>Αποδείξεις</value></data>
+  <data name="ColWithLines" xml:space="preserve"><value>Με γραμμές</value></data>
+  <data name="ColReconciled" xml:space="preserve"><value>Οι γραμμές συμφωνούν με το σύνολο</value></data>
+  <data name="SearchLabel" xml:space="preserve"><value>Όνομα προϊόντος</value></data>
+  <data name="Search" xml:space="preserve"><value>Αναζήτηση</value></data>
+  <data name="NoProducts" xml:space="preserve"><value>Δεν βρέθηκαν προϊόντα.</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των δεδομένων.</value></data>
+  <data name="ColName" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="ColLines" xml:space="preserve"><value>Γραμμές αποδείξεων</value></data>
+  <data name="ColFirstSeen" xml:space="preserve"><value>Πρώτη εμφάνιση</value></data>
+  <data name="RemoveName" xml:space="preserve"><value>Αφαίρεση ονόματος</value></data>
+  <data name="RemoveNameTitle" xml:space="preserve"><value>Αφαίρεση ονόματος προϊόντος</value></data>
+  <data name="RemoveNameConfirm" xml:space="preserve"><value>Να αφαιρεθεί το όνομα «{0}»; Θα εξαφανιστεί από όλες τις αποδείξεις και δεν θα αποθηκευτεί ξανά. Η ενέργεια δεν αναιρείται.</value></data>
+  <data name="NameRemoved" xml:space="preserve"><value>Το όνομα αφαιρέθηκε.</value></data>
+  <data name="RemoveNameFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αφαίρεση του ονόματος.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="Previous" xml:space="preserve"><value>Προηγούμενη</value></data>
+  <data name="Next" xml:space="preserve"><value>Επόμενη</value></data>
+  <data name="PageXofY" xml:space="preserve"><value>Σελίδα {0} από {1}</value></data>
+</root>

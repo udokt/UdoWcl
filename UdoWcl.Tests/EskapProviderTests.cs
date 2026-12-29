@@ -193,7 +193,14 @@ public class EskapProviderTests
             QrUri);
 
         Assert.Null(result.RejectReason);
-        Assert.Equal([new ScanLine("ΠΕΤΡΕΛΑΙΟ TITAN", 100), new ScanLine("UNLEADED 95", 42.32)], result.Lines);
+        Assert.Equal(
+            [
+                new ScanLine("ΠΕΤΡΕΛΑΙΟ TITAN", 100)
+                    { Unit = "ΤΕΜΑΧΙΑ", NetAmount = 241.94m, VatPercent = 24m, VatAmount = 58.07m, GrossAmount = 300.01m },
+                new ScanLine("UNLEADED 95", 42.32)
+                    { Unit = "ΤΕΜΑΧΙΑ", NetAmount = 241.94m, VatPercent = 24m, VatAmount = 58.07m, GrossAmount = 300.01m }
+            ],
+            result.Lines);
     }
 
     [Theory]

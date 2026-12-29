@@ -208,6 +208,7 @@ public class AadeRetryJob(AppDbContext db, IPointsEngine pointsEngine, ISpecialO
                     ReceiptDateTime  = scan.ReceiptDateTime,
                     CreatedAt        = DateTime.UtcNow
                 };
+                await ReceiptLineCapture.ApplyAsync(db, companyId.Value, receipt, scan, logger);
                 db.Receipts.Add(receipt);
 
                 // Persist receipt + award points atomically (see ReceiptService.ScanAsync for

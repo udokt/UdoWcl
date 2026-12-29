@@ -168,6 +168,9 @@
   <data name="FuelCodes" xml:space="preserve">
     <value>Κωδικοί Καυσίμων</value>
   </data>
+  <data name="Products" xml:space="preserve">
+    <value>Προϊόντα</value>
+  </data>
   <data name="Redemptions" xml:space="preserve">
     <value>Εξαργυρώσεις</value>
   </data>

@@ -195,14 +195,13 @@ public static class ProviderEskap
         var headers = table.SelectNodes(".//thead//th");
         if (headers is null) return lines;
 
-        int descCol = -1, qtyCol = -1;
-        for (var i = 0; i < headers.Count; i++)
-        {
-            var h = HtmlEntity.DeEntitize(headers[i].InnerText).Trim();
-            if (h.Equals("Περιγραφή", StringComparison.Ordinal)) descCol = i;
-            else if (h.Equals("Ποσότητα", StringComparison.Ordinal)) qtyCol = i;
-        }
+        var columns = headers.Select(h => HtmlEntity.DeEntitize(h.InnerText).Trim()).ToList();
+        int descCol = columns.LastIndexOf("Περιγραφή"), qtyCol = columns.LastIndexOf("Ποσότητα");
         if (descCol < 0 || qtyCol < 0) return lines;
+
+        int unitCol = columns.IndexOf("Μ.Μ."), netCol = columns.IndexOf("Καθαρή Αξία"),
+            percentCol = columns.IndexOf("% Φ.Π.Α."), vatCol = columns.IndexOf("Αξία Φ.Π.Α."),
+            grossCol = columns.IndexOf("Συνολική Αξία");
 
         var rows = table.SelectNodes(".//tbody/tr");
         if (rows is null) return lines;
@@ -214,7 +213,18 @@ public static class ProviderEskap
 
             var desc = HtmlEntity.DeEntitize(cells[descCol].InnerText);
             desc = Regex.Replace(desc, @"\s+", " ").Trim();
-            lines.Add(new ScanLine(desc, ParseEskapDouble(cells[qtyCol].InnerText)));
+
+            string? Cell(int col) => col >= 0 && col < cells.Count ? cells[col].InnerText : null;
+            var unit = HtmlEntity.DeEntitize(Cell(unitCol) ?? string.Empty).Trim();
+
+            lines.Add(new ScanLine(desc, ParseEskapDouble(cells[qtyCol].InnerText))
+            {
+                Unit        = unit.Length == 0 ? null : unit,
+                NetAmount   = ScanLine.ParseAmount(Normalize(Cell(netCol) ?? string.Empty)),
+                VatPercent  = ScanLine.ParsePercent(Normalize(Cell(percentCol) ?? string.Empty).Replace("%", string.Empty)),
+                VatAmount   = ScanLine.ParseAmount(Normalize(Cell(vatCol) ?? string.Empty)),
+                GrossAmount = ScanLine.ParseAmount(Normalize(Cell(grossCol) ?? string.Empty))
+            });
         }
         return lines;
     }

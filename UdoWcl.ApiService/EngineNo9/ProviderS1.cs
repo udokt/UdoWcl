@@ -36,9 +36,7 @@ public static class ProviderS1
         // Lines — each invoice line is its own table of label/value rows
         var lines = root?
             .SelectNodes(".//div[contains(@class,'InvoiceLines')]//table")?
-            .Select(t => new ScanLine(
-                CleanDescription(t.SelectSingleNode(".//tr[td[1][normalize-space()='Περιγραφή Είδους']]/td[2]")?.InnerText),
-                ParseGreekNumber(t.SelectSingleNode(".//tr[td[1][normalize-space()='Ποσότητα']]/td[2]")?.InnerText ?? string.Empty)))
+            .Select(ParseLine)
             .ToList() ?? [];
 
         // Transaction ID — Μοναδικός Αριθμός Καταχώρησης Παραστατικού
@@ -97,6 +95,28 @@ public static class ProviderS1
             DocumentType        = docType.Length == 0 ? null : docType,
             ReceiptDateTime     = ReceiptTime.FromAthensLocal(receiptDateTime),
             QrUrl               = qrUri.ToString()
+        };
+    }
+
+    private static ScanLine ParseLine(HtmlNode table)
+    {
+        string? Value(string label) =>
+            table.SelectSingleNode($".//tr[td[1][normalize-space()='{label}']]/td[2]")?.InnerText;
+        decimal? Amount(string label) =>
+            ScanLine.ParseAmount(NormalizeGreekNumber(Value(label) ?? string.Empty).Replace("€", string.Empty).Trim());
+
+        var unit = HtmlEntity.DeEntitize(Value("Είδος Ποσότητας") ?? string.Empty).Trim();
+        var net = Amount("Καθαρή Αξία");
+        var vat = Amount("Ποσό ΦΠΑ");
+
+        return new ScanLine(
+            CleanDescription(Value("Περιγραφή Είδους")),
+            ParseGreekNumber(Value("Ποσότητα") ?? string.Empty))
+        {
+            Unit        = unit.Length == 0 ? null : unit,
+            NetAmount   = net,
+            VatAmount   = vat,
+            GrossAmount = net + vat
         };
     }
 

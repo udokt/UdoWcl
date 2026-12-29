@@ -496,6 +496,31 @@ public record ReceiptBrowseResult(
     ReceiptBrowseSummaryDto? Summary
 );
 
+public record ReceiptLinesDto(
+    string? DocumentType,
+    /// <summary>Lines at scan time. null = capture was off. More than Lines.Count = deleted since.</summary>
+    int? LineCount,
+    /// <summary>None | Reconciled | Unreconciled</summary>
+    string LinesStatus,
+    List<ReceiptLineDto> Lines
+);
+
+public record ReceiptLineDto(
+    int LineNumber,
+    string? ProductName,
+    decimal Quantity,
+    string? UnitCode,
+    decimal? NetAmount,
+    decimal? VatPercent,
+    decimal? VatAmount,
+    decimal? GrossAmount
+);
+
+/// <summary>Counts only receipts scanned while line capture was on.</summary>
+public record LineCoverageDto(string? Provider, int Receipts, int WithLines, int Reconciled);
+
+public record CompanyProductDto(int Id, string Name, DateTime FirstSeen, int LineCount);
+
 //  Transaction 
 
 public record TransactionDto(
@@ -584,7 +609,10 @@ public record RewardSchemeDto(
     int? MaxReceiptAgeDays = null,
     /// <summary>AADE-only: max same-day small receipts (below threshold) a member can scan. null = no restriction.</summary>
     int? AadeSmallReceiptMaxPerDay = null,
-    decimal AadeSmallReceiptThresholdEuro = 10m
+    decimal AadeSmallReceiptThresholdEuro = 10m,
+    /// <summary>Off | WithoutDescriptions | Full</summary>
+    string LineCaptureMode = "Off",
+    int? ReceiptLineRetentionMonths = null
 );
 
 public record SaveRewardSchemeRequest(
@@ -606,7 +634,11 @@ public record SaveRewardSchemeRequest(
     int? MaxReceiptAgeDaysBeforeRegistration = null,
     int? MaxReceiptAgeDays = null,
     int? AadeSmallReceiptMaxPerDay = null,
-    decimal AadeSmallReceiptThresholdEuro = 10m
+    decimal AadeSmallReceiptThresholdEuro = 10m,
+    /// <summary>Off | WithoutDescriptions | Full. null = leave unchanged.</summary>
+    string? LineCaptureMode = null,
+    /// <summary>1-60. Required to enable capture. null = leave unchanged.</summary>
+    int? ReceiptLineRetentionMonths = null
 );
 
 //  PointsRule 

@@ -409,7 +409,8 @@ public class MemberServiceTests
             TotalValue = 50m,
             Litres = 35,
             ReceiptDateTime = DateTime.UtcNow,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            Lines = [new ReceiptLine { LineNumber = 1, Quantity = 1m, GrossAmount = 50m }]
         };
         db.Receipts.Add(receipt);
 
@@ -443,6 +444,7 @@ public class MemberServiceTests
 
         Assert.Null(await db.Members.FindAsync(member.Id));
         Assert.Empty(await db.Receipts.Where(r => r.Id == receipt.Id).ToListAsync());
+        Assert.Empty(await db.ReceiptLines.AsNoTracking().ToListAsync());
         Assert.Empty(await db.SpecialOfferCoupons.Where(c => c.MemberId == member.Id).ToListAsync());
         Assert.Empty(await db.MemberConsentEvents.Where(c => c.MemberId == member.Id).ToListAsync());
         Assert.Empty(await db.MemberTransactions.Where(t => t.MemberId == member.Id).ToListAsync());

@@ -1,4 +1,5 @@
 using UdoWcl.Models.Entities.Base;
+using UdoWcl.Models.Enums;
 
 namespace UdoWcl.Models.Entities;
 
@@ -64,6 +65,15 @@ public class RewardScheme : BaseEntity
     // ──── AADE Verification ──────────────────────────────────────────────────────────────────────────────
     /// <summary>Maximum number of times the AADE retry job will re-check a pending receipt before marking it Failed.</summary>
     public int AadeRetryMaxCount { get; set; } = 5;
+
+    // ──── Receipt lines ─────────────────────────────────────────────────────────────────────
+    /// <summary>What is stored about receipt lines. Off for sensitive trades such as pharmacies.</summary>
+    public LineCaptureMode LineCaptureMode { get; set; } = LineCaptureMode.Off;
+    /// <summary>
+    /// Months a receipt's lines are kept, counted from the receipt date. Required before capture can be
+    /// enabled, and still applied after it is turned off.
+    /// </summary>
+    public int? ReceiptLineRetentionMonths { get; set; }
 
     public Company Company { get; set; } = null!;
 }

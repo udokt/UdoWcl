@@ -1,0 +1,172 @@
+@page "/companies/{CompanyId:int}/products"
+@layout DashboardLayout
+@attribute [Authorize(Roles = "PlatformAdmin,Operator")]
+
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject IStringLocalizer<UdoWcl.Web.Components.Pages.Products> L
+
+<PageTitle>@L["PageTitle"]</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" Style="padding:1rem; max-width:1100px;">
+
+    <h3>
+        <FluentIcon Value="@(new Icons.Regular.Size20.Cart())" Color="Color.Accent" />
+        &nbsp;@L["Heading"]
+    </h3>
+    <p style="color:var(--neutral-foreground-hint);">@L["Description"]</p>
+
+    <FluentCard Style="padding:1rem;">
+        <h4 style="margin:0 0 .25rem">@L["CoverageHeading"]</h4>
+        <p style="color:var(--neutral-foreground-hint); margin:0 0 .5rem">@string.Format(L["CoverageDescription"], CoverageDays)</p>
+        @if (_loading)
+        {
+            <FluentProgressRing />
+        }
+        else if (_coverageFailed)
+        {
+            <FluentMessageBar Intent="MessageIntent.Error" AllowDismiss="false">@L["LoadFailed"]</FluentMessageBar>
+        }
+        else if (_coverage.Count == 0)
+        {
+            <FluentMessageBar Intent="MessageIntent.Info" AllowDismiss="false">@L["NoCoverage"]</FluentMessageBar>
+        }
+        else
+        {
+            <FluentDataGrid Items="@_coverage.AsQueryable()" Style="width:100%;">
+                <PropertyColumn Property="@(x => x.Provider ?? "—")" Title="@L["ColProvider"].Value" />
+                <PropertyColumn Property="@(x => x.Receipts)" Title="@L["ColReceipts"].Value" Align="Align.End" />
+                <TemplateColumn Title="@L["ColWithLines"].Value" Align="Align.End">@Share(context.WithLines, context.Receipts)</TemplateColumn>
+                <TemplateColumn Title="@L["ColReconciled"].Value" Align="Align.End">@Share(context.Reconciled, context.Receipts)</TemplateColumn>
+            </FluentDataGrid>
+        }
+    </FluentCard>
+
+    <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Bottom" Style="gap:0.5rem; flex-wrap:wrap;">
+        <FluentTextField @bind-Value="_search"
+                         Label="@L["SearchLabel"]"
+                         Style="width:320px;"
+                         MaxLength="256"
+                         @onkeydown="OnSearchKeyAsync" />
+        <FluentButton Appearance="Appearance.Accent" OnClick="SearchAsync">@L["Search"]</FluentButton>
+    </FluentStack>
+
+    @if (_loading)
+    {
+        <FluentProgressRing />
+    }
+    else if (_productsFailed)
+    {
+        <FluentMessageBar Intent="MessageIntent.Error" AllowDismiss="false">@L["LoadFailed"]</FluentMessageBar>
+    }
+    else if (_products.Items.Count == 0)
+    {
+        <FluentMessageBar Intent="MessageIntent.Info" AllowDismiss="false">@L["NoProducts"]</FluentMessageBar>
+    }
+    else
+    {
+        <FluentDataGrid Items="@_products.Items.AsQueryable()" Style="width:100%;">
+            <PropertyColumn Property="@(x => x.Name)" Title="@L["ColName"].Value" Tooltip="true" />
+            <PropertyColumn Property="@(x => x.LineCount)" Title="@L["ColLines"].Value" Align="Align.End" />
+            <PropertyColumn Property="@(x => x.FirstSeen.ToLocalTime())" Title="@L["ColFirstSeen"].Value" Format="dd/MM/yyyy" />
+            <TemplateColumn Title="" Align="Align.End">
+                <FluentButton Appearance="Appearance.Outline"
+                              OnClick="@(() => RemoveNameAsync(context))"
+                              IconStart="@(new Icons.Regular.Size16.Delete())">
+                    @L["RemoveName"]
+                </FluentButton>
+            </TemplateColumn>
+        </FluentDataGrid>
+
+        <div class="pagination-bar">
+            <FluentButton Appearance="Appearance.Stealth" Disabled="@(_page <= 1)"
+                          OnClick="@(() => ChangePageAsync(_page - 1))">@L["Previous"]</FluentButton>
+            <span>@string.Format(L["PageXofY"], _page, TotalPages)</span>
+            <FluentButton Appearance="Appearance.Stealth" Disabled="@(_page >= TotalPages)"
+                          OnClick="@(() => ChangePageAsync(_page + 1))">@L["Next"]</FluentButton>
+        </div>
+    }
+
+</FluentStack>
+
+@code {
+    private const int CoverageDays = 30;
+    private const int PageSize = 50;
+
+    [Parameter] public int CompanyId { get; set; }
+
+    private List<LineCoverageModel> _coverage = [];
+    private PagedResultModel<CompanyProductModel> _products = new();
+    private string _search = string.Empty;
+    private string _appliedSearch = string.Empty;
+    private int _page = 1;
+    private bool _loading = true;
+    private bool _coverageFailed;
+    private bool _productsFailed;
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(_products.TotalCount / (double)PageSize));
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        ApiClient.SetToken(await AuthProvider.GetTokenAsync());
+        await LoadCoverageAsync();
+        await LoadProductsAsync();
+        _loading = false;
+        StateHasChanged();
+    }
+
+    private async Task LoadCoverageAsync()
+    {
+        var resp = await ApiClient.GetLineCoverageAsync(CompanyId, CoverageDays);
+        _coverageFailed = !resp.IsSuccessStatusCode;
+        if (_coverageFailed) return;
+        _coverage = (await resp.Content.ReadFromJsonAsync<ApiResponse<List<LineCoverageModel>>>())?.Data ?? [];
+    }
+
+    private async Task LoadProductsAsync()
+    {
+        var resp = await ApiClient.GetCompanyProductsAsync(CompanyId, _appliedSearch, _page, PageSize);
+        _productsFailed = !resp.IsSuccessStatusCode;
+        if (_productsFailed) return;
+        _products = (await resp.Content.ReadFromJsonAsync<ApiResponse<PagedResultModel<CompanyProductModel>>>())?.Data ?? new();
+    }
+
+    private async Task SearchAsync()
+    {
+        _appliedSearch = _search.Trim();
+        _page = 1;
+        await LoadProductsAsync();
+    }
+
+    private Task OnSearchKeyAsync(KeyboardEventArgs e) => e.Key == "Enter" ? SearchAsync() : Task.CompletedTask;
+
+    private async Task ChangePageAsync(int page)
+    {
+        _page = page;
+        await LoadProductsAsync();
+    }
+
+    private async Task RemoveNameAsync(CompanyProductModel product)
+    {
+        var confirm = await DialogService.ShowConfirmationAsync(
+            string.Format(L["RemoveNameConfirm"], product.Name), L["RemoveName"], L["Cancel"], L["RemoveNameTitle"]);
+        if ((await confirm.Result).Cancelled) return;
+
+        var resp = await ApiClient.RemoveCompanyProductNameAsync(CompanyId, product.Id);
+        if (!resp.IsSuccessStatusCode)
+        {
+            ToastService.ShowError(L["RemoveNameFailed"]);
+            return;
+        }
+
+        ToastService.ShowSuccess(L["NameRemoved"]);
+        if (_products.Items.Count == 1 && _page > 1) _page--;
+        await LoadProductsAsync();
+    }
+
+    private static string Share(int count, int total) =>
+        total == 0 ? "—" : $"{count} ({Math.Floor(100d * count / total):0}%)";
+}

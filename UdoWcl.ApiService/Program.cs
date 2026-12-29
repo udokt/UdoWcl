@@ -111,6 +111,7 @@ try
     builder.Services.AddScoped<IStoreService,   StoreService>();
     builder.Services.AddScoped<ICreditNoteService, CreditNoteService>();
     builder.Services.AddScoped<IReceiptService, ReceiptService>();
+    builder.Services.AddScoped<IReceiptLineService, ReceiptLineService>();
     builder.Services.AddScoped<IAuthService,    AuthService>();
     builder.Services.AddScoped<IPointsEngine,   PointsEngine>();
     builder.Services.AddScoped<IRedemptionNotificationService, RedemptionNotificationService>();
@@ -187,6 +188,7 @@ try
 
     // Register jobs for DI (scoped so they get a fresh AppDbContext per run)
     builder.Services.AddScoped<DeletionPurgeJob>();
+    builder.Services.AddScoped<ReceiptLineRetentionJob>();
     builder.Services.AddScoped<PointsExpiryJob>();
     builder.Services.AddScoped<SpecialOfferCouponExpiryJob>();
     builder.Services.AddScoped<BirthdayPointsJob>();
@@ -302,6 +304,9 @@ try
 
             RecurringJob.AddOrUpdate<DeletionPurgeJob>("deletion-purge",
                 job => job.RunAsync(), "0 2 * * *");    // 02:00 UTC daily
+
+            RecurringJob.AddOrUpdate<ReceiptLineRetentionJob>("receipt-line-retention",
+                job => job.RunAsync(), "30 2 * * *");   // 02:30 UTC daily
 
             RecurringJob.AddOrUpdate<AadeRetryJob>("aade-retry",
                 job => job.RunAsync(), "0 3 * * *");  // 03:00 UTC daily — counts retries

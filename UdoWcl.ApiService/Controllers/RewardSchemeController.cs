@@ -5,6 +5,7 @@ using UdoWcl.ApiService.Common;
 using UdoWcl.ApiService.DTOs;
 using UdoWcl.Models.Data;
 using UdoWcl.Models.Entities;
+using UdoWcl.Models.Enums;
 
 namespace UdoWcl.ApiService.Controllers;
 
@@ -15,6 +16,8 @@ namespace UdoWcl.ApiService.Controllers;
 [Authorize(Roles = "PlatformAdmin,Operator,CashierPos")]
 public class RewardSchemeController(AppDbContext db) : ControllerBase
 {
+    private const int MaxLineRetentionMonths = 60;
+
     [HttpGet]
     public async Task<ActionResult<ApiResponse<RewardSchemeDto?>>> Get(int companyId)
     {
@@ -33,6 +36,21 @@ public class RewardSchemeController(AppDbContext db) : ControllerBase
             s = new RewardScheme { CompanyId = companyId };
             db.RewardSchemes.Add(s);
         }
+
+        var captureMode = s.LineCaptureMode;
+        if (req.LineCaptureMode is not null
+            && !(Enum.TryParse(req.LineCaptureMode, out captureMode) && Enum.IsDefined(captureMode)))
+            return BadRequest(ApiResponse<RewardSchemeDto>.Fail("InvalidLineCaptureMode"));
+
+        // A missing value never clears the period: lines already stored would then be kept for ever.
+        var retentionMonths = req.ReceiptLineRetentionMonths ?? s.ReceiptLineRetentionMonths;
+        if (retentionMonths is < 1 or > MaxLineRetentionMonths)
+            return BadRequest(ApiResponse<RewardSchemeDto>.Fail("InvalidLineRetention"));
+        if (captureMode != LineCaptureMode.Off && retentionMonths is null)
+            return BadRequest(ApiResponse<RewardSchemeDto>.Fail("LineRetentionRequired"));
+
+        s.LineCaptureMode            = captureMode;
+        s.ReceiptLineRetentionMonths = retentionMonths;
 
         s.PointsCurrencyName    = req.PointsCurrencyName;
         s.IsActive              = req.IsActive;
@@ -65,5 +83,6 @@ public class RewardSchemeController(AppDbContext db) : ControllerBase
             s.MinPointsToRedeem, s.RedeemStepPoints, s.ExpiryPolicy, s.ExpiryMonths,
             s.AutoUpgradeTier, s.AutoDowngradeTier, s.PointsRoundingMode, s.AadeRetryMaxCount, s.EuroPerPoint,
             s.MaxReceiptAgeDaysBeforeRegistration, s.MaxReceiptAgeDays,
-            s.AadeSmallReceiptMaxPerDay, s.AadeSmallReceiptThresholdEuro);
+            s.AadeSmallReceiptMaxPerDay, s.AadeSmallReceiptThresholdEuro,
+            s.LineCaptureMode.ToString(), s.ReceiptLineRetentionMonths);
 }

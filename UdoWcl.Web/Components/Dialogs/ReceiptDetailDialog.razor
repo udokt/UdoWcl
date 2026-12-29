@@ -4,12 +4,20 @@
 @using UdoWcl.Web.Models
 @inject IStringLocalizer<UdoWcl.Web.Components.Pages.Receipts> L
 @inject NavigationManager Navigation
+@inject UdoWclApiClient ApiClient
+@inject JwtAuthStateProvider AuthProvider
+@inject ILogger<ReceiptDetailDialog> Logger
 @implements IDialogContentComponent<ReceiptDetailDialogRow>
 
 <style>
     .rcpt-detail dl { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; margin: 0; }
     .rcpt-detail dt { color: var(--neutral-foreground-hint-rest); }
     .rcpt-detail dd { margin: 0; font-weight: 600; }
+    .rcpt-lines { margin-top: 1rem; max-height: 40vh; overflow: auto; }
+    .rcpt-lines table { width: 100%; border-collapse: collapse; }
+    .rcpt-lines th, .rcpt-lines td { padding: .3rem .4rem; text-align: left; border-bottom: 1px solid var(--neutral-stroke-divider-rest); }
+    .rcpt-lines .num { text-align: right; white-space: nowrap; }
+    .rcpt-lines p { margin: .3rem 0; color: var(--neutral-foreground-hint-rest); }
 </style>
 
 <div class="rcpt-detail">
@@ -36,7 +44,55 @@
             }
         </dd>
         <dt>@L["ColSource"]</dt><dd>@ScanSourceName(R.ScanSource)</dd>
+        @if (!string.IsNullOrEmpty(_lines?.DocumentType))
+        {
+            <dt>@L["DocumentType"]</dt><dd>@_lines.DocumentType</dd>
+        }
     </dl>
+
+    <div class="rcpt-lines">
+        <strong>@L["Lines"]</strong>
+        @if (_loadingLines)
+        {
+            <FluentProgressRing Width="20px" />
+        }
+        else if (_lines is null)
+        {
+            <p>@L["LinesLoadFailed"]</p>
+        }
+        else if (_lines.Lines.Count == 0)
+        {
+            <p>@L[_lines.LineCount switch { null => "LinesNotCaptured", 0 => "LinesNotProvided", _ => "LinesDeleted" }]</p>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th>@L["LineProduct"]</th>
+                        <th class="num">@L["LineQuantity"]</th>
+                        <th class="num">@L["LineVat"]</th>
+                        <th class="num">@L["LineGross"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var line in _lines.Lines)
+                    {
+                        <tr>
+                            <td>@(line.ProductName ?? "—")</td>
+                            <td class="num">@line.Quantity.ToString("0.####", CultureInfo.InvariantCulture)</td>
+                            <td class="num">@LineVat(line)</td>
+                            <td class="num">@LineAmount(line)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (_lines.LinesStatus == "Unreconciled")
+            {
+                <p>@L["LinesUnreconciled"]</p>
+            }
+        }
+    </div>
 </div>
 
 <FluentDialogFooter>
@@ -49,6 +105,38 @@
     [Parameter] public ReceiptDetailDialogRow Content { get; set; } = default!;
 
     private ReceiptBrowseModel R => Content.Receipt;
+
+    private ReceiptLinesModel? _lines;
+    private bool _loadingLines = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            ApiClient.SetToken(await AuthProvider.GetTokenAsync());
+            var resp = await ApiClient.GetReceiptLinesAsync(Content.CompanyId, R.Id);
+            if (resp.IsSuccessStatusCode)
+                _lines = (await resp.Content.ReadFromJsonAsync<ApiResponse<ReceiptLinesModel>>())?.Data;
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogWarning(ex, "The lines of a receipt could not be loaded");
+        }
+        _loadingLines = false;
+        StateHasChanged();
+    }
+
+    // S1 gives the VAT amount of a line but not its percentage.
+    private static string LineVat(ReceiptLineModel line) =>
+        line.VatPercent is { } percent ? percent.ToString("0.##", CultureInfo.InvariantCulture) + "%"
+        : line.VatAmount is { } vat ? vat.ToString("N2", CultureInfo.InvariantCulture) + " €"
+        : "—";
+
+    private string LineAmount(ReceiptLineModel line) =>
+        line.GrossAmount is { } gross ? gross.ToString("N2", CultureInfo.InvariantCulture)
+        : line.NetAmount is { } net ? string.Format(L["LineNet"], net.ToString("N2", CultureInfo.InvariantCulture))
+        : "—";
 
     private async Task GoToMemberAsync()
     {

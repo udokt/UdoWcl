@@ -35,6 +35,9 @@ The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the 
 - **API** — `UdoWcl.ApiService`, REST controllers under `api/companies/{companyId}/...`
 - **Mobile App** — localized XAML text in `UdoWcl.MobileApp` should use the custom `{loc:Translate Key}` markup extension (backed by `LocalizationResourceManager`) instead of `x:Static res:AppResources.*`, so language switches update the UI live without needing an app/page restart.
 
+## Local Environment
+- Windows, PowerShell 5.1. **Python 3.12.10** is installed and on PATH (`python`, or `py -3.12`) for helper scripts and data checks. No project depends on it: do not add Python to the build or the product.
+
 ## Projects
 | Project | Purpose |
 |---|---|
@@ -45,7 +48,7 @@ The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the 
 | `UdoWcl.ServiceDefaults` | Shared Aspire service defaults (OpenTelemetry, health checks, resilience) |
 | `UdoWcl.MobileApp` | .NET MAUI mobile client (member-facing) |
 | `UdoWcl.Site` | Public member website (brand from the `Brand` config section) |
-| `UdoWcl.Tests` | xUnit v3 test project — ~690 unit tests (see Testing Notes below) |
+| `UdoWcl.Tests` | xUnit v3 test project — ~720 unit tests (see Testing Notes below) |
 
 ## Domain Model (key entities)
 - `Company` — top-level tenant
@@ -53,6 +56,7 @@ The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the 
 - `Member` — loyalty member, scoped to company, Greek mobile `69XXXXXXXX`, OTP login, `Version` (xmin) for optimistic concurrency
 - `AppUser` — platform admin (`PlatformAdmin`) or operator (`Operator`), has optional `CompanyId`
 - `Receipt` — string PK (transaction ID from QR), FK to `TaxMachine` via `TaxMachineSerial`
+- `ReceiptLine`, `CompanyProduct` — what was bought on a receipt, and the company's list of product names (see Receipt Parsing)
 - `PendingReceipt` — AADE receipts not yet forwarded
 - `RewardScheme` — one active per company; configures earning rate, rounding mode, redemption thresholds, expiry policy, tier auto-upgrade
 - `PointsRule`, `PointsRuleFuelCode`, `MemberTransaction`, `PointsExpiry` — points engine
@@ -72,6 +76,10 @@ The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the 
 - Two different fuels on one receipt: only ESKAP rejects (`MixedFuelCodes`); the other providers count the first fuel.
 - Credit notes are refused (`ReceiptDocumentTypes`). S1 accepts only 1.x, 2.x, 11.1, 11.2, 11.3, 11.5; Epsilon/Parochos refuse only recognised credit notes and log a warning when the type is unreadable.
 - `ReceiptProviders:EpsilonBranchVats` lists Epsilon issuers whose branches share one VAT (serial `EPSILON_{vat}_{NN}`). Changing it changes the serials its receipts resolve to, so update the tax machines at the same time.
+- **`ReceiptLineCapture.ApplyAsync` is the only place that stores receipt lines.** `RewardScheme.LineCaptureMode` (`Off` by default, `WithoutDescriptions`, `Full`) decides what is kept; `Receipt.DocumentType` is always kept. Capture never changes points and never refuses a receipt. `Receipt.LineCount` is null when capture was off and 0 when the provider gave no lines (AADE).
+- New product names are inserted with `ON CONFLICT DO NOTHING`, before the scan's transaction. Keep it there: a unique violation inside the transaction would refuse a valid receipt.
+- `CompanyProduct.NameHash` comes from `ProductNameNormalizer`. Changing the normaliser changes every hash, so existing rows must be rehashed in the same release. A removed name leaves the row and hash with null names, so later scans don't add it back.
+- `ReceiptLineRetentionJob` deletes lines older than `ReceiptLineRetentionMonths`, even when capture is off. Capture can't be turned on without a period. Do not turn it on for real members until the privacy policy covers it.
 - Test fixtures must use made-up VATs, MARKs, names and receipt links, never real ones.
 - Basket / product-category work follows `docs/Basket-Implementation-Plan.md`; keep its status table current.
 
@@ -124,11 +132,11 @@ The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the 
 - [x] MAUI mobile app project scaffolded (`UdoWcl.MobileApp`)
 
 ## Testing Notes
-- `UdoWcl.Tests` has ~156 unit tests covering `PointsEngine`, `AuthService`, `ReceiptService`, `MemberService`, `CampaignService`, `SpecialOfferEngine`, `IdempotencyService`, the campaign/deletion jobs, the audit interceptor, and MAUI-side auth helpers. `WebTests.cs` is an Aspire smoke test (slow — needs the AppHost).
+- `UdoWcl.Tests` has ~720 unit tests covering `PointsEngine`, `AuthService`, `ReceiptService`, `MemberService`, `CampaignService`, `SpecialOfferEngine`, `IdempotencyService`, the campaign/deletion jobs, the audit interceptor, and MAUI-side auth helpers. `WebTests.cs` is an Aspire smoke test (slow — needs the AppHost).
 - **Run tests with the Microsoft.Testing.Platform runner, not `dotnet test`** (VSTest is unsupported on .NET 10 here):
   - `cd UdoWcl.Tests; dotnet run -- -class "UdoWcl.Tests.PointsEngineTests"`
   - Whole unit suite without the slow Aspire test: `dotnet run -- -class- "UdoWcl.Tests.WebTests"`
-- Tests build a real `AppDbContext` over `UseInMemoryDatabase` — see `PointsEngineTests.CreateContext()` for the standard pattern.
+- Tests build a real `AppDbContext` over `UseInMemoryDatabase` — see `PointsEngineTests.CreateContext()` for the standard pattern. Code that uses raw SQL or `ExecuteDelete`/`ExecuteUpdate` needs SQLite instead — see `ReceiptLineCaptureTests.CreateContext()`.
 - Add a regression test alongside any change to points, redemption, or auth logic.
 
 ## Audit Trail
@@ -144,6 +152,8 @@ The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the 
 - Report ranges are **Europe/Athens calendar dates** (`DateOnly`, inclusive, max 366 days, default last 30 days); daily buckets use `ReceiptTime.GetAthensDate`.
 - *Issued*/outcome counts describe coupons **issued** in the range; *Used*/cash/unique members describe coupons **used** in the range — so Used can exceed Issued. Take-up = used ÷ (used + expired), excluding open, `SiblingUsed` and voided coupons; hidden below 10 outcomes. An `Issued` coupon past `ExpiresAt` or the offer's `ValidTo` is reported as expired (matches `SpecialOfferCouponExpiryJob`). Cash uses `CashPriceSnapshot`.
 - Low stock = an active participating store with ≤ 5 left. Days of cover uses the last 14 days' pace and needs ≥ 5 uses.
+- **Removing a product name is audited explicitly** (`Action = "RemoveName"`, `EntityName = "CompanyProduct"`) with the id only. Do not add `CompanyProduct` to `AuditedEntities`: the audit row would keep the name being removed.
+
 - **Coupon expiry is snapshotted at issue:** `ExpiresAt = min(ValidTo, IssuedAt + CouponValidHours)` (`SpecialOfferEngine.CouponExpiry`). `CouponValidHours` is set on the package (copied to options like the rest of the shared rule) or on a standalone offer; changing it never alters issued coupons. Expired coupons free stock and the member's station cycle immediately — `SpecialOfferCouponExpiryJob` only relabels status.
 - Operators see full member names and mobile numbers. Hard-deleting a member cascades away their coupons, so historical totals can decrease (accepted; footnoted in the UI).
 
@@ -188,8 +198,9 @@ Nothing is built yet, but keep these constraints in mind when changing code:
   used for what-if forecasting; when touching `EarnAsync`, move formula logic toward a side-effect-free core.
 - **Metric definitions must be single-sourced.** If you add a derived figure (e.g. "loyalty cost"), define it
   in exactly one place — an agent that recomputes it inconsistently between answers destroys trust.
-- **Known data gaps** an agent will eventually need (not blockers today): `Receipt` has no line items or
-  shop/merchandise dimension, so basket-level questions are unanswerable; `Member.CategoryId` is
+- **Known data gaps** an agent will eventually need (not blockers today): receipt lines exist only for
+  non-AADE receipts scanned while capture was on and within the retention period, and have no category yet, so a missing
+  line means "unknown", never "did not buy"; `Member.CategoryId` is
   current-state only, so tier-at-time-of-transaction must be reconstructed from the ledger.
 
 ## Configuration — per-server values come from environment variables
@@ -220,7 +231,7 @@ UdoWcl.ApiService/
 				PointsRulesController, MemberCategoriesController, CampaignsController, PromotionsController,
 				SpecialOffersController, OperatorsController, CashiersController, BannedVatsController,
 				FuelCodesController, PostalCodesController, FaqController, LegalController, ProfileController,
-				PublicController, VersionController, MigrationController,
+				PublicController, VersionController, MigrationController, ReceiptLinesController (lines, coverage, products),
 				Qivos/QivosMembersController, Qivos/QivosStatsController
   Services/     CompanyService, StoreService, ReceiptService, AuthService, MemberService, PointsEngine,
 				SpecialOfferEngine, SpecialOfferReportService, CampaignService, PromotionService, BannedVatService, ProfileTokenService,
@@ -230,14 +241,16 @@ UdoWcl.ApiService/
   EngineNo9/    QrSelector, ProviderAade, ProviderEpsilon, ProviderEskap, ProviderS1, ReceiptDocumentTypes, ScanResult
   Jobs/         BirthdayPointsJob, PointsExpiryJob, DeletionPurgeJob, AadeRetryJob, CampaignEmailJob,
 				CampaignDispatchJob, CampaignAttributionJob, SmsDeliveryReportJob,
-				SpecialOfferCouponExpiryJob, SmsHealthMonitorJob (Hangfire recurring jobs)
+				SpecialOfferCouponExpiryJob, ReceiptLineRetentionJob, SmsHealthMonitorJob (Hangfire recurring jobs)
+				ReceiptFuelClassifier, ReceiptLineCapture, ReceiptLineService, ProductNameNormalizer,
+
 				SmsHealthMonitorJob emails `Alerts:Emails` (appsettings.json; blank in Development) when EasySMS is
 				down, accepts but never delivers, or is below `Alerts:SmsLowBalance`; state in `SystemAlertState`
   Middleware/   GlobalExceptionHandler.cs — maps DbUpdateConcurrencyException→409, DbUpdateException→409, else→500, via ApiResponse<T>
   Infrastructure/ DbSeeder.cs, GreekPostalCodeSeeder.cs, HangfireAdminFilter.cs, AuditSaveChangesInterceptor.cs
 
 UdoWcl.Models/
-  Entities/     Company, Store, TaxMachine, Member, Receipt, PendingReceipt, AppUser, RewardScheme, RewardType,
+  Entities/     Company, Store, TaxMachine, Member, Receipt, ReceiptLine, CompanyProduct, PendingReceipt, AppUser, RewardScheme, RewardType,
 				Redemption, PointsRule, PointsExpiry, MemberCategory, MemberTransaction, Campaign, CampaignAudience,
 				Promotion, BannedVat, CompanyFuelCode, StoreGroup, FaqItem, LegalDocument, IdempotencyKey, AuditLog, ...
   Qivos/        QivosMember, QivosTransaction, QivosCoupon, QivosPointLog (legacy source-schema mirror)
@@ -253,7 +266,7 @@ UdoWcl.Web/
 	Layout/     DashboardLayout.razor, NavMenu.razor
 	Pages/      Login, Home, Companies, Stores, Members, MemberDetail, Receipts, Redemptions,
 				PointsRules, RewardScheme, RewardTypes, MemberCategories, Campaigns, CampaignResults,
-				Promotions, SpecialOffers, SpecialOfferDetail, BannedVats, FuelCodes, Faqs, LegalEditor, Users,
+				Promotions, SpecialOffers, SpecialOfferDetail, BannedVats, FuelCodes, Products, Faqs, LegalEditor, Users,
 				Pos, PosStats, TestScan, Qivos* (migration pages)
 	Dialogs/    EditCompanyDialog, EditStoreDialog, TaxMachinesDialog, EditPointsRuleDialog,
 				EditMemberCategoryDialog, EditRewardTypeDialog, EditSpecialOfferDialog,

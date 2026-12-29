@@ -9,7 +9,7 @@ using UdoWcl.Models.Enums;
 
 namespace UdoWcl.ApiService.Services;
 
-public class ReceiptService(AppDbContext db, QrSelector qrSelector, IPointsEngine pointsEngine, IIdempotencyService idempotency, ISpecialOfferEngine specialOfferEngine) : IReceiptService
+public class ReceiptService(AppDbContext db, QrSelector qrSelector, IPointsEngine pointsEngine, IIdempotencyService idempotency, ISpecialOfferEngine specialOfferEngine, ILogger<ReceiptService>? logger = null) : IReceiptService
 {
     /// <summary>
     /// Returned only to clients that send <see cref="ScanReceiptRequest.SupportsPendingState"/>:
@@ -236,6 +236,7 @@ public class ReceiptService(AppDbContext db, QrSelector qrSelector, IPointsEngin
             ReceiptDateTime  = scan.ReceiptDateTime,
             CreatedAt        = now
         };
+        await ReceiptLineCapture.ApplyAsync(db, companyId, receipt, scan, logger);
         db.Receipts.Add(receipt);
 
         // Persist receipt + award points atomically: Receipt creation, points award

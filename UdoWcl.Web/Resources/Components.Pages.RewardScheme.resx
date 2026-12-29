@@ -62,4 +62,15 @@
   <data name="TierAndStatus" xml:space="preserve"><value>Tier &amp; Status</value></data>
   <data name="TierAndStatusDescription" xml:space="preserve"><value>Automatic tier movement and overall scheme availability.</value></data>
   <data name="Unlimited" xml:space="preserve"><value>Unlimited</value></data>
+  <data name="ReceiptLines" xml:space="preserve"><value>Receipt Lines</value></data>
+  <data name="ReceiptLinesDescription" xml:space="preserve"><value>Choose whether to save what each member bought. This does not change the points they earn. Mention it in your privacy policy before turning it on.</value></data>
+  <data name="LineCaptureMode" xml:space="preserve"><value>Save receipt lines</value></data>
+  <data name="LineCaptureModeOff" xml:space="preserve"><value>Off</value></data>
+  <data name="LineCaptureModeWithoutDescriptions" xml:space="preserve"><value>Amounts only</value></data>
+  <data name="LineCaptureModeFull" xml:space="preserve"><value>With product names</value></data>
+  <data name="LineCaptureModeHint" xml:space="preserve"><value>Applies to receipts scanned from now on. AADE receipts never contain lines. Use "Amounts only" if product names could reveal sensitive information, for example in a pharmacy.</value></data>
+  <data name="ReceiptLineRetentionMonths" xml:space="preserve"><value>Keep lines for (months)</value></data>
+  <data name="ReceiptLineRetentionMonthsHint" xml:space="preserve"><value>Required to save lines (1–60). Older lines are deleted every night, even after saving lines is turned off. The receipts themselves are kept.</value></data>
+  <data name="LineRetentionRequired" xml:space="preserve"><value>Enter how many months to keep receipt lines before turning them on.</value></data>
+  <data name="InvalidLineRetention" xml:space="preserve"><value>Receipt lines can be kept for 1 to 60 months.</value></data>
 </root>

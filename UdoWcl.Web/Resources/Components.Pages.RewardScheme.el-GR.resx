@@ -63,4 +63,15 @@
   <data name="SchemeInactive" xml:space="preserve"><value>Ανενεργό</value></data>
   <data name="TierAndStatusDescription" xml:space="preserve"><value>Αυτόματη μετακίνηση επιπέδου και συνολική διαθεσιμότητα σχεδίου.</value></data>
   <data name="LimitByReceiptDateHint" xml:space="preserve"><value>Περιορισμός κατά ημερομηνία απόδειξης. Αφήστε κενό για απεριόριστο.</value></data>
+  <data name="ReceiptLines" xml:space="preserve"><value>Γραμμές Αποδείξεων</value></data>
+  <data name="ReceiptLinesDescription" xml:space="preserve"><value>Επιλέξτε αν θα αποθηκεύεται τι αγόρασε κάθε μέλος. Οι πόντοι που κερδίζει δεν αλλάζουν. Αναφέρετέ το στην πολιτική απορρήτου πριν το ενεργοποιήσετε.</value></data>
+  <data name="LineCaptureMode" xml:space="preserve"><value>Αποθήκευση γραμμών</value></data>
+  <data name="LineCaptureModeOff" xml:space="preserve"><value>Ανενεργή</value></data>
+  <data name="LineCaptureModeWithoutDescriptions" xml:space="preserve"><value>Μόνο ποσά</value></data>
+  <data name="LineCaptureModeFull" xml:space="preserve"><value>Με ονόματα προϊόντων</value></data>
+  <data name="LineCaptureModeHint" xml:space="preserve"><value>Ισχύει για αποδείξεις που σαρώνονται από εδώ και πέρα. Οι αποδείξεις ΑΑΔΕ δεν περιέχουν ποτέ γραμμές. Επιλέξτε «Μόνο ποσά» αν τα ονόματα προϊόντων μπορεί να αποκαλύπτουν ευαίσθητες πληροφορίες, π.χ. σε φαρμακείο.</value></data>
+  <data name="ReceiptLineRetentionMonths" xml:space="preserve"><value>Διατήρηση γραμμών (μήνες)</value></data>
+  <data name="ReceiptLineRetentionMonthsHint" xml:space="preserve"><value>Απαιτείται για την αποθήκευση γραμμών (1–60). Οι παλαιότερες γραμμές διαγράφονται κάθε βράδυ, ακόμη και αφού απενεργοποιηθεί η αποθήκευση. Οι ίδιες οι αποδείξεις διατηρούνται.</value></data>
+  <data name="LineRetentionRequired" xml:space="preserve"><value>Συμπληρώστε για πόσους μήνες θα διατηρούνται οι γραμμές πριν ενεργοποιήσετε την αποθήκευση.</value></data>
+  <data name="InvalidLineRetention" xml:space="preserve"><value>Οι γραμμές αποδείξεων μπορούν να διατηρηθούν από 1 έως 60 μήνες.</value></data>
 </root>

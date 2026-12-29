@@ -44,4 +44,16 @@
   <data name="SourceIosApp" xml:space="preserve"><value>iOS app</value></data>
   <data name="SourceWebOperator" xml:space="preserve"><value>Web (operator)</value></data>
   <data name="SourceWebMember" xml:space="preserve"><value>Web (member)</value></data>
+  <data name="DocumentType" xml:space="preserve"><value>Document type</value></data>
+  <data name="Lines" xml:space="preserve"><value>Lines</value></data>
+  <data name="LineProduct" xml:space="preserve"><value>Product</value></data>
+  <data name="LineQuantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="LineVat" xml:space="preserve"><value>VAT</value></data>
+  <data name="LineGross" xml:space="preserve"><value>Total</value></data>
+  <data name="LineNet" xml:space="preserve"><value>{0} net</value></data>
+  <data name="LinesNotCaptured" xml:space="preserve"><value>Lines were not saved for this receipt.</value></data>
+  <data name="LinesNotProvided" xml:space="preserve"><value>The provider did not give any lines for this receipt.</value></data>
+  <data name="LinesDeleted" xml:space="preserve"><value>The lines of this receipt have been deleted.</value></data>
+  <data name="LinesUnreconciled" xml:space="preserve"><value>The lines could not be matched to the receipt total.</value></data>
+  <data name="LinesLoadFailed" xml:space="preserve"><value>The lines could not be loaded.</value></data>
 </root>

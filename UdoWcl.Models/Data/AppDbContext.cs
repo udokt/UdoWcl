@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using UdoWcl.Models.Entities;
 using UdoWcl.Models.Entities.Base;
+using UdoWcl.Models.Enums;
 
 namespace UdoWcl.Models.Data;
 
@@ -19,6 +20,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<ProductCategory> ProductCategories => Set<ProductCategory>();
     public DbSet<PointsRule> PointsRules => Set<PointsRule>();
     public DbSet<Receipt> Receipts => Set<Receipt>();
+    public DbSet<ReceiptLine> ReceiptLines => Set<ReceiptLine>();
+    public DbSet<CompanyProduct> CompanyProducts => Set<CompanyProduct>();
     public DbSet<PendingReceipt> PendingReceipts => Set<PendingReceipt>();
     public DbSet<BannedVat> BannedVats => Set<BannedVat>();
     public DbSet<RewardType> RewardTypes => Set<RewardType>();
@@ -134,6 +137,38 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
         builder.Entity<Receipt>()
             .HasIndex(r => new { r.MemberId, r.ReceiptDateTime });
+
+        builder.Entity<Receipt>().Property(r => r.DocumentType).HasMaxLength(64);
+        builder.Entity<Receipt>().Property(r => r.LinesStatus)
+            .HasConversion<string>().HasMaxLength(16).HasDefaultValue(ReceiptLinesStatus.None);
+
+        builder.Entity<RewardScheme>().Property(s => s.LineCaptureMode)
+            .HasConversion<string>().HasMaxLength(32).HasDefaultValue(LineCaptureMode.Off);
+
+        // ReceiptLine — deleted with its receipt (HardDeleteAsync relies on the database cascade)
+        builder.Entity<ReceiptLine>(e =>
+        {
+            e.HasOne(l => l.Receipt).WithMany(r => r.Lines)
+                .HasForeignKey(l => l.ReceiptId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(l => l.Product).WithMany()
+                .HasForeignKey(l => l.ProductId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(l => new { l.ReceiptId, l.LineNumber }).IsUnique();
+            e.Property(l => l.UnitCode).HasMaxLength(16);
+            e.Property(l => l.Quantity).HasPrecision(18, 4);
+            e.Property(l => l.NetAmount).HasPrecision(18, 4);
+            e.Property(l => l.VatPercent).HasPrecision(7, 4);
+            e.Property(l => l.VatAmount).HasPrecision(18, 4);
+            e.Property(l => l.GrossAmount).HasPrecision(18, 4);
+        });
+
+        // CompanyProduct — the unique index is what lets two simultaneous scans share one new name
+        builder.Entity<CompanyProduct>(e =>
+        {
+            e.HasIndex(p => new { p.CompanyId, p.NameHash }).IsUnique();
+            e.Property(p => p.NameHash).HasMaxLength(64).IsRequired();
+            e.Property(p => p.Name).HasMaxLength(256);
+            e.Property(p => p.NormalizedName).HasMaxLength(256);
+        });
 
         // PendingReceipt — explicit FK to TaxMachine + unique QrUrl (prevents duplicate queuing)
         builder.Entity<PendingReceipt>()

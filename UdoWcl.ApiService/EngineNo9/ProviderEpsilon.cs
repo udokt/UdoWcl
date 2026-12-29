@@ -141,7 +141,21 @@ public static class ProviderEpsilon
         var name = line.SelectSingleNode("./*[local-name()='Item']/*[local-name()='Name']")?.InnerText.Trim() ?? string.Empty;
         double.TryParse(line.SelectSingleNode("./*[local-name()='InvoicedQuantity']")?.InnerText,
             NumberStyles.Any, CultureInfo.InvariantCulture, out var quantity);
-        return new ScanLine(name, quantity);
+
+        // UBL line amounts are net and carry only a VAT percentage; VAT amounts exist per document, not per line.
+        var net = ScanLine.ParseAmount(line.SelectSingleNode("./*[local-name()='LineExtensionAmount']")?.InnerText);
+        var percent = ScanLine.ParsePercent(line.SelectSingleNode(
+            "./*[local-name()='Item']/*[local-name()='ClassifiedTaxCategory']/*[local-name()='Percent']")?.InnerText);
+        var vat = net is { } n && percent is { } p ? decimal.Round(n * p / 100m, 4) : (decimal?)null;
+
+        return new ScanLine(name, quantity)
+        {
+            Unit        = line.SelectSingleNode("./*[local-name()='InvoicedQuantity']/@unitCode")?.Value,
+            NetAmount   = net,
+            VatPercent  = percent,
+            VatAmount   = vat,
+            GrossAmount = net + vat
+        };
     }
 
     // The document ID is "vat|date|branch|myDATA type|series|number". InvoiceTypeCode is 380 for both invoices
