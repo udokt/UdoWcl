@@ -218,12 +218,12 @@ public class MemberServiceTests
         var registered = await service.RegisterAsync(company.Id,
             new RegisterMemberRequest("6900000002", "000000", null, null, null, null, null, null, null, null, "App", false, false, false));
 
-        Assert.False((await service.GetByIdAsync(registered.Id))!.ProfileCompleted);
+        Assert.False((await service.GetByIdAsync(company.Id, registered.Id))!.ProfileCompleted);
 
         var update = new UpdateMemberRequest("Jane", "Roe", "jane@example.com", null, null, null, null, false, false, false);
-        await service.UpdateAsync(registered.Id, update);
+        await service.UpdateAsync(company.Id, registered.Id, update);
 
-        var updated = await service.GetByIdAsync(registered.Id);
+        var updated = await service.GetByIdAsync(company.Id, registered.Id);
         Assert.Equal("Jane", updated!.FirstName);
         Assert.Equal("jane@example.com", updated.Email);
         Assert.True(updated.ProfileCompleted);
@@ -238,7 +238,7 @@ public class MemberServiceTests
         var registered = await service.RegisterAsync(company.Id,
             new RegisterMemberRequest("6900000003", "000000", "A", "B", null, null, null, null, null, null, "App", false, false, false));
 
-        await service.DeactivateAsync(registered.Id);
+        await service.DeactivateAsync(company.Id, registered.Id);
 
         var member = await db.Members.FindAsync(registered.Id);
         Assert.False(member!.IsActive);
@@ -253,14 +253,14 @@ public class MemberServiceTests
         var registered = await service.RegisterAsync(company.Id,
             new RegisterMemberRequest("6900000004", "000000", "A", "B", null, null, null, null, null, null, "App", false, false, false));
 
-        await service.RequestDeletionAsync(registered.Id);
+        await service.RequestDeletionAsync(company.Id, registered.Id);
 
         var member = await db.Members.FindAsync(registered.Id);
         Assert.True(member!.IsPendingDeletion);
         Assert.False(member.IsActive);
         Assert.NotNull(member.DeletionScheduledFor);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.RequestDeletionAsync(registered.Id));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.RequestDeletionAsync(company.Id, registered.Id));
     }
 
     [Fact]
@@ -271,9 +271,9 @@ public class MemberServiceTests
         var service = CreateService(db);
         var registered = await service.RegisterAsync(company.Id,
             new RegisterMemberRequest("6900000005", "000000", "A", "B", null, null, null, null, null, null, "App", false, false, false));
-        await service.RequestDeletionAsync(registered.Id);
+        await service.RequestDeletionAsync(company.Id, registered.Id);
 
-        await service.CancelDeletionAsync(registered.Id);
+        await service.CancelDeletionAsync(company.Id, registered.Id);
 
         var member = await db.Members.FindAsync(registered.Id);
         Assert.True(member!.IsActive);
@@ -290,7 +290,7 @@ public class MemberServiceTests
         var registered = await service.RegisterAsync(company.Id,
             new RegisterMemberRequest("6900000006", "000000", "A", "B", null, null, null, null, null, null, "App", false, false, false));
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CancelDeletionAsync(registered.Id));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CancelDeletionAsync(company.Id, registered.Id));
     }
 
     [Fact]
@@ -303,7 +303,7 @@ public class MemberServiceTests
         await db.SaveChangesAsync();
 
         var service = CreateService(db);
-        await service.HardDeleteAsync(member.Id);
+        await service.HardDeleteAsync(company.Id, member.Id);
 
         Assert.Null(await db.Members.FindAsync(member.Id));
     }
@@ -440,7 +440,7 @@ public class MemberServiceTests
         await db.SaveChangesAsync();
 
         var service = CreateService(db);
-        await service.HardDeleteAsync(member.Id);
+        await service.HardDeleteAsync(company.Id, member.Id);
 
         Assert.Null(await db.Members.FindAsync(member.Id));
         Assert.Empty(await db.Receipts.Where(r => r.Id == receipt.Id).ToListAsync());
@@ -484,7 +484,7 @@ public class MemberServiceTests
             new RegisterMemberRequest("6900000011", "000000", "A", "B", null, null, null, null, null, null,
                 "App", ConsentSms: true, ConsentEmail: true, ConsentViber: true));
 
-        await service.UpdateAsync(registered.Id,
+        await service.UpdateAsync(company.Id, registered.Id,
             new UpdateMemberRequest("A", "B", null, null, null, null, null,
                 ConsentSms: false, ConsentEmail: true, ConsentViber: true));
 
@@ -512,7 +512,7 @@ public class MemberServiceTests
             new RegisterMemberRequest("6900000012", "000000", "A", "B", null, null, null, null, null, null,
                 "App", ConsentSms: true, ConsentEmail: false, ConsentViber: false));
 
-        await service.UpdateAsync(registered.Id,
+        await service.UpdateAsync(company.Id, registered.Id,
             new UpdateMemberRequest("Jane", "Roe", null, null, null, null, null,
                 ConsentSms: true, ConsentEmail: false, ConsentViber: false));
 
@@ -533,7 +533,7 @@ public class MemberServiceTests
             new RegisterMemberRequest("6900000013", "000000", "A", "B", null, null, null, null, null, null,
                 "App", ConsentSms: true, ConsentEmail: false, ConsentViber: false));
 
-        await service.UpdateAsync(registered.Id,
+        await service.UpdateAsync(company.Id, registered.Id,
             new UpdateMemberRequest("A", "B", null, null, null, null, null,
                 ConsentSms: false, ConsentEmail: false, ConsentViber: false));
 
@@ -553,7 +553,7 @@ public class MemberServiceTests
             new RegisterMemberRequest("6900000014", "000000", "A", "B", null, null, null, null, null, null,
                 "App", ConsentSms: true, ConsentEmail: true, ConsentViber: true));
 
-        await service.RequestDeletionAsync(registered.Id);
+        await service.RequestDeletionAsync(company.Id, registered.Id);
 
         var member = await db.Members.FindAsync(registered.Id);
         Assert.False(member!.ConsentSms);
@@ -606,7 +606,7 @@ public class MemberServiceTests
             new RegisterMemberRequest("6900000016", "000000", "A", "B", null, null, null, null, null, null,
                 "App", ConsentSms: true, ConsentEmail: true, ConsentViber: true));
 
-        await service.UpdateAsync(registered.Id,
+        await service.UpdateAsync(company.Id, registered.Id,
             new UpdateMemberRequest("Jane", "Roe", "jane@example.com", null, "Str 1", "Athens", "11111"));
 
         var member = await db.Members.FindAsync(registered.Id);
@@ -636,7 +636,7 @@ public class MemberServiceTests
                 birthDate, "Str 1", "Athens", "11111", null, "App"));
 
         // Simulate the comms-preferences screen: only name/email/consent are sent.
-        await service.UpdateAsync(registered.Id,
+        await service.UpdateAsync(company.Id, registered.Id,
             new UpdateMemberRequest("A", "B", "a@b.com", null, null, null, null,
                 ConsentSms: true, ConsentEmail: false, ConsentViber: false));
 

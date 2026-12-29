@@ -21,7 +21,7 @@ public class StoresController(IStoreService storeService) : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ApiResponse<StoreDto>>> GetById(int companyId, int id)
     {
-        var store = await storeService.GetByIdAsync(id);
+        var store = await storeService.GetByIdAsync(companyId, id);
         if (store is null) return NotFound(ApiResponse<StoreDto>.Fail("StoreNotFound"));
         return Ok(ApiResponse<StoreDto>.Ok(store));
     }
@@ -45,42 +45,42 @@ public class StoresController(IStoreService storeService) : ControllerBase
 
     [HttpDelete("{id:int}")]
     [Authorize(Roles = "PlatformAdmin,Operator")]
-    public async Task<ActionResult<ApiResponse<object>>> Delete(int id)
+    public async Task<ActionResult<ApiResponse<object>>> Delete(int companyId, int id)
     {
-        await storeService.DeleteAsync(id);
+        await storeService.DeleteAsync(companyId, id);
         return Ok(ApiResponse.OkEmpty());
     }
 
     // ── Tax Machines ──────────────────────────────────────────────────────────
 
     [HttpGet("{storeId:int}/stats")]
-    public async Task<ActionResult<ApiResponse<StoreStatsDto>>> GetStats(int storeId)
+    public async Task<ActionResult<ApiResponse<StoreStatsDto>>> GetStats(int companyId, int storeId)
     {
-        var stats = await storeService.GetStatsAsync(storeId);
+        var stats = await storeService.GetStatsAsync(companyId, storeId);
         return Ok(ApiResponse<StoreStatsDto>.Ok(stats));
     }
 
     [HttpGet("{storeId:int}/taxmachines")]
-    public async Task<ActionResult<ApiResponse<IEnumerable<TaxMachineDto>>>> GetTaxMachines(int storeId)
+    public async Task<ActionResult<ApiResponse<IEnumerable<TaxMachineDto>>>> GetTaxMachines(int companyId, int storeId)
     {
-        var result = await storeService.GetTaxMachinesAsync(storeId);
+        var result = await storeService.GetTaxMachinesAsync(companyId, storeId);
         return Ok(ApiResponse<IEnumerable<TaxMachineDto>>.Ok(result));
     }
 
     [HttpPost("{storeId:int}/taxmachines")]
     [Authorize(Roles = "PlatformAdmin,Operator")]
     public async Task<ActionResult<ApiResponse<TaxMachineDto>>> AddTaxMachine(
-        int storeId, CreateTaxMachineRequest request)
+        int companyId, int storeId, CreateTaxMachineRequest request)
     {
-        var tm = await storeService.AddTaxMachineAsync(storeId, request);
+        var tm = await storeService.AddTaxMachineAsync(companyId, storeId, request);
         return Ok(ApiResponse<TaxMachineDto>.Ok(tm));
     }
 
     [HttpDelete("taxmachines/{serialNumber}")]
     [Authorize(Roles = "PlatformAdmin,Operator")]
-    public async Task<ActionResult<ApiResponse<object>>> RemoveTaxMachine(string serialNumber)
+    public async Task<ActionResult<ApiResponse<object>>> RemoveTaxMachine(int companyId, string serialNumber)
     {
-        await storeService.RemoveTaxMachineAsync(serialNumber);
+        await storeService.RemoveTaxMachineAsync(companyId, serialNumber);
         return Ok(ApiResponse.OkEmpty());
     }
 
@@ -96,7 +96,7 @@ public class StoresController(IStoreService storeService) : ControllerBase
     [HttpGet("groups/{groupId:int}")]
     public async Task<ActionResult<ApiResponse<StoreGroupDto>>> GetGroup(int companyId, int groupId)
     {
-        var group = await storeService.GetGroupByIdAsync(groupId);
+        var group = await storeService.GetGroupByIdAsync(companyId, groupId);
         if (group is null) return NotFound(ApiResponse<StoreGroupDto>.Fail("GroupNotFound"));
         return Ok(ApiResponse<StoreGroupDto>.Ok(group));
     }
@@ -121,9 +121,9 @@ public class StoresController(IStoreService storeService) : ControllerBase
 
     [HttpDelete("groups/{groupId:int}")]
     [Authorize(Roles = "PlatformAdmin,Operator")]
-    public async Task<ActionResult<ApiResponse<object>>> DeleteGroup(int groupId)
+    public async Task<ActionResult<ApiResponse<object>>> DeleteGroup(int companyId, int groupId)
     {
-        await storeService.DeleteGroupAsync(groupId);
+        await storeService.DeleteGroupAsync(companyId, groupId);
         return Ok(ApiResponse.OkEmpty());
     }
 
@@ -139,9 +139,9 @@ public class StoresController(IStoreService storeService) : ControllerBase
     [HttpDelete("{storeId:int}/groups/{groupId:int}")]
     [Authorize(Roles = "PlatformAdmin,Operator")]
     public async Task<ActionResult<ApiResponse<object>>> RemoveStoreFromGroup(
-        int storeId, int groupId)
+        int companyId, int storeId, int groupId)
     {
-        await storeService.RemoveStoreFromGroupAsync(storeId, groupId);
+        await storeService.RemoveStoreFromGroupAsync(storeId, groupId, companyId);
         return Ok(ApiResponse.OkEmpty());
     }
 }

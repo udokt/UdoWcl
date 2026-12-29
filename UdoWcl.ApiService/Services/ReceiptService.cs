@@ -315,7 +315,7 @@ public class ReceiptService(AppDbContext db, QrSelector qrSelector, IPointsEngin
                 // already committed its result. Re-read it and replay that outcome
                 // instead of surfacing a generic failure.
                 var winner = await idempotency.GetAsync("ReceiptScan", request.IdempotencyKey);
-                if (winner?.ResponsePayload is not null)
+                if (winner?.ResponsePayload is not null && winner.BelongsTo(companyId))
                 {
                     var cached = JsonSerializer.Deserialize<ApiResponse<ReceiptDto>>(winner.ResponsePayload);
                     db.ReceiptScanAttempts.Add(new ReceiptScanAttempt
@@ -345,20 +345,21 @@ public class ReceiptService(AppDbContext db, QrSelector qrSelector, IPointsEngin
         return (true, null, ToDto(receipt, member.MobileNumber));
     }
 
-    public async Task<IEnumerable<ReceiptDto>> GetByMemberAsync(int memberId)
+    public async Task<IEnumerable<ReceiptDto>> GetByMemberAsync(int companyId, int memberId)
     {
-        var member = await db.Members.FindAsync(memberId);
+        var member = await db.Members.FirstOrDefaultAsync(m => m.Id == memberId && m.CompanyId == companyId);
+        if (member is null) return [];
         return await db.Receipts
             .Where(r => r.MemberId == memberId)
             .Include(r => r.ProductCategory)
             .OrderByDescending(r => r.ReceiptDateTime)
-            .Select(r => ToDto(r, member == null ? null : member.MobileNumber))
+            .Select(r => ToDto(r, member.MobileNumber))
             .ToListAsync();
     }
 
-    public async Task<double> GetBalanceAsync(int memberId)
+    public async Task<double> GetBalanceAsync(int companyId, int memberId)
     {
-        var member = await db.Members.FindAsync(memberId);
+        var member = await db.Members.FirstOrDefaultAsync(m => m.Id == memberId && m.CompanyId == companyId);
         return member?.TotalUsablePoints ?? 0;
     }
 
@@ -481,9 +482,9 @@ public class ReceiptService(AppDbContext db, QrSelector qrSelector, IPointsEngin
     private const int MaxExportRows = 10000;
 
     // Single-sourced filter logic shared by the paged and export paths so they can never drift.
-    private IQueryable<Models.Entities.MemberTransaction> FilteredTransactions(int memberId, string? kind, string? search)
+    private IQueryable<Models.Entities.MemberTransaction> FilteredTransactions(int companyId, int memberId, string? kind, string? search)
     {
-        var query = db.MemberTransactions.Where(t => t.MemberId == memberId);
+        var query = db.MemberTransactions.Where(t => t.MemberId == memberId && t.Member.CompanyId == companyId);
         if (!string.IsNullOrWhiteSpace(kind))
             query = query.Where(t => t.TransactionKind == kind);
         if (!string.IsNullOrWhiteSpace(search))
@@ -519,7 +520,7 @@ public class ReceiptService(AppDbContext db, QrSelector qrSelector, IPointsEngin
     public async Task<PagedResult<TransactionDto>> GetTransactionsAsync(int memberId, int companyId, int page, int pageSize,
         string? kind = null, string? search = null)
     {
-        var filtered = FilteredTransactions(memberId, kind, search);
+        var filtered = FilteredTransactions(companyId, memberId, kind, search);
 
         var totalCount = await filtered.CountAsync();
 
@@ -539,7 +540,7 @@ public class ReceiptService(AppDbContext db, QrSelector qrSelector, IPointsEngin
     public async Task<List<TransactionDto>> ExportTransactionsAsync(int memberId, int companyId,
         string? kind = null, string? search = null)
     {
-        var transactions = await FilteredTransactions(memberId, kind, search)
+        var transactions = await FilteredTransactions(companyId, memberId, kind, search)
             .OrderByDescending(t => t.CreatedAt)
             .Take(MaxExportRows)
             .Select(t => new { t.Id, t.TransactionKind, t.Points, t.Value, t.Notes, t.CreatedAt })

@@ -99,6 +99,9 @@ public class RewardTypesController(AppDbContext db) : ControllerBase
         //            "Members may only submit rewards scoped to their own category."));
         //}
 
+        if (!await CategoryBelongsToCompanyAsync(companyId, req.MemberCategoryId))
+            return BadRequest(ApiResponse<object>.Fail("MemberCategoryNotInCompany"));
+
         var rt = new RewardType
         {
             CompanyId                = companyId,
@@ -136,6 +139,8 @@ public class RewardTypesController(AppDbContext db) : ControllerBase
     {
         var rt = await db.RewardTypes.FirstOrDefaultAsync(r => r.Id == id && r.CompanyId == companyId);
         if (rt is null) return NotFound(ApiResponse<object>.Fail("NotFound"));
+        if (!await CategoryBelongsToCompanyAsync(companyId, req.MemberCategoryId))
+            return BadRequest(ApiResponse<object>.Fail("MemberCategoryNotInCompany"));
 
         rt.Name                    = req.Name;
         rt.Description             = req.Description;
@@ -172,6 +177,9 @@ public class RewardTypesController(AppDbContext db) : ControllerBase
         await db.SaveChangesAsync();
         return NoContent();
     }
+
+    private async Task<bool> CategoryBelongsToCompanyAsync(int companyId, int? categoryId) =>
+        categoryId is null || await db.MemberCategories.AnyAsync(c => c.Id == categoryId && c.CompanyId == companyId);
 
     private static RewardTypeDto Map(RewardType r) =>
         new(r.Id, r.CompanyId, r.Name, r.Description, r.PointsCost, r.Value,

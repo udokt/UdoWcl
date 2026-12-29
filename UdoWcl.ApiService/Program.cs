@@ -243,7 +243,7 @@ try
     });
 
     // MVC controllers
-    builder.Services.AddControllers()
+    builder.Services.AddControllers(o => o.Filters.Add<UdoWcl.ApiService.Infrastructure.CompanyAccessFilter>())
         .AddJsonOptions(o => o.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase);
 
     builder.Services.AddProblemDetails();

@@ -57,6 +57,8 @@ public class SpecialOffersController(
         var validationError = Validate(request);
         if (validationError is not null)
             return BadRequest(ApiResponse<object>.Fail(validationError));
+        if (!await CategoryBelongsToCompanyAsync(companyId, request.MemberCategoryId, ct))
+            return BadRequest(ApiResponse<object>.Fail("MemberCategoryNotInCompany"));
 
         var offer = new SpecialOffer { CompanyId = companyId };
         Apply(offer, request);
@@ -96,6 +98,8 @@ public class SpecialOffersController(
             .FirstOrDefaultAsync(o => o.Id == id && o.CompanyId == companyId, ct);
         if (offer is null)
             return NotFound(ApiResponse<SpecialOfferDto>.Fail("Special offer not found."));
+        if (!await CategoryBelongsToCompanyAsync(companyId, request.MemberCategoryId, ct))
+            return BadRequest(ApiResponse<object>.Fail("MemberCategoryNotInCompany"));
 
         // Editing an offer never alters coupons already issued: they carry their own
         // product/price snapshot, so a live POS ticket keeps the terms it was issued with.
@@ -558,6 +562,9 @@ public class SpecialOffersController(
             return "ValidTo cannot be earlier than ValidFrom.";
         return SpecialOfferRules.ValidateCouponValidHours(r.CouponValidHours);
     }
+
+    private async Task<bool> CategoryBelongsToCompanyAsync(int companyId, int? categoryId, CancellationToken ct) =>
+        categoryId is null || await db.MemberCategories.AnyAsync(c => c.Id == categoryId && c.CompanyId == companyId, ct);
 
     private static void Apply(SpecialOffer offer, SaveSpecialOfferRequest r)
     {

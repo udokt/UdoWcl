@@ -62,6 +62,8 @@ public class RedemptionsController(AppDbContext db, IPointsEngine pointsEngine, 
         var existing = await idempotency.GetAsync("Redemption", req.IdempotencyKey);
         if (existing is not null)
         {
+            if (!existing.BelongsTo(companyId, req.MemberId))
+                return Conflict(ApiResponse<object>.Fail("ConcurrentDuplicateKey"));
             var payload = JsonSerializer.Deserialize<ApiResponse<RedemptionDto>>(existing.ResponsePayload ?? string.Empty);
             return StatusCode(existing.ResponseStatusCode, payload);
         }
@@ -125,6 +127,8 @@ public class RedemptionsController(AppDbContext db, IPointsEngine pointsEngine, 
         var existing = await idempotency.GetAsync("Redemption", req.IdempotencyKey);
         if (existing is not null)
         {
+            if (!existing.BelongsTo(companyId, isMember ? this.GetJwtMemberId() : null))
+                return Conflict(ApiResponse<object>.Fail("ConcurrentDuplicateKey"));
             var payload = JsonSerializer.Deserialize<ApiResponse<RedemptionDto>>(existing.ResponsePayload ?? string.Empty);
             return StatusCode(existing.ResponseStatusCode, payload);
         }
@@ -196,6 +200,9 @@ public class RedemptionsController(AppDbContext db, IPointsEngine pointsEngine, 
         if (redemption is null) return NotFound();
         if (redemption.CouponCode is null)
             return BadRequest(ApiResponse<object>.Fail("NoCouponCode"));
+
+        if (req.StoreId is { } storeId && !await db.Stores.AnyAsync(s => s.Id == storeId && s.CompanyId == companyId))
+            return BadRequest(ApiResponse<object>.Fail("StoreNotInCompany"));
 
         // Update StoreId if supplied
         if (req.StoreId.HasValue)

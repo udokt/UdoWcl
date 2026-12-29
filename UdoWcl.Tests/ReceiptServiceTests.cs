@@ -125,7 +125,7 @@ public class ReceiptServiceTests
         var (_, member) = await SeedAsync(db, startingPoints: 42);
         var service = CreateService(db);
 
-        var balance = await service.GetBalanceAsync(member.Id);
+        var balance = await service.GetBalanceAsync(member.CompanyId, member.Id);
 
         Assert.Equal(42, balance);
     }
@@ -227,7 +227,7 @@ public class ReceiptServiceTests
         var (_, member) = await SeedAsync(db);
         var service = CreateService(db);
 
-        var receipts = await service.GetByMemberAsync(member.Id);
+        var receipts = await service.GetByMemberAsync(member.CompanyId, member.Id);
 
         Assert.Empty(receipts);
     }

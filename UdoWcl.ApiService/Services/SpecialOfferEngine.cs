@@ -633,7 +633,7 @@ public class SpecialOfferEngine(AppDbContext db, IIdempotencyService idempotency
                 // A concurrent request with the same idempotency key already committed;
                 // replay its outcome rather than surfacing a generic failure.
                 var winner = await idempotency.GetAsync(IdempotencyScope, request.IdempotencyKey);
-                if (winner?.ResponsePayload is not null)
+                if (winner?.ResponsePayload is not null && winner.BelongsTo(companyId))
                 {
                     var cached = JsonSerializer.Deserialize<SpecialOfferCouponDto>(winner.ResponsePayload);
                     return ((cached is not null, cached is null ? "ConcurrentDuplicateKey" : null, cached), false);

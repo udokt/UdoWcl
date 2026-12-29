@@ -14,6 +14,9 @@ public class ProfileTokenService(
 {
     public async Task<Guid> CreateAndSendAsync(int memberId, int companyId)
     {
+        var member = await db.Members.FirstOrDefaultAsync(m => m.Id == memberId && m.CompanyId == companyId)
+            ?? throw new KeyNotFoundException($"Member {memberId} not found");
+
         // Deactivate any previous unused tokens for this member
         var old = await db.MemberProfileTokens
             .Where(t => t.MemberId == memberId && !t.IsUsed)
@@ -28,9 +31,6 @@ public class ProfileTokenService(
         };
         db.MemberProfileTokens.Add(token);
         await db.SaveChangesAsync();
-
-        var member  = await db.Members.FindAsync(memberId);
-        if (member is null) return token.Token;
 
         var webBase = configuration["WebBaseUrl"]?.TrimEnd('/')
             ?? throw new InvalidOperationException("WebBaseUrl is not configured");

@@ -107,6 +107,8 @@ public class CampaignService(
             var replay = await idempotency.GetAsync("Campaign", request.IdempotencyKey!);
             if (replay is not null)
             {
+                if (!replay.BelongsTo(companyId))
+                    throw new InvalidOperationException("ConcurrentDuplicateKey");
                 var replayed = JsonSerializer.Deserialize<CampaignDto>(replay.ResponsePayload ?? string.Empty);
                 if (replayed is not null)
                     return replayed;
@@ -186,7 +188,7 @@ public class CampaignService(
                 if (msg.Contains("duplicate key") || msg.Contains("23505"))
                 {
                     var winner = await idempotency.GetAsync("Campaign", request.IdempotencyKey!);
-                    var replayed = winner is null
+                    var replayed = winner is null || !winner.BelongsTo(companyId)
                         ? null
                         : JsonSerializer.Deserialize<CampaignDto>(winner.ResponsePayload ?? string.Empty);
                     if (replayed is not null)

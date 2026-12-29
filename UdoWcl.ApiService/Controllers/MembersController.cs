@@ -42,30 +42,32 @@ public class MembersController(
         return Ok(ApiResponse<PagedResult<MemberSummaryDto>>.Ok(result));
     }
 
-    /// <summary>Get member detail by physical card number.</summary>
+    /// <summary>Get member detail by physical card number. Members can only find themselves; anything else is 403, so numbers can't be probed.</summary>
     [HttpGet("by-card/{cardNumber}")]
     public async Task<ActionResult<ApiResponse<MemberDetailDto>>> GetByCard(int companyId, string cardNumber)
     {
         var member = await memberService.GetByCardAsync(companyId, cardNumber);
+        if (this.IsMemberOnly() && this.ForbidIfNotOwnMember(member?.Id ?? 0) is { } forbidden) return forbidden;
         if (member is null) return NotFound(ApiResponse<MemberDetailDto>.Fail("MemberNotFound"));
         return Ok(ApiResponse<MemberDetailDto>.Ok(member));
     }
 
-    /// <summary>Get member detail by mobile number.</summary>
+    /// <summary>Get member detail by mobile number. Members can only find themselves; anything else is 403, so numbers can't be probed.</summary>
     [HttpGet("by-mobile/{mobileNumber}")]
     public async Task<ActionResult<ApiResponse<MemberDetailDto>>> GetByMobile(int companyId, string mobileNumber)
     {
         var member = await memberService.GetByMobileAsync(companyId, mobileNumber);
+        if (this.IsMemberOnly() && this.ForbidIfNotOwnMember(member?.Id ?? 0) is { } forbidden) return forbidden;
         if (member is null) return NotFound(ApiResponse<MemberDetailDto>.Fail("MemberNotFound"));
         return Ok(ApiResponse<MemberDetailDto>.Ok(member));
     }
 
     /// <summary>Get member detail by id.</summary>
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<ApiResponse<MemberDetailDto>>> GetById(int id)
+    public async Task<ActionResult<ApiResponse<MemberDetailDto>>> GetById(int companyId, int id)
     {
         if (this.ForbidIfNotOwnMember(id) is { } forbidden) return forbidden;
-        var member = await memberService.GetByIdAsync(id);
+        var member = await memberService.GetByIdAsync(companyId, id);
         if (member is null) return NotFound(ApiResponse<MemberDetailDto>.Fail("MemberNotFound"));
         return Ok(ApiResponse<MemberDetailDto>.Ok(member));
     }
@@ -110,12 +112,12 @@ public class MembersController(
 
     /// <summary>Update member profile.</summary>
     [HttpPut("{id:int}")]
-    public async Task<ActionResult<ApiResponse<object>>> Update(int id, UpdateMemberRequest request)
+    public async Task<ActionResult<ApiResponse<object>>> Update(int companyId, int id, UpdateMemberRequest request)
     {
         if (this.ForbidIfNotOwnMember(id) is { } forbidden) return forbidden;
         try
         {
-            await memberService.UpdateAsync(id, request);
+            await memberService.UpdateAsync(companyId, id, request);
             return Ok(ApiResponse.OkEmpty());
         }
         catch (KeyNotFoundException)
@@ -167,21 +169,21 @@ public class MembersController(
 
     /// <summary>Deactivate a member.</summary>
     [HttpDelete("{id:int}")]
-    public async Task<ActionResult<ApiResponse<object>>> Deactivate(int id)
+    public async Task<ActionResult<ApiResponse<object>>> Deactivate(int companyId, int id)
     {
         if (this.ForbidIfNotOwnMember(id) is { } forbidden) return forbidden;
-        await memberService.DeactivateAsync(id);
+        await memberService.DeactivateAsync(companyId, id);
         return Ok(ApiResponse.OkEmpty());
     }
 
     /// <summary>Hard-delete a member and all related data immediately (GDPR erasure, PlatformAdmin / Operator only).</summary>
     [HttpDelete("{id:int}/hard")]
     [Authorize(Roles = "PlatformAdmin,Operator")]
-    public async Task<ActionResult<ApiResponse<object>>> HardDelete(int id)
+    public async Task<ActionResult<ApiResponse<object>>> HardDelete(int companyId, int id)
     {
         try
         {
-            await memberService.HardDeleteAsync(id);
+            await memberService.HardDeleteAsync(companyId, id);
             return Ok(ApiResponse.OkEmpty());
         }
         catch (KeyNotFoundException)
@@ -194,20 +196,20 @@ public class MembersController(
     [HttpPut("{id:int}/limit-override")]
     [Authorize(Roles = "PlatformAdmin,Operator")]
     public async Task<ActionResult<ApiResponse<object>>> PatchLimitOverride(
-        int id, [FromBody] PatchMemberLimitOverrideRequest req)
+        int companyId, int id, [FromBody] PatchMemberLimitOverrideRequest req)
     {
-        await memberService.PatchLimitOverrideAsync(id, req.BypassDailyReceiptLimit);
+        await memberService.PatchLimitOverrideAsync(companyId, id, req.BypassDailyReceiptLimit);
         return Ok(ApiResponse.OkEmpty());
     }
 
     /// <summary>Request account deletion — disables account, starts 20-day grace period, sends Greek confirmation email.</summary>
     [HttpPost("{id:int}/request-deletion")]
-    public async Task<ActionResult<ApiResponse<object>>> RequestDeletion(int id)
+    public async Task<ActionResult<ApiResponse<object>>> RequestDeletion(int companyId, int id)
     {
         if (this.ForbidIfNotOwnMember(id) is { } forbidden) return forbidden;
         try
         {
-            await memberService.RequestDeletionAsync(id);
+            await memberService.RequestDeletionAsync(companyId, id);
             return Ok(ApiResponse.OkEmpty());
         }
         catch (KeyNotFoundException)
@@ -223,11 +225,11 @@ public class MembersController(
     /// <summary>Cancel a pending deletion request
     [HttpDelete("{id:int}/request-deletion")]
     [Authorize(Roles = "PlatformAdmin,Operator")]
-    public async Task<ActionResult<ApiResponse<object>>> CancelDeletion(int id)
+    public async Task<ActionResult<ApiResponse<object>>> CancelDeletion(int companyId, int id)
     {
         try
         {
-            await memberService.CancelDeletionAsync(id);
+            await memberService.CancelDeletionAsync(companyId, id);
             return Ok(ApiResponse.OkEmpty());
         }
         catch (KeyNotFoundException)

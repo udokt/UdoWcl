@@ -35,12 +35,12 @@ public class MemberService(
         return m is null ? null : ToDetail(m);
     }
 
-    public async Task<MemberDetailDto?> GetByIdAsync(int id)
+    public async Task<MemberDetailDto?> GetByIdAsync(int companyId, int id)
     {
         var m = await db.Members
             .Include(x => x.Category)
             .Include(x => x.RegStore)
-            .FirstOrDefaultAsync(x => x.Id == id);
+            .FirstOrDefaultAsync(x => x.Id == id && x.CompanyId == companyId);
         return m is null ? null : ToDetail(m);
     }
 
@@ -139,6 +139,10 @@ public class MemberService(
         if (exists)
             throw new InvalidOperationException("MobileAlreadyRegistered");
 
+        if (req.RegStoreId is { } regStoreId
+            && !await db.Stores.AnyAsync(s => s.Id == regStoreId && s.CompanyId == companyId))
+            throw new InvalidOperationException("StoreNotInCompany");
+
         var member = new Member
         {
             CompanyId = companyId,
@@ -200,10 +204,13 @@ public class MemberService(
         return ToDetail(member);
     }
 
-    public async Task UpdateAsync(int id, UpdateMemberRequest req)
-    {
-        var m = await db.Members.FindAsync(id)
+    private async Task<Member> GetOwnedMemberAsync(int companyId, int id) =>
+        await db.Members.FirstOrDefaultAsync(m => m.Id == id && m.CompanyId == companyId)
             ?? throw new KeyNotFoundException($"Member {id} not found");
+
+    public async Task UpdateAsync(int companyId, int id, UpdateMemberRequest req)
+    {
+        var m = await GetOwnedMemberAsync(companyId, id);
         m.FirstName = req.FirstName;
         m.LastName = req.LastName;
         m.Email = req.Email;
@@ -287,26 +294,23 @@ public class MemberService(
         return trimmed;
     }
 
-    public async Task DeactivateAsync(int id)
+    public async Task DeactivateAsync(int companyId, int id)
     {
-        var m = await db.Members.FindAsync(id)
-            ?? throw new KeyNotFoundException($"Member {id} not found");
+        var m = await GetOwnedMemberAsync(companyId, id);
         m.IsActive = false;
         await db.SaveChangesAsync();
     }
 
-    public async Task PatchLimitOverrideAsync(int id, bool bypass)
+    public async Task PatchLimitOverrideAsync(int companyId, int id, bool bypass)
     {
-        var m = await db.Members.FindAsync(id)
-            ?? throw new KeyNotFoundException($"Member {id} not found");
+        var m = await GetOwnedMemberAsync(companyId, id);
         m.BypassDailyReceiptLimit = bypass;
         await db.SaveChangesAsync();
     }
 
-    public async Task RequestDeletionAsync(int id)
+    public async Task RequestDeletionAsync(int companyId, int id)
     {
-        var m = await db.Members.FindAsync(id)
-            ?? throw new KeyNotFoundException($"Member {id} not found");
+        var m = await GetOwnedMemberAsync(companyId, id);
 
         if (m.IsPendingDeletion)
             throw new InvalidOperationException("AlreadyPendingDeletion");
@@ -356,10 +360,9 @@ public class MemberService(
         }
     }
 
-    public async Task CancelDeletionAsync(int id)
+    public async Task CancelDeletionAsync(int companyId, int id)
     {
-        var m = await db.Members.FindAsync(id)
-            ?? throw new KeyNotFoundException($"Member {id} not found");
+        var m = await GetOwnedMemberAsync(companyId, id);
 
         if (!m.IsPendingDeletion)
             throw new InvalidOperationException("NotPendingDeletion");
@@ -371,9 +374,9 @@ public class MemberService(
         await db.SaveChangesAsync();
     }
 
-    public async Task HardDeleteAsync(int id)
+    public async Task HardDeleteAsync(int companyId, int id)
     {
-        var exists = await db.Members.AnyAsync(m => m.Id == id);
+        var exists = await db.Members.AnyAsync(m => m.Id == id && m.CompanyId == companyId);
         if (!exists)
             throw new KeyNotFoundException($"Member {id} not found");
 

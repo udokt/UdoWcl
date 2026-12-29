@@ -22,6 +22,8 @@ public class ReceiptsController(IReceiptService receiptService, IIdempotencyServ
         var existing = await idempotency.GetAsync("ReceiptScan", request.IdempotencyKey);
         if (existing is not null)
         {
+            if (!existing.BelongsTo(companyId))
+                return Conflict(ApiResponse<ReceiptDto>.Fail("ConcurrentDuplicateKey"));
             var payload = JsonSerializer.Deserialize<ApiResponse<ReceiptDto>>(existing.ResponsePayload ?? string.Empty);
             return StatusCode(existing.ResponseStatusCode, payload);
         }
@@ -34,10 +36,10 @@ public class ReceiptsController(IReceiptService receiptService, IIdempotencyServ
 
     /// <summary>Get all receipts for a member.</summary>
     [HttpGet("member/{memberId:int}")]
-    public async Task<ActionResult<ApiResponse<IEnumerable<ReceiptDto>>>> GetByMember(int memberId)
+    public async Task<ActionResult<ApiResponse<IEnumerable<ReceiptDto>>>> GetByMember(int companyId, int memberId)
     {
         if (this.ForbidIfNotOwnMember(memberId) is { } forbidden) return forbidden;
-        var result = await receiptService.GetByMemberAsync(memberId);
+        var result = await receiptService.GetByMemberAsync(companyId, memberId);
         return Ok(ApiResponse<IEnumerable<ReceiptDto>>.Ok(result));
     }
 
@@ -82,10 +84,10 @@ public class ReceiptsController(IReceiptService receiptService, IIdempotencyServ
         return Ok(ApiResponse<ReceiptBrowseResult>.Ok(result));
     }
     [HttpGet("member/{memberId:int}/balance")]
-    public async Task<ActionResult<ApiResponse<double>>> GetBalance(int memberId)
+    public async Task<ActionResult<ApiResponse<double>>> GetBalance(int companyId, int memberId)
     {
         if (this.ForbidIfNotOwnMember(memberId) is { } forbidden) return forbidden;
-        var balance = await receiptService.GetBalanceAsync(memberId);
+        var balance = await receiptService.GetBalanceAsync(companyId, memberId);
         return Ok(ApiResponse<double>.Ok(balance));
     }
 

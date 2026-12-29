@@ -43,6 +43,11 @@ namespace UdoWcl.ApiService.Middleware
                     errorCode = "UpdateFailed";
                     logger?.LogError(ex, "Database update error");
                     break;
+                case KeyNotFoundException:
+                    status = StatusCodes.Status404NotFound;
+                    errorCode = "NotFound";
+                    logger?.LogWarning(ex, "Record not found: {Message}", ex.Message);
+                    break;
                 case InvalidOperationException ioe:
                     status = StatusCodes.Status400BadRequest;
                     errorCode = ioe.Message ?? "Invalid operation";

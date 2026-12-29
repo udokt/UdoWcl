@@ -17,7 +17,7 @@ public interface IMemberService
 {
     Task<MemberDetailDto?> GetByMobileAsync(int companyId, string mobileNumber);
     Task<MemberDetailDto?> GetByCardAsync(int companyId, string cardNumber);
-    Task<MemberDetailDto?> GetByIdAsync(int id);
+    Task<MemberDetailDto?> GetByIdAsync(int companyId, int id);
     /// <param name="sort">
     /// <c>newest</c> (default), <c>points</c> (most usable points first) or <c>name</c> (A-Z, unnamed members last).
     /// Unknown values fall back to <c>newest</c>.
@@ -27,51 +27,51 @@ public interface IMemberService
         string? category = null, int page = 1, int pageSize = 50, CancellationToken ct = default,
         int? storeId = null, int? purchasedStoreId = null, string? sort = null);
     Task<MemberDetailDto> RegisterAsync(int companyId, RegisterMemberRequest request);
-    Task UpdateAsync(int id, UpdateMemberRequest request);
+    Task UpdateAsync(int companyId, int id, UpdateMemberRequest request);
     /// <summary>
     /// Operator/PlatformAdmin update of physical card and address. The member must belong to
     /// <paramref name="companyId"/>. Null fields are left unchanged; empty string clears.
     /// Does not touch the system-generated e-card.
     /// </summary>
     Task UpdateCardAddressAsync(int companyId, int id, UpdateMemberCardAddressRequest request);
-    Task DeactivateAsync(int id);
-    Task PatchLimitOverrideAsync(int id, bool bypass);
+    Task DeactivateAsync(int companyId, int id);
+    Task PatchLimitOverrideAsync(int companyId, int id, bool bypass);
     /// <summary>Disable account, mark pending deletion (20-day grace), revoke marketing consent, send Greek confirmation email.</summary>
-    Task RequestDeletionAsync(int id);
+    Task RequestDeletionAsync(int companyId, int id);
     /// <summary>Operator cancels a pending deletion: re-enables the account and clears deletion flags.</summary>
-    Task CancelDeletionAsync(int id);
+    Task CancelDeletionAsync(int companyId, int id);
     /// <summary>Immediately and permanently remove a member and all related data (GDPR hard delete).</summary>
-    Task HardDeleteAsync(int id);
+    Task HardDeleteAsync(int companyId, int id);
 }
 
 public interface IStoreService
 {
     Task<IEnumerable<StoreDto>> GetByCompanyAsync(int companyId);
-    Task<StoreDto?> GetByIdAsync(int id);
+    Task<StoreDto?> GetByIdAsync(int companyId, int id);
     Task<StoreDto> CreateAsync(int companyId, CreateStoreRequest request);
     Task UpdateAsync(int companyId, int id, CreateStoreRequest request);
-    Task DeleteAsync(int id);
-    Task<IEnumerable<TaxMachineDto>> GetTaxMachinesAsync(int storeId);
-    Task<TaxMachineDto> AddTaxMachineAsync(int storeId, CreateTaxMachineRequest request);
-    Task RemoveTaxMachineAsync(string serialNumber);
-    Task<StoreStatsDto> GetStatsAsync(int storeId);
+    Task DeleteAsync(int companyId, int id);
+    Task<IEnumerable<TaxMachineDto>> GetTaxMachinesAsync(int companyId, int storeId);
+    Task<TaxMachineDto> AddTaxMachineAsync(int companyId, int storeId, CreateTaxMachineRequest request);
+    Task RemoveTaxMachineAsync(int companyId, string serialNumber);
+    Task<StoreStatsDto> GetStatsAsync(int companyId, int storeId);
 
     // Store Groups
     Task<IEnumerable<StoreGroupDto>> GetGroupsAsync(int companyId);
-    Task<StoreGroupDto?> GetGroupByIdAsync(int groupId);
+    Task<StoreGroupDto?> GetGroupByIdAsync(int companyId, int groupId);
     Task<StoreGroupDto> CreateGroupAsync(int companyId, CreateStoreGroupRequest request);
     Task UpdateGroupAsync(int companyId, int groupId, UpdateStoreGroupRequest request);
-    Task DeleteGroupAsync(int groupId);
+    Task DeleteGroupAsync(int companyId, int groupId);
     Task AddStoreToGroupAsync(int storeId, int groupId, int companyId);
-    Task RemoveStoreFromGroupAsync(int storeId, int groupId);
+    Task RemoveStoreFromGroupAsync(int storeId, int groupId, int companyId);
 }
 
 public interface IReceiptService
 {
     Task<(bool success, string? error, ReceiptDto? receipt)> ScanAsync(
         int companyId, ScanReceiptRequest request, string scannedBy = "Operator");
-    Task<IEnumerable<ReceiptDto>> GetByMemberAsync(int memberId);
-    Task<double> GetBalanceAsync(int memberId);
+    Task<IEnumerable<ReceiptDto>> GetByMemberAsync(int companyId, int memberId);
+    Task<double> GetBalanceAsync(int companyId, int memberId);
     Task<PagedResult<TransactionDto>> GetTransactionsAsync(int memberId, int companyId, int page, int pageSize,
         string? kind = null, string? search = null);
     Task<List<TransactionDto>> ExportTransactionsAsync(int memberId, int companyId,

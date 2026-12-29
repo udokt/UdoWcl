@@ -40,6 +40,8 @@ public class PointsRulesController(AppDbContext db) : ControllerBase
         var excludedIds = NormalizeStoreIds(req.ExcludedStoreIds);
         if (excludedIds is not null && !await StoresBelongToCompanyAsync(companyId, excludedIds))
             return BadRequest(ApiResponse<object>.Fail("StoreNotInCompany"));
+        if (await FindForeignReferenceAsync(companyId, req) is { } createError)
+            return BadRequest(ApiResponse<object>.Fail(createError));
 
         var rule = new PointsRule
         {
@@ -94,8 +96,10 @@ public class PointsRulesController(AppDbContext db) : ControllerBase
         var excludedIds = NormalizeStoreIds(req.ExcludedStoreIds);
         if (excludedIds is not null && !await StoresBelongToCompanyAsync(companyId, excludedIds))
             return BadRequest(ApiResponse<object>.Fail("StoreNotInCompany"));
+        if (await FindForeignReferenceAsync(companyId, req) is { } updateError)
+            return BadRequest(ApiResponse<object>.Fail(updateError));
 
-        rule.Name               = req.Name;
+        rule.Name = req.Name;
         rule.Description        = req.Description;
         rule.TriggerType        = req.TriggerType;
         rule.ProductCategoryId  = req.ProductCategoryId;
@@ -186,6 +190,21 @@ public class PointsRulesController(AppDbContext db) : ControllerBase
 
     private static List<int>? NormalizeStoreIds(List<int>? ids) =>
         ids?.Distinct().ToList();
+
+    /// <summary>Error code when the rule points at another company's tier, product category or scheme; otherwise null.</summary>
+    private async Task<string?> FindForeignReferenceAsync(int companyId, SavePointsRuleRequest req)
+    {
+        if (req.MemberCategoryId is { } tierId
+            && !await db.MemberCategories.AnyAsync(c => c.Id == tierId && c.CompanyId == companyId))
+            return "MemberCategoryNotInCompany";
+        if (req.ProductCategoryId is { } productCategoryId
+            && !await db.ProductCategories.AnyAsync(c => c.Id == productCategoryId && c.CompanyId == companyId))
+            return "ProductCategoryNotInCompany";
+        if (req.SchemeId is { } schemeId
+            && !await db.RewardSchemes.AnyAsync(s => s.Id == schemeId && s.CompanyId == companyId))
+            return "SchemeNotInCompany";
+        return null;
+    }
 
     private async Task<bool> StoresBelongToCompanyAsync(int companyId, List<int> storeIds)
     {

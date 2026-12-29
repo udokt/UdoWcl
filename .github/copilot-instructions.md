@@ -105,6 +105,12 @@ The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the 
 - **PlatformAdmin** — sees all companies; no `CompanyId` claim
 - **Operator** — scoped to one company; `companyId` in JWT claim
 - **Member** — OTP-based, separate token, not `AppUser`
+- **Company isolation has two layers; every endpoint needs both.**
+  1. `CompanyAccessFilter` (`ApiService/Infrastructure/`, global) returns 403 when the token's company isn't the `{companyId}` in the route. New controllers are covered automatically, so always name the route value and the parameter `companyId`. Only `[AllowAnonymous]` endpoints are skipped.
+  2. The filter can't see record IDs. Every query must also match the company (`x.Id == id && x.CompanyId == companyId`, never `FindAsync(id)` alone), and every ID in a request body (store, tier, scheme, product category) must be checked against the company → `...NotInCompany`. Another company's record answers exactly like a missing one (404).
+- Idempotency keys are unique across companies: check `IdempotencyKey.BelongsTo(companyId, memberId)` before replaying a stored response.
+- Members may only read their own record (`ForbidIfNotOwnMember`), including lookups by mobile or card number.
+- `CompanyIsolationTests` enforces these rules; add a case there for each new entity.
 - `JwtAuthStateProvider` in Blazor reads token from `localStorage` via `udowclAuth.getToken()`
 - Pages must call `await AuthProvider.GetTokenAsync()` then `ApiClient.SetToken(token)` in `OnAfterRenderAsync`
 - **OTP Verification** — enforce mobile/member OTP verification server-side (atomic check-and-consume) at the point of consequential actions (login, registration). Never trust a client-side 'verify then separately call' flow, as the second call can silently skip validation.
@@ -146,14 +152,14 @@ The user maintains two copies of the code: UdoCl (one customer) and UdoWcl (the 
 - **Blind spot:** `ExecuteUpdate`/`ExecuteDelete` bypass the change tracker and are invisible to the interceptor. GDPR purges (`DeletionPurgeJob`) and the fuel-code cleanup in `PointsRulesController` use those APIs — they need explicit audit writes if evidence is required.
 - Audit rows are added inside the same `SaveChanges`, so they commit atomically with the change. Interceptor failures are logged and swallowed — auditing must never block a legitimate config edit.
 - **Personal-data exports are audited explicitly.** `SpecialOfferReportService.ExportCouponsAsync` writes an `AuditLog` row (`Action = "Export"`, `EntityName = "SpecialOfferCoupon"`, filter + row count in `NewValues`) because the interceptor does not see inserts. Exports over 10,000 rows are refused, never truncated.
+- **Removing a product name is audited explicitly** (`Action = "RemoveName"`, `EntityName = "CompanyProduct"`) with the id only. Do not add `CompanyProduct` to `AuditedEntities`: the audit row would keep the name being removed.
+
 
 ## Special-Offer Monitoring
 - **All special-offer metrics are defined only in `SpecialOfferReportService`** (`ApiService/Services/`). Pages — and any future AI/MCP tool — display its figures; never recompute take-up, stock or status elsewhere. Endpoints: `GET special-offers/report`, `GET special-offers/{id}/report`, `GET special-offers/coupons/search`, `POST special-offers/coupons/export` (all `OperatorPolicy`, company-scoped).
 - Report ranges are **Europe/Athens calendar dates** (`DateOnly`, inclusive, max 366 days, default last 30 days); daily buckets use `ReceiptTime.GetAthensDate`.
 - *Issued*/outcome counts describe coupons **issued** in the range; *Used*/cash/unique members describe coupons **used** in the range — so Used can exceed Issued. Take-up = used ÷ (used + expired), excluding open, `SiblingUsed` and voided coupons; hidden below 10 outcomes. An `Issued` coupon past `ExpiresAt` or the offer's `ValidTo` is reported as expired (matches `SpecialOfferCouponExpiryJob`). Cash uses `CashPriceSnapshot`.
 - Low stock = an active participating store with ≤ 5 left. Days of cover uses the last 14 days' pace and needs ≥ 5 uses.
-- **Removing a product name is audited explicitly** (`Action = "RemoveName"`, `EntityName = "CompanyProduct"`) with the id only. Do not add `CompanyProduct` to `AuditedEntities`: the audit row would keep the name being removed.
-
 - **Coupon expiry is snapshotted at issue:** `ExpiresAt = min(ValidTo, IssuedAt + CouponValidHours)` (`SpecialOfferEngine.CouponExpiry`). `CouponValidHours` is set on the package (copied to options like the rest of the shared rule) or on a standalone offer; changing it never alters issued coupons. Expired coupons free stock and the member's station cycle immediately — `SpecialOfferCouponExpiryJob` only relabels status.
 - Operators see full member names and mobile numbers. Hard-deleting a member cascades away their coupons, so historical totals can decrease (accepted; footnoted in the UI).
 
@@ -236,14 +242,14 @@ UdoWcl.ApiService/
   Services/     CompanyService, StoreService, ReceiptService, AuthService, MemberService, PointsEngine,
 				SpecialOfferEngine, SpecialOfferReportService, CampaignService, PromotionService, BannedVatService, ProfileTokenService,
 				LegalDocumentService, FaqService, IdempotencyService, EasySmsService, SmtpEmailSender,
+				ReceiptFuelClassifier, ReceiptLineCapture, ReceiptLineService, ProductNameNormalizer,
+
 				Qivos/QivosService, Qivos/QivosMigrationService
   DTOs/         Dtos.cs (main), SpecialOfferReportDtos.cs, QivosDtos.cs (legacy migration), FaqDtos.cs
   EngineNo9/    QrSelector, ProviderAade, ProviderEpsilon, ProviderEskap, ProviderS1, ReceiptDocumentTypes, ScanResult
   Jobs/         BirthdayPointsJob, PointsExpiryJob, DeletionPurgeJob, AadeRetryJob, CampaignEmailJob,
 				CampaignDispatchJob, CampaignAttributionJob, SmsDeliveryReportJob,
 				SpecialOfferCouponExpiryJob, ReceiptLineRetentionJob, SmsHealthMonitorJob (Hangfire recurring jobs)
-				ReceiptFuelClassifier, ReceiptLineCapture, ReceiptLineService, ProductNameNormalizer,
-
 				SmsHealthMonitorJob emails `Alerts:Emails` (appsettings.json; blank in Development) when EasySMS is
 				down, accepts but never delivers, or is below `Alerts:SmsLowBalance`; state in `SystemAlertState`
   Middleware/   GlobalExceptionHandler.cs — maps DbUpdateConcurrencyException→409, DbUpdateException→409, else→500, via ApiResponse<T>

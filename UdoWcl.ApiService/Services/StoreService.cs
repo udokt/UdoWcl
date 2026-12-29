@@ -15,12 +15,12 @@ public class StoreService(AppDbContext db) : IStoreService
             .Select(s => ToDto(s))
             .ToListAsync();
 
-    public async Task<StoreDto?> GetByIdAsync(int id)
+    public async Task<StoreDto?> GetByIdAsync(int companyId, int id)
     {
         var s = await db.Stores
             .Include(s => s.StoreStoreGroups)
                 .ThenInclude(sg => sg.StoreGroup)
-            .FirstOrDefaultAsync(s => s.Id == id);
+            .FirstOrDefaultAsync(s => s.Id == id && s.CompanyId == companyId);
         return s is null ? null : ToDto(s);
     }
 
@@ -68,24 +68,24 @@ public class StoreService(AppDbContext db) : IStoreService
         await db.SaveChangesAsync();
     }
 
-    public async Task DeleteAsync(int id)
+    public async Task DeleteAsync(int companyId, int id)
     {
-        var store = await db.Stores.FindAsync(id)
+        var store = await db.Stores.FirstOrDefaultAsync(s => s.Id == id && s.CompanyId == companyId)
             ?? throw new KeyNotFoundException($"Store {id} not found");
         db.Stores.Remove(store);
         await db.SaveChangesAsync();
     }
 
-    public async Task<IEnumerable<TaxMachineDto>> GetTaxMachinesAsync(int storeId) =>
+    public async Task<IEnumerable<TaxMachineDto>> GetTaxMachinesAsync(int companyId, int storeId) =>
         await db.TaxMachines
-            .Where(t => t.StoreId == storeId)
+            .Where(t => t.StoreId == storeId && t.Store.CompanyId == companyId)
             .Include(t => t.Store)
             .Select(t => new TaxMachineDto(t.SerialNumber, t.StoreId, t.Store.BusinessName, t.IsActive))
             .ToListAsync();
 
-    public async Task<TaxMachineDto> AddTaxMachineAsync(int storeId, CreateTaxMachineRequest req)
+    public async Task<TaxMachineDto> AddTaxMachineAsync(int companyId, int storeId, CreateTaxMachineRequest req)
     {
-        var store = await db.Stores.FindAsync(storeId)
+        var store = await db.Stores.FirstOrDefaultAsync(s => s.Id == storeId && s.CompanyId == companyId)
             ?? throw new KeyNotFoundException($"Store {storeId} not found");
         var tm = new TaxMachine { SerialNumber = req.SerialNumber, StoreId = storeId };
         db.TaxMachines.Add(tm);
@@ -93,16 +93,20 @@ public class StoreService(AppDbContext db) : IStoreService
         return new TaxMachineDto(tm.SerialNumber, storeId, store.BusinessName, tm.IsActive);
     }
 
-    public async Task RemoveTaxMachineAsync(string serialNumber)
+    public async Task RemoveTaxMachineAsync(int companyId, string serialNumber)
     {
-        var tm = await db.TaxMachines.FindAsync(serialNumber)
+        var tm = await db.TaxMachines
+            .FirstOrDefaultAsync(t => t.SerialNumber == serialNumber && t.Store.CompanyId == companyId)
             ?? throw new KeyNotFoundException($"Tax machine {serialNumber} not found");
         db.TaxMachines.Remove(tm);
         await db.SaveChangesAsync();
     }
 
-    public async Task<StoreStatsDto> GetStatsAsync(int storeId)
+    public async Task<StoreStatsDto> GetStatsAsync(int companyId, int storeId)
     {
+        if (!await db.Stores.AnyAsync(s => s.Id == storeId && s.CompanyId == companyId))
+            throw new KeyNotFoundException($"Store {storeId} not found");
+
         var serials = await db.TaxMachines
             .Where(t => t.StoreId == storeId)
             .Select(t => t.SerialNumber)
@@ -154,11 +158,11 @@ public class StoreService(AppDbContext db) : IStoreService
             ))
             .ToListAsync();
 
-    public async Task<StoreGroupDto?> GetGroupByIdAsync(int groupId)
+    public async Task<StoreGroupDto?> GetGroupByIdAsync(int companyId, int groupId)
     {
         var group = await db.StoreGroups
             .Include(g => g.StoreStoreGroups)
-            .FirstOrDefaultAsync(g => g.Id == groupId);
+            .FirstOrDefaultAsync(g => g.Id == groupId && g.CompanyId == companyId);
         if (group is null) return null;
         return new StoreGroupDto(
             group.Id,
@@ -194,9 +198,9 @@ public class StoreService(AppDbContext db) : IStoreService
         await db.SaveChangesAsync();
     }
 
-    public async Task DeleteGroupAsync(int groupId)
+    public async Task DeleteGroupAsync(int companyId, int groupId)
     {
-        var group = await db.StoreGroups.FindAsync(groupId)
+        var group = await db.StoreGroups.FirstOrDefaultAsync(g => g.Id == groupId && g.CompanyId == companyId)
             ?? throw new KeyNotFoundException($"Group {groupId} not found");
         db.StoreGroups.Remove(group);
         await db.SaveChangesAsync();
@@ -225,10 +229,11 @@ public class StoreService(AppDbContext db) : IStoreService
         await db.SaveChangesAsync();
     }
 
-    public async Task RemoveStoreFromGroupAsync(int storeId, int groupId)
+    public async Task RemoveStoreFromGroupAsync(int storeId, int groupId, int companyId)
     {
         var storeGroup = await db.StoreStoreGroups
-            .FirstOrDefaultAsync(sg => sg.StoreId == storeId && sg.StoreGroupId == groupId);
+            .FirstOrDefaultAsync(sg => sg.StoreId == storeId && sg.StoreGroupId == groupId
+                && sg.StoreGroup.CompanyId == companyId);
         if (storeGroup is null) return; // Not in group, no-op
 
         db.StoreStoreGroups.Remove(storeGroup);

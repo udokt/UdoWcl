@@ -316,6 +316,9 @@ public class PointsEngine(
                 && (r.ValidTo   == null || r.ValidTo   >= DateTime.UtcNow), ct);
         if (reward is null) return NotConflict((false, "RewardNotFound", null));
 
+        if (request.StoreId is > 0 && !await StoreBelongsToCompanyAsync(companyId, request.StoreId.Value, ct))
+            return NotConflict((false, "StoreNotInCompany", null));
+
         // Tier gate
         if (reward.MemberCategoryId.HasValue && member.CategoryId != reward.MemberCategoryId)
             return NotConflict((false, "TierNotEligible", null));
@@ -442,7 +445,7 @@ public class PointsEngine(
             {
                 await transaction.RollbackAsync(ct);
                 var winner = await idempotency.GetAsync("Redemption", request.IdempotencyKey);
-                if (winner?.ResponsePayload is not null)
+                if (winner?.ResponsePayload is not null && winner.BelongsTo(companyId, member.Id))
                 {
                     var cached = JsonSerializer.Deserialize<ApiResponse<RedemptionDto>>(winner.ResponsePayload);
                     return ((winner.ResponseStatusCode == 200, cached?.ErrorMessage, cached?.Data), true);
@@ -478,6 +481,9 @@ public class PointsEngine(
 
     // ── Use ───────────────────────────────────────────────────────────────────
 
+    private Task<bool> StoreBelongsToCompanyAsync(int companyId, int storeId, CancellationToken ct) =>
+        db.Stores.AnyAsync(s => s.Id == storeId && s.CompanyId == companyId, ct);
+
     public async Task<(bool success, string? error)> UseRedemptionAsync(
         int companyId, int redemptionId, int storeId, string operatorUserId,
         CancellationToken ct = default)
@@ -494,6 +500,9 @@ public class PointsEngine(
             await db.SaveChangesAsync(ct);
             return (false, "Expired");
         }
+
+        if (!await StoreBelongsToCompanyAsync(companyId, storeId, ct))
+            return (false, "StoreNotInCompany");
 
         r.Status             = "Used";
         r.UsedAt             = DateTime.UtcNow;
