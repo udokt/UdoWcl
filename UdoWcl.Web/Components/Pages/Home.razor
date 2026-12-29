@@ -1,4 +1,4 @@
-@page "/"
+﻿@page "/"
 @page "/dashboard"
 @layout DashboardLayout
 @using System.Globalization
@@ -14,7 +14,7 @@
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<UdoWcl.Web.Components.Pages.Home> L
 
-<PageTitle>@string.Format("{0} - udo", L["Dashboard"])</PageTitle>
+<PageTitle>@string.Format("{0} — udo", L["Dashboard"])</PageTitle>
 
 <header class="dash-head">
     <div>
@@ -29,7 +29,7 @@
                         @string.Format(L["FinalOn"], _overview.FinalOn.ToString("d", Culture))
                         @if (_overview.PendingReceipts > 0)
                         {
-                            <text> � @string.Format(L["PendingShort"], _overview.PendingReceipts.ToString("N0"))</text>
+                            <text> · @string.Format(L["PendingShort"], _overview.PendingReceipts.ToString("N0"))</text>
                         }
                     </span>
                 }
@@ -100,7 +100,7 @@ else
             <article class="dash-card dash-card--hero">
                 <div class="dash-card-head">
                     <span class="dash-eyebrow">@L["MemberSales"]</span>
-                    <a class="dash-link" href="/receipts">@L["Receipts"] ></a>
+                    <a class="dash-link" href="/receipts">@L["Receipts"] ›</a>
                 </div>
                 <div class="dash-figure">
                     <span class="dash-value dash-value--xl">@o.MemberSales.Current.ToString("C0", Euro)</span>
@@ -117,7 +117,7 @@ else
             <article class="dash-card dash-card--hero">
                 <div class="dash-card-head">
                     <span class="dash-eyebrow">@L["RegisteredMembers"]</span>
-                    <a class="dash-link" href="@($"/companies/{_companyId}/members")">@L["Members"] ></a>
+                    <a class="dash-link" href="@($"/companies/{_companyId}/members")">@L["Members"] ›</a>
                 </div>
                 <div class="dash-figure">
                     <span class="dash-value dash-value--xl">@o.RegisteredMembers.ToString("N0")</span>
@@ -135,7 +135,7 @@ else
             <article class="dash-card">
                 <div class="dash-card-head">
                     <span class="dash-eyebrow">@L["PointsEconomy"]</span>
-                    <a class="dash-link" href="@($"/companies/{_companyId}/redemptions")">@L["Redemptions"] ></a>
+                    <a class="dash-link" href="@($"/companies/{_companyId}/redemptions")">@L["Redemptions"] ›</a>
                 </div>
                 <div class="dash-points">
                     <div class="dash-stat">
@@ -167,7 +167,7 @@ else
                     @onclick="OpenRejectionDetailsAsync">
                 <span class="dash-card-head">
                     <span class="dash-eyebrow">@L["RejectionRate"]</span>
-                    <span class="dash-chevron" aria-hidden="true">></span>
+                    <span class="dash-chevron" aria-hidden="true">›</span>
                 </span>
                 <span class="dash-figure">
                     <span class="dash-value">@Rate(o.ReceiptRejection.RatePercent)</span>
@@ -188,14 +188,14 @@ else
     private bool _isCashier;
     private int _companyId;
     private string _period = "last-month";
-    private string totalMembers = "-";
+    private string totalMembers = "—";
     private DashboardOverviewModel? _overview;
 
     private CultureInfo Culture => CultureInfo.CurrentUICulture;
 
     private string RangeText => _overview is null
         ? string.Empty
-        : $"{_overview.FirstDay.ToString("d", Culture)} - {_overview.LastDay.ToString("d", Culture)}";
+        : $"{_overview.FirstDay.ToString("d", Culture)} – {_overview.LastDay.ToString("d", Culture)}";
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -325,7 +325,7 @@ else
 
     /// <summary>
     /// Compact change versus the previous period. Higher is treated as good unless <paramref name="neutral"/>
-    /// is set - used for points, where more issued means more cost and fewer redeemed is not clearly bad.
+    /// is set — used for points, where more issued means more cost and fewer redeemed is not clearly bad.
     /// </summary>
     private DashboardDelta? Change(decimal current, decimal previous, bool neutral = false)
     {
@@ -338,14 +338,14 @@ else
         return new DashboardDelta(text, tone, FormatDelta(change, previous));
     }
 
-    private static string Arrow(decimal change) => change > 0 ? "?" : change < 0 ? "?" : "?";
+    private static string Arrow(decimal change) => change > 0 ? "↑" : change < 0 ? "↓" : "→";
 
     private string FormatDelta(decimal change, decimal previous)
     {
         var signed = change.ToString("+#,0;-#,0;0", Culture);
-        if (previous == 0) return $"{signed} � {L["VsPrevious"]}";
+        if (previous == 0) return $"{signed} · {L["VsPrevious"]}";
         var pct = change / previous * 100m;
-        return $"{signed} ({pct.ToString("+0.#;-0.#;0", Culture)}%) � {L["VsPrevious"]}";
+        return $"{signed} ({pct.ToString("+0.#;-0.#;0", Culture)}%) · {L["VsPrevious"]}";
     }
 
     private string Rate(decimal? percent) =>
@@ -362,6 +362,6 @@ else
         return new DashboardDelta(
             $"{Arrow(change)} {Math.Abs(change).ToString("0.0", Culture)} {L["PercentagePoints"]}",
             tone,
-            $"{change.ToString("+0.0;-0.0;0.0", Culture)} {L["PercentagePoints"]} � {L["VsPrevious"]}");
+            $"{change.ToString("+0.0;-0.0;0.0", Culture)} {L["PercentagePoints"]} · {L["VsPrevious"]}");
     }
 }

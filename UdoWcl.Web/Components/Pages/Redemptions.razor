@@ -1,4 +1,4 @@
-@page "/companies/{CompanyId:int}/redemptions"
+﻿@page "/companies/{CompanyId:int}/redemptions"
 @layout DashboardLayout
 @inject UdoWclApiClient ApiClient
 @inject JwtAuthStateProvider AuthProvider
@@ -11,9 +11,9 @@
 @using UdoWcl.Web.Models
 @inject IStringLocalizer<UdoWcl.Web.Components.Pages.Redemptions> L
 
-<PageTitle>@string.Format("{0} - udo", L["Redemptions"])</PageTitle>
+<PageTitle>@string.Format("{0} — udo", L["Redemptions"])</PageTitle>
 
-<!-- ??? PAGE HEADER ??? -->
+<!-- ═══ PAGE HEADER ═══ -->
 <FluentStack Orientation="Orientation.Horizontal"
              VerticalAlignment="VerticalAlignment.Center"
              Class="rdm-header"
@@ -25,7 +25,7 @@
     </div>
 </FluentStack>
 
-<!-- ??? STEP 1 - REWARD TYPE SELECTOR ??? -->
+<!-- ═══ STEP 1 — REWARD TYPE SELECTOR ═══ -->
 <div class="rdm-card">
     <div class="rdm-section-header">
         <FluentIcon Value="@(new Icons.Regular.Size16.Filter())" />
@@ -63,7 +63,7 @@
     }
 </div>
 
-<!-- ??? CONTENT - only when a reward type is selected ??? -->
+<!-- ═══ CONTENT — only when a reward type is selected ═══ -->
 @if (_selectedTierFilter != null)
 {
     <!-- KPI CARDS -->
@@ -150,7 +150,7 @@
         </FluentGridItem>
     </FluentGrid>
 
-    <!-- ??? FILTER TOOLBAR - universal (no-tier) rewards only ??? -->
+    <!-- ═══ FILTER TOOLBAR — universal (no-tier) rewards only ═══ -->
     @if (!_isTiered)
     {
         <div class="rdm-card rdm-filter-bar">
@@ -240,7 +240,7 @@
         </div>
     }
 
-    <!-- ??? SKELETON ??? -->
+    <!-- ═══ SKELETON ═══ -->
     @if (_loading)
     {
         <div class="rdm-card">
@@ -361,7 +361,7 @@
                         @(context.TrackingShippingDate?.ToLocalTime().ToString("dd/MM/yy") ?? L["Dash"])
                     </TemplateColumn>
                     <TemplateColumn Title="Price">
-                        @(context.TrackingPrice.HasValue ? context.TrackingPrice.Value.ToString("F2") + " ?" : L["Dash"])
+                        @(context.TrackingPrice.HasValue ? context.TrackingPrice.Value.ToString("F2") + " €" : L["Dash"])
                     </TemplateColumn>
                     <TemplateColumn Title="@L["Status"]">
                         <FluentBadge Appearance="@BadgeFor(context.Status)">@StatusLabel(context.Status)</FluentBadge>
@@ -415,7 +415,7 @@ else if (_rewardTypes != null)
     [SupplyParameterFromQuery(Name = "status")] public string? StatusQuery { get; set; }
     [Inject] private NavigationManager Navigation { get; set; } = default!;
 
-    // ??? Reward types & tiers ???????????????????????????????????????????????
+    // ─── Reward types & tiers ───────────────────────────────────────────────
     private const string UniversalKey = "universal";
     private bool   IsUniversalTier() => _selectedTierFilter == UniversalKey;
     private List<RewardTypeRow>? _rewardTypes;
@@ -434,13 +434,13 @@ else if (_rewardTypes != null)
     private bool _isTiered => _selectedTierFilter != null && _selectedTierFilter != UniversalKey;
     private static bool IsTieredKey(string? tier) => !string.IsNullOrEmpty(tier) && tier != UniversalKey;
 
-    // ??? Data ???????????????????????????????????????????????????????????????
+    // ─── Data ───────────────────────────────────────────────────────────────
     private bool                _loading;
     private List<RedemptionRow> _allRows      = [];
     private List<RedemptionRow> _filteredRows = [];
     private List<StoreRow>      _stores       = [];
 
-    // ??? Filters (universal-tier grid only) ?????????????????????????????????
+    // ─── Filters (universal-tier grid only) ─────────────────────────────────
     private string?   _searchText;
     private string?   _storeFilter;
     private string?   _rewardNameFilter;
@@ -483,13 +483,13 @@ else if (_rewardTypes != null)
             .OrderBy(s => s)
             .ToList();
 
-    // ??? Computed ???????????????????????????????????????????????????????????
+    // ─── Computed ───────────────────────────────────────────────────────────
     // Label for the active tier pill (used in the grid header badge)
     private string? ActiveTierName => _isTiered
         ? _tiers.FirstOrDefault(t => t.Id.ToString() == _selectedTierFilter)?.Name
         : null;
 
-    // ??? Lifecycle ??????????????????????????????????????????????????????????
+    // ─── Lifecycle ──────────────────────────────────────────────────────────
     protected override async Task OnParametersSetAsync()
     {
         if (!_initialized || _loadedCompanyId != CompanyId) return;
@@ -694,7 +694,7 @@ else if (_rewardTypes != null)
             .ToList();
     }
 
-    // ??? Data loading ????????????????????????????????????????????????????????
+    // ─── Data loading ────────────────────────────────────────────────────────
     private async Task LoadRedemptionsAsync()
     {
         _loading = true;
@@ -726,7 +726,7 @@ else if (_rewardTypes != null)
         _loading = false;
     }
 
-    // ??? Filter handlers ?????????????????????????????????????????????????????
+    // ─── Filter handlers ─────────────────────────────────────────────────────
     private void OnSearchChanged(string? v)        { _searchText       = v;                                       ApplyFilters(); }
     private void OnStoreFilterChanged(string? v)   { _storeFilter      = string.IsNullOrEmpty(v) ? null : v;     ApplyFilters(); }
     private void OnRewardNameFilterChanged(string? v) { _rewardNameFilter = string.IsNullOrEmpty(v) ? null : v;  ApplyFilters(); }
@@ -799,7 +799,7 @@ else if (_rewardTypes != null)
         _dateTo   = _dateFrom.Value.AddMonths(1).AddDays(-1);
     }
 
-    // ??? Actions ?????????????????????????????????????????????????????????????
+    // ─── Actions ─────────────────────────────────────────────────────────────
     private async Task MarkUsedAsync(RedemptionRow row)
     {
         if (row.RedeemedAtStoreId is null or 0)
@@ -851,7 +851,7 @@ else if (_rewardTypes != null)
             CompanyId      = CompanyId,
             RedemptionId   = row.Id,
             CouponCode     = row.CouponCode ?? string.Empty,
-            IssuedAt       = row.IssuedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-",
+            IssuedAt       = row.IssuedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "—",
             RewardTypeName = row.RewardTypeName,
             MemberMobile   = row.MemberMobile ?? string.Empty,
             MemberFullName = row.MemberFullName ?? string.Empty,
@@ -893,7 +893,7 @@ else if (_rewardTypes != null)
         _           => status
     };
 
-    // ??? Local records ????????????????????????????????????????????????????????
+    // ─── Local records ────────────────────────────────────────────────────────
     private record RewardTypeRow(int Id, string Name, int? MemberCategoryId, string? MemberCategoryName);
     private record TierOption(int Id, string Name);
     private record RedemptionRow(

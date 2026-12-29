@@ -16,6 +16,19 @@ Store what was bought on each receipt, group products into categories, and earn 
 
 Implementation proceeds without further receipt samples. A provider is switched on for category earning only after real receipts from it have been checked.
 
+### Progress note (2026-12-29)
+
+**Done alongside the plan:** company isolation enforced on every endpoint; Qivos and data-migration tools removed; Greek text lost in the split restored (member, POS, redemptions and home pages, and the initial legal text).
+
+**Next step:** Phase 2, product categories.
+
+**Decided:** operators can still edit the shared legal texts, as today.
+
+**Open:**
+- Agree the privacy policy text and retention period before line capture is turned on for real members.
+- A database created before 2026-12-29 still holds the damaged legal text. Recreate it, or re-enter the text in the legal editor.
+- `UdoWcl.MobileApp/Pages/LoginPage.xaml`: six OTP triggers compare with a damaged character (`U+FFFD`) while the view model sends `U+00B7`, so the placeholder dot style is never applied.
+
 ## Agreed decisions
 
 - AADE receipts have no lines. They keep earning as they do today.
